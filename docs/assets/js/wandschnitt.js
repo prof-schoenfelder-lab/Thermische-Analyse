@@ -760,9 +760,40 @@
     }).observe(ui.bild);
   }
 
+  // Beta-Sperre: data-passwort="salz:sha256" am Container. Nur ein Sichtschutz, kein Zugriffsschutz (der Code ist öffentlich).
+  async function hashVon(text) {
+    const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(d), b => b.toString(16).padStart(2, '0')).join('');
+  }
+  function sperre(wurzel, weiter) {
+    const [salz, soll] = wurzel.dataset.passwort.split(':'), SCHLUESSEL = 'wandschnitt-beta';
+    let gemerkt = null;
+    try { gemerkt = localStorage.getItem(SCHLUESSEL); } catch (e) { /* ohne Speicher jedes Mal fragen */ }
+    if (gemerkt === soll) { weiter(); return; }
+    const eingabe = el('input', { type: 'password', autocomplete: 'current-password', 'aria-label': 'Passwort' });
+    const meldung = el('span', { class: 'ws-sperre-meldung', 'aria-live': 'polite' });
+    const form = el('form', { class: 'ws-sperre' },
+      el('div', { text: 'Wandschnitt 2D ist noch in der Erprobung und nur mit Passwort zugänglich.' }),
+      eingabe, el('button', { type: 'submit' }, 'Öffnen'), meldung);
+    form.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      if (await hashVon(salz + eingabe.value) === soll) {
+        try { localStorage.setItem(SCHLUESSEL, soll); } catch (e) { /* dann beim nächsten Mal wieder fragen */ }
+        weiter();
+      } else {
+        meldung.textContent = 'Das Passwort stimmt nicht.';
+        eingabe.select();
+      }
+    });
+    wurzel.textContent = '';
+    wurzel.append(form);
+  }
+
   function init() {
     const wurzel = document.getElementById('wandschnitt');
-    if (wurzel && window.WandschnittLoeser && window.WandschnittDaten) starten(wurzel);
+    if (!wurzel || !window.WandschnittLoeser || !window.WandschnittDaten) return;
+    if (wurzel.dataset.passwort) sperre(wurzel, () => starten(wurzel));
+    else starten(wurzel);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

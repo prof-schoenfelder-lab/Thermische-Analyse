@@ -205,8 +205,6 @@ nav:
       - INSTATIONÄRE BERECHNUNG:
               - P4_Instationaer/index.md
       # <<< AUTO-NAV
-      - WERKZEUGE:
-              - Wandschnitt 2D: werkzeuge/wandschnitt.md
       - HILFE:
               - Anleitungen: tutorials.md
               - FAQ:

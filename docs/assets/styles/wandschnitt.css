@@ -12,7 +12,7 @@ html:root .ws button {
 }
 html:root .ws button:hover { border-color: var(--kurs-accent, #009ee3); }
 html:root .ws button:focus-visible, html:root .ws input:focus-visible, html:root .ws select:focus-visible { outline: 2px solid var(--kurs-accent, #009ee3); outline-offset: 1px; }
-html:root .ws select, html:root .ws input[type="number"], html:root .ws input[type="text"] {
+html:root .ws select, html:root .ws input[type="number"], html:root .ws input[type="text"], html:root .ws input[type="password"] {
   padding: .2em .35em; background: var(--kurs-surface, #fff); border: 1px solid var(--kurs-line-2, #cdd6dc); border-radius: .3rem;
 }
 html:root .ws input[type="number"] { width: 6.2em; text-align: right; font-variant-numeric: tabular-nums; }
@@ -67,3 +67,8 @@ html:root .ws-tabelle .ws-nr { color: var(--kurs-text-3, #87939a); }
 html:root .ws-tabelle small { color: var(--kurs-text-3, #87939a); }
 html:root .ws-knoepfe { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
 html:root .ws .ws-klein { padding: .05em .45em; font-weight: 400; }
+
+/* Beta-Sperre mit Passwort */
+html:root .ws-sperre { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: 1rem 1.1rem; background: var(--kurs-panel, #f2f6f9); border: 1px solid var(--kurs-line, #e2e8ec); border-radius: var(--kurs-radius-md, .6rem); }
+html:root .ws-sperre div { flex-basis: 100%; color: var(--kurs-text-2, #566166); }
+html:root .ws-sperre-meldung { color: var(--kurs-c-warn, #e53009); font-weight: 600; }
