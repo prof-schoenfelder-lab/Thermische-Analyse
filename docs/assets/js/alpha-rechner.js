@@ -34,6 +34,7 @@
     },
     platteOben: function (Ra) { return Ra < 1e7 ? 0.54 * Math.pow(Ra, 0.25) : 0.15 * Math.pow(Ra, 1 / 3); },
     platteUnten: function (Ra) { return 0.27 * Math.pow(Ra, 0.25); },
+    kugel: function (Ra, Pr) { return 2 + 0.589 * Math.pow(Ra, 0.25) / Math.pow(1 + Math.pow(0.469 / Pr, 9 / 16), 4 / 9); },
     platteLaengs: function (Re, Pr) {
       return Re < 5e5 ? 0.664 * Math.sqrt(Re) * Math.pow(Pr, 1 / 3) : (0.037 * Math.pow(Re, 0.8) - 871) * Math.pow(Pr, 1 / 3);
     },
@@ -52,16 +53,24 @@
   function de(x, n) { return x.toFixed(n).replace('.', ',').replace('-', '−'); }
   function gruppiert(x) { return String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
   var HOCH = '⁰¹²³⁴⁵⁶⁷⁸⁹';
-  function zehner(x) {                               // 4,69·10⁹; unter 100 000 als ganze Zahl
-    if (x < 1e5) return x < 100 ? de(x, x < 10 ? 2 : 1) : gruppiert(x);
-    var e = Math.floor(Math.log10(x)), m = x / Math.pow(10, e);
-    if (m >= 9.995) { m /= 10; e += 1; }
-    return de(m, 2) + '·10' + String(e).split('').map(function (c) { return HOCH[+c]; }).join('');
+  function hoch(e) { return (e < 0 ? '⁻' : '') + String(Math.abs(e)).split('').map(function (c) { return HOCH[+c]; }).join(''); }
+  function wiss(x) {                                 // 4,69·10⁹ und 4,00·10⁻³; toExponential rundet die Mantisse selbst
+    var t = x.toExponential(2).split('e');
+    return t[0].replace('.', ',') + '·10' + hoch(parseInt(t[1], 10));
   }
-  function alpha(x) { return (x < 10 ? de(x, 2) : x < 100 ? de(x, 1) : gruppiert(x)) + ' W/(m²·K)'; }
+  function kurz(x) {                                 // Stellen nach dem Runden wählen: 9,996 wird 10,0, nicht 10,00
+    if (x === 0) return '0';
+    if (!(x >= 0.00995 && x < 99999.5)) return wiss(x);
+    return x < 9.995 ? de(x, 2) : x < 99.95 ? de(x, 1) : gruppiert(x);
+  }
+  function zehner(x) { return kurz(x); }
+  function potenz(x) { return '10' + hoch(Math.round(Math.log10(x))); }
+  function alpha(x) { return kurz(x) + ' W/(m²·K)'; }
   function zahl(s) {
-    var t = String(s).trim().replace(',', '.').replace('−', '-');
-    return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(t) ? parseFloat(t) : NaN;
+    var t = String(s).replace(/\s/g, '').replace(',', '.').replace(/−/g, '-');
+    if (!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(t)) return NaN;
+    var x = parseFloat(t);
+    return isFinite(x) ? x : NaN;                    // 1e400 ist keine Zahl, die man rechnen kann
   }
 
   // ---- Rechnungen je Art ------------------------------------------------------------------------------------------
@@ -69,16 +78,23 @@
     if (Tf < LUFT_MIN || Tf > LUFT_MAX) return null;
     return stoffwerte(LUFT, Tf);
   }
+  function filmFehler(Tf) { return { fehler: 'Filmtemperatur ' + de(Tf, 1) + ' °C: Die Stoffwerte reichen nur von −20 bis 120 °C.' }; }
+  function tempFehler(TO, TL) {
+    if (TO < -273.15 || TL < -273.15) return { fehler: 'Temperaturen unter −273,15 °C gibt es nicht.' };
+    return null;
+  }
   function frei(L, TO, TL, fkt) {
+    if (tempFehler(TO, TL)) return tempFehler(TO, TL);
     var dT = Math.abs(TO - TL), Tf = (TO + TL) / 2, s = luft(Tf);
-    if (!s) return { fehler: 'Filmtemperatur ' + de(Tf, 0) + ' °C: Die Stoffwerte reichen nur von −20 bis 120 °C.' };
+    if (!s) return filmFehler(Tf);
     if (dT === 0) return { fehler: 'Oberfläche und Luft sind gleich warm: Dann strömt nichts, es gibt keine freie Konvektion.' };
     var Ra = G / (Tf + 273.15) * dT * Math.pow(L, 3) / (s.nu * s.nu) * s.Pr;
     return { Tf: Tf, s: s, dT: dT, Ra: Ra, alpha: fkt(Ra, s.Pr) * s.lam / L };
   }
   function wind(L, v, TO, TL, fkt) {
+    if (tempFehler(TO, TL)) return tempFehler(TO, TL);
     var Tf = (TO + TL) / 2, s = luft(Tf);
-    if (!s) return { fehler: 'Filmtemperatur ' + de(Tf, 0) + ' °C: Die Stoffwerte reichen nur von −20 bis 120 °C.' };
+    if (!s) return filmFehler(Tf);
     var Re = v * L / s.nu;
     return { Tf: Tf, s: s, Re: Re, alpha: fkt(Re, s.Pr) * s.lam / L };
   }
@@ -105,20 +121,24 @@
   var T_O = E('TO', 'Oberfläche', '°C', '', 'temp'), T_L = E('TL', 'Luft', '°C', '', 'temp');
   function mit(e, start) { var c = {}; for (var k in e) c[k] = e[k]; c.start = start; return c; }
 
-  function platte(w, fkt, bereich, oben) {
-    var A = w.a * w.b, p = 2 * (w.a + w.b), L = A / p, L4 = 4 * A / p;
+  function platte(w, oben) {
+    var A = w.a * w.b, p = 2 * (w.a + w.b), L = A / p;
+    // Die Karte legt die Formel fest: „warme Seite oben“ gilt auch für „kalte Seite unten“ und umgekehrt (Çengel Tab. 9-1).
+    var kalt = w.TO < w.TL, wieOben = oben;
+    var fkt = wieOben ? NU.platteOben : NU.platteUnten, bereich = wieOben ? [1e4, 1e11] : [1e5, 1e11];
     var r = frei(L, w.TO, w.TL, fkt);
     if (r.fehler) return r;
     var h = [];
-    if (r.Ra < bereich[0] || r.Ra > bereich[1]) h.push('Ra liegt außerhalb ' + zehner(bereich[0]) + ' bis ' + zehner(bereich[1]) + ': Die genaue Formel gilt hier nicht.');
-    if (oben && r.Ra > 5e6 && r.Ra < 2e7) h.push('Ra nahe 10⁷: Dort wechselt die Formel, α springt um rund 6 %.');
-    var kalt = w.TO < w.TL;
-    if (oben && kalt) h.push('Oberfläche kälter als die Luft: Das ist „kalte Seite oben“ und gehört zur Karte „warme Seite unten“.');
-    if (!oben && kalt) h.push('Oberfläche kälter als die Luft: Das ist „kalte Seite unten“ und gehört zur Karte „warme Seite oben“.');
-    var ra4 = r.Ra * 64;                                   // Ra mit L = 4A/p für den Überschlag
-    var u = (oben ? 1.32 : 0.59) * Math.pow(r.dT / L4, 0.25);
-    var k = [['Länge L = A/p', de(L, 3) + ' m']].concat(stoffKacheln(r, 'Luft'));
-    return ergebnis(r, k, ['α genau', r.alpha], ueberschlag(u, ra4 < 1e9, 'turbulent'), h);
+    if (kalt) h.push('Oberfläche kälter als die Luft: Gerechnet ist „kalte Seite ' + (oben ? 'unten' : 'oben') +
+                     '“. Liegt die kalte Seite ' + (oben ? 'oben' : 'unten') + ', gilt die Karte „warme Seite ' + (oben ? 'unten' : 'oben') + '“.');
+    if (r.Ra < bereich[0] || r.Ra > bereich[1]) h.push('Ra liegt außerhalb ' + potenz(bereich[0]) + ' bis ' + potenz(bereich[1]) + ': Die genaue Formel gilt hier nicht.');
+    if (wieOben && r.Ra > 5e6 && r.Ra < 2e7) h.push('Ra nahe 10⁷: Dort wechselt die Formel, α springt um rund 6 %.');
+    // Überschlag mit L = A/p wie die genaue Formel (Çengel Tab. 15-1 nimmt 4A/p, das liegt 30 bis 40 % zu tief)
+    var u = (wieOben ? 1.32 : 0.59) * Math.pow(r.dT / L, 0.25);
+    var uGilt = r.Ra >= bereich[0] && r.Ra < (wieOben ? 1e7 : bereich[1]);
+    var uGrund = r.Ra < bereich[0] ? 'Ra unter ' + potenz(bereich[0]) : (wieOben ? 'Ra über 10⁷, turbulent' : 'Ra über 10¹¹');
+    var k = [['Länge L = A/p', de(L, L < 0.1 ? 4 : 3) + ' m']].concat(stoffKacheln(r, 'Luft'));
+    return ergebnis(r, k, ['α genau', r.alpha], ueberschlag(u, uGilt, uGrund), h);
   }
 
   var FAELLE = {
@@ -128,7 +148,7 @@
         var r = frei(w.L, w.TO, w.TL, NU.wand);
         if (r.fehler) return r;
         var u = 1.42 * Math.pow(r.dT / w.L, 0.25);
-        return ergebnis(r, stoffKacheln(r, 'Luft'), ['α genau', r.alpha], ueberschlag(u, r.Ra < 1e9, 'Ra über 10⁹, turbulent'));
+        return ergebnis(r, stoffKacheln(r, 'Luft'), ['α genau', r.alpha], ueberschlag(u, r.Ra >= 1e4 && r.Ra < 1e9, r.Ra < 1e4 ? 'Ra unter 10⁴' : 'Ra über 10⁹, turbulent'));
       }
     },
     rohr_frei: {
@@ -139,16 +159,26 @@
         if (r.fehler) return r;
         var u = 1.32 * Math.pow(r.dT / w.D, 0.25), h = [];
         if (r.Ra > 1e12) h.push('Ra über 10¹²: Die genaue Formel gilt hier nicht.');
-        return ergebnis(r, stoffKacheln(r, 'Luft'), ['α genau', r.alpha], ueberschlag(u, r.Ra < 1e9, 'Ra über 10⁹, turbulent'), h);
+        return ergebnis(r, stoffKacheln(r, 'Luft'), ['α genau', r.alpha], ueberschlag(u, r.Ra >= 1e4 && r.Ra < 1e9, r.Ra < 1e4 ? 'Ra unter 10⁴' : 'Ra über 10⁹, turbulent'), h);
       }
     },
     platte_oben: {
       ein: [E('a', 'Länge a', 'm', '0,5'), E('b', 'Breite b', 'm', '0,5'), mit(T_O, '50'), mit(T_L, '20')],
-      rechnen: function (w) { return platte(w, NU.platteOben, [1e4, 1e11], true); }
+      rechnen: function (w) { return platte(w, true); }
     },
     platte_unten: {
       ein: [E('a', 'Länge a', 'm', '0,5'), E('b', 'Breite b', 'm', '0,5'), mit(T_O, '50'), mit(T_L, '20')],
-      rechnen: function (w) { return platte(w, NU.platteUnten, [1e5, 1e11], false); }
+      rechnen: function (w) { return platte(w, false); }
+    },
+    kugel: {
+      ein: [E('D', 'Durchmesser D', 'mm', '100'), mit(T_O, '50'), mit(T_L, '20')],
+      mm: ['D'],
+      rechnen: function (w) {
+        var r = frei(w.D, w.TO, w.TL, NU.kugel);
+        if (r.fehler) return r;
+        var h = r.Ra > 1e11 ? ['Ra über 10¹¹: Die Formel gilt hier nicht.'] : [];
+        return ergebnis(r, stoffKacheln(r, 'Luft'), ['α genau', r.alpha], null, h);
+      }
     },
     platte_laengs: {
       ein: [E('L', 'Länge L in Windrichtung', 'm', '1'), E('v', 'Wind v', 'm/s', '3'), mit(T_O, '30'), mit(T_L, '20')],
@@ -184,10 +214,11 @@
         if (Re < 2300) {
           k[2][1] = 'laminar';
           r.alpha = 3.66 * s.lam / w.D;
+          h.push('Gilt für voll ausgebildete Strömung, also nach der Einlaufstrecke.');
           return ergebnis(r, k, ['α bei fester Wandtemperatur', r.alpha],
             ['α bei festem Wärmestrom', alpha(4.36 * s.lam / w.D), 4.36 * s.lam / w.D, true], h);
         }
-        if (Re < 3000) {
+        if (Re <= 3000) {
           k[2][1] = 'Übergang';
           r.alpha = NaN;
           return { fehler: null, kacheln: k, haupt: null, neben: null, alpha: NaN, zahlen: r,
@@ -209,11 +240,26 @@
     }
   };
 
+  function rechne(name, w) {
+    for (var key in w) {
+      if ((key === 'L' || key === 'D' || key === 'a' || key === 'b') && w[key] < 1e-6)
+        return { fehler: 'Längen unter 1 µm (0,001 mm) sind hier nicht sinnvoll.' };
+    }
+    var r = FAELLE[name].rechnen(w);
+    if (r.fehler) return r;
+    var z = r.zahlen || {}, werte = [z.Ra, z.Re, r.haupt ? r.haupt[1] : undefined];
+    for (var i = 0; i < werte.length; i++) {
+      if (werte[i] !== undefined && !isFinite(werte[i]))
+        return { fehler: 'Mit diesen Werten lässt sich nichts Sinnvolles rechnen. Bitte die Eingaben prüfen.' };
+    }
+    return r;
+  }
+
   // ---- Darstellung ------------------------------------------------------------------------------------------------
   function div(klasse, text) { var d = document.createElement('div'); d.className = klasse; if (text) d.textContent = text; return d; }
 
   function aufbauen(box) {
-    var fall = FAELLE[box.getAttribute('data-fall')];
+    var name = box.getAttribute('data-fall'), fall = FAELLE[name];
     if (!fall) { box.textContent = 'Rechner: unbekannter Fall „' + box.getAttribute('data-fall') + '“'; return; }
     var id = 'ar' + Math.random().toString(36).slice(2, 7), mm = fall.mm || [];
     box.innerHTML = '';
@@ -246,6 +292,7 @@
         var x = zahl(f.input.value), text = '';
         if (isNaN(x)) text = 'Zahl eingeben, Komma oder Punkt';
         else if (f.e.art === 'pos' && x <= 0) text = 'größer als 0';
+        else if (f.e.art === 'temp' && (x < -273.15 || x > 10000)) text = 'zwischen −273,15 und 10 000 °C';
         f.fehler.textContent = text;
         f.input.setAttribute('aria-invalid', text ? 'true' : 'false');
         if (text) ok = false;
@@ -253,7 +300,7 @@
       });
       aus.innerHTML = '';
       if (!ok) { aus.appendChild(div('ar-hinweis', 'Bitte alle Felder richtig ausfüllen.')); return; }
-      var r = fall.rechnen(w);
+      var r = rechne(name, w);
       if (r.fehler) { aus.appendChild(div('ar-hinweis', r.fehler)); return; }
       var raster = div('ar-kacheln');
       r.kacheln.forEach(function (k) { raster.appendChild(kachel(k[0], k[1])); });
@@ -283,7 +330,8 @@
     }
   }
 
-  var KERN = { G: G, LUFT: LUFT, WASSER: WASSER, stoffwerte: stoffwerte, NU: NU, FAELLE: FAELLE, zahl: zahl, zehner: zehner };
+  var KERN = { G: G, LUFT: LUFT, WASSER: WASSER, stoffwerte: stoffwerte, NU: NU, FAELLE: FAELLE, rechne: rechne, zahl: zahl,
+               zehner: zehner, alphaText: alpha };
   if (typeof module === 'object' && module.exports) module.exports = KERN;
   else root.AlphaRechner = KERN;
   if (typeof document !== 'undefined') {

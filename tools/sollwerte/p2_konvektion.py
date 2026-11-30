@@ -56,6 +56,10 @@ def dittus_boelter(Re, Pr, n):               # Gl. 8-68, n = 0,4 Erwärmen, 0,3 
     return 0.023 * Re ** 0.8 * Pr ** n
 
 
+def kugel(Ra, Pr):                           # Tab. 9-1, Gl. 9-26, Ra ≤ 1e11, Pr ≥ 0,7
+    return 2 + 0.589 * Ra ** 0.25 / (1 + (0.469 / Pr) ** (9 / 16)) ** (4 / 9)
+
+
 def platte_oben(Ra, Pr):                     # Tab. 9-1, warme Seite oben, L = A/p
     return 0.54 * Ra ** 0.25 if Ra < 1e7 else 0.15 * Ra ** (1 / 3)
 
@@ -148,6 +152,7 @@ if __name__ == "__main__":
         "Platte 5 m im Wind 5 m/s": lambda T, r: wind(platte_laengs, 5.0, 5, T, r),
         "Rohr Ø 50 mm im Wind 3 m/s": lambda T, r: wind(churchill_bernstein, 0.05, 3, T, r),
         "Vakuumröhre Ø 70 mm im Wind 1 m/s": lambda T, r: wind(churchill_bernstein, 0.07, 1, T, r),
+        "Kugel Ø 100 mm, ΔT 30 K": lambda T, r: frei(kugel, 0.1, 30, T, r),
     }
     for name, f in faelle.items():
         abw = [f(T, True) / f(T, False) - 1 for T in range(7, 46)]

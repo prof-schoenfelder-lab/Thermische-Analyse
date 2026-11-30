@@ -34,7 +34,7 @@ Die Formel sieht einfach aus, weil die ganze Physik in α steckt.
 - Die Temperatur ändert sich nur in einer dünnen Schicht nahe der Oberfläche, der **Grenzschicht**. Sie ist oft nur wenige Millimeter dick
 - Die Wärme muss durch diese Schicht geleitet werden: Je dünner sie ist, desto steiler fällt die Temperatur und desto mehr Wärme fließt. Grob gilt deshalb $\alpha \approx \lambda_F / \delta$ mit der Wärmeleitfähigkeit $\lambda_F$ des Fluids in W/(m·K) und der Dicke $\delta$ der Grenzschicht in m
 - Schnellere Strömung macht die Grenzschicht dünner, α wird größer
-- Wasser leitet Wärme rund 25-mal besser als Luft (0,6 gegen 0,025 W/(m·K)). Bei ähnlicher Strömung ist α für Wasser deshalb viel größer
+- Wasser leitet Wärme rund 24-mal besser als Luft (0,6 gegen 0,025 W/(m·K)). Bei ähnlicher Strömung ist α für Wasser deshalb viel größer
 - α ist **keine Stoffeigenschaft**: Es hängt vom Fluid, von der Geschwindigkeit, von Form und Lage der Oberfläche und bei freier Konvektion auch vom Temperaturunterschied ab
 
 ## Freie und erzwungene Konvektion
@@ -97,7 +97,7 @@ Zum Nachschlagen, für das Praktikum nicht nötig: In den Übungen ist α vorgeg
 
 ### Ruhende Luft: freie Konvektion {: #ruhende-luft }
 
-Die warme Oberfläche erwärmt die Luft, die Luft steigt auf. Die Überschlagsformeln gelten nur bei laminarer Strömung, also für eine Rayleigh-Zahl unter $10^9$: Rohre und kleine Bauteile liegen fast immer darin, eine raumhohe Wand meist nicht.
+Die warme Oberfläche erwärmt die Luft, die Luft steigt auf. Die Überschlagsformeln gelten nur bei laminarer Strömung, also für eine Rayleigh-Zahl zwischen $10^4$ und $10^9$; bei der Platte mit warmer Seite oben bis $10^7$, mit warmer Seite unten von $10^5$ bis $10^{11}$. Rohre und Bauteile ab etwa 2 cm liegen bei 15 K und mehr meist darin, eine raumhohe Wand meist nicht, dünnere Rohre und Drähte liegen darunter.
 
 - $\Delta T$: Temperaturunterschied zwischen Oberfläche und Luft in K
 - $L$, $D$: Länge bzw. Durchmesser in m, je Fall angegeben
@@ -113,7 +113,7 @@ Die warme Oberfläche erwärmt die Luft, die Luft steigt auf. Die Überschlagsfo
 
 <span class="fk-titel">Senkrechte Wand</span>
 
-- Länge: $L$ = Höhe, gilt auch für senkrechte Zylinder
+- Länge: $L$ = Höhe; gilt auch für senkrechte Zylinder, die nicht zu dünn sind (Grenze unter „Genau“)
 - Überschlag für Luft: $\alpha \approx 1{,}42\,(\Delta T / L)^{0{,}25}$
 
 </div>
@@ -131,6 +131,7 @@ Die warme Oberfläche erwärmt die Luft, die Luft steigt auf. Die Überschlagsfo
     - $\lambda_F = 0{,}026\ \mathrm{W/(m\,K)}$: Wärmeleitfähigkeit der Luft
     - $\nu = 1{,}56 \cdot 10^{-5}\ \mathrm{m^2/s}$: kinematische Viskosität der Luft
     - $Ra = g\,\beta\,\Delta T\,L^3 \cdot Pr/\nu^2$: Rayleigh-Zahl, dimensionslos, mit $g = 9{,}81\ \mathrm{m/s^2}$ und $\beta = 1/T_f$ ($T_f$ in K); kurz $Ra \approx 1 \cdot 10^8 \cdot \Delta T \cdot L^3$ ($\Delta T$ in K, $L$ in m)
+    - Senkrechter Zylinder: wie die Wand, wenn $D \ge 35\,L/Gr^{1/4}$ mit der Grashof-Zahl $Gr = Ra/Pr$ (dimensionslos) und dem Durchmesser $D$ in m; (Çengel Gl. 9-28); dünnere Zylinder haben ein größeres α
 
     Mit diesen runden Werten liegt α zwischen 7 und 45 °C Filmtemperatur höchstens 10 % daneben. Genauer rechnet der Rechner, er nimmt die Stoffwerte bei der Filmtemperatur:
 
@@ -200,15 +201,17 @@ Die warme Oberfläche erwärmt die Luft, die Luft steigt auf. Die Überschlagsfo
 <span class="fk-titel">Waagerechte Platte, warme Seite oben</span>
 
 - gilt auch für: kalte Seite unten
-- Überschlag für Luft: $\alpha \approx 1{,}32\,(\Delta T / L)^{0{,}25}$ mit $L = 4A/p$
+- Überschlag für Luft: $\alpha \approx 1{,}32\,(\Delta T / L)^{0{,}25}$ mit $L = A/p$, solange $Ra$ unter $10^7$ bleibt
 
 </div>
 
 ??? note "Genau, mit Kennzahlen"
-    Hier mit $L = A/p$, ohne Faktor 4:
+    Mit $L = A/p$ wie beim Überschlag:
 
     - $\alpha = 0{,}54\,(\lambda_F/L)\,Ra^{1/4}$ für $Ra = 10^4$ bis $10^7$
     - $\alpha = 0{,}15\,(\lambda_F/L)\,Ra^{1/3}$ für $Ra = 10^7$ bis $10^{11}$
+
+    Der Überschlag liegt bis $Ra = 10^7$ höchstens 6 % neben dieser Formel (Filmtemperatur 7 bis 80 °C). Çengel Tab. 15-1 nimmt dafür $L = 4A/p$; damit läge er rund 30 % darunter, deshalb steht hier $L = A/p$.
 
     Für Luft um 25 °C:
 
@@ -217,7 +220,7 @@ Die warme Oberfläche erwärmt die Luft, die Luft steigt auf. Die Überschlagsfo
     - $\nu = 1{,}56 \cdot 10^{-5}\ \mathrm{m^2/s}$: kinematische Viskosität der Luft
     - $Ra = g\,\beta\,\Delta T\,L^3 \cdot Pr/\nu^2$: Rayleigh-Zahl, dimensionslos, mit $g = 9{,}81\ \mathrm{m/s^2}$ und $\beta = 1/T_f$ ($T_f$ in K), hier $L = A/p$; kurz $Ra \approx 1 \cdot 10^8 \cdot \Delta T \cdot L^3$ ($\Delta T$ in K, $L$ in m)
 
-    Mit diesen runden Werten liegt α zwischen 7 und 45 °C Filmtemperatur höchstens 10 % daneben. Genauer rechnet der Rechner, er nimmt die Stoffwerte bei der Filmtemperatur:
+    Mit diesen runden Werten liegt α zwischen 7 und 45 °C Filmtemperatur höchstens 10 % daneben, außer wenn $Ra$ mit den runden Werten knapp über $10^7$ liegt (etwa $10^7$ bis $1{,}4 \cdot 10^7$): Dort wechselt die Formel, und der Fehler steigt auf bis zu 14 %. Genauer rechnet der Rechner, er nimmt die Stoffwerte bei der Filmtemperatur:
 
     Rechner wird geladen …
     {: .ar-rechner data-fall="platte_oben" }
@@ -235,14 +238,16 @@ Die warme Oberfläche erwärmt die Luft, die Luft steigt auf. Die Überschlagsfo
 <span class="fk-titel">Waagerechte Platte, warme Seite unten</span>
 
 - gilt auch für: kalte Seite oben
-- Überschlag für Luft: $\alpha \approx 0{,}59\,(\Delta T / L)^{0{,}25}$ mit $L = 4A/p$
+- Überschlag für Luft: $\alpha \approx 0{,}59\,(\Delta T / L)^{0{,}25}$ mit $L = A/p$
 
 </div>
 
 ??? note "Genau, mit Kennzahlen"
-    Hier mit $L = A/p$, ohne Faktor 4:
+    Mit $L = A/p$ wie beim Überschlag:
 
     - $\alpha = 0{,}27\,(\lambda_F/L)\,Ra^{1/4}$ für $Ra = 10^5$ bis $10^{11}$
+
+    Der Überschlag liegt 10 bis 16 % unter dieser Formel (Filmtemperatur 7 bis 80 °C). Çengel Tab. 15-1 nimmt dafür $L = 4A/p$; damit läge er rund 40 % darunter, deshalb steht hier $L = A/p$.
 
     Für Luft um 25 °C:
 
@@ -269,9 +274,31 @@ Die warme Oberfläche erwärmt die Luft, die Luft steigt auf. Die Überschlagsfo
 <span class="fk-titel">Kugel</span>
 
 - Länge: $L = D$
-- Überschlag für Luft: $\alpha \approx 1{,}92\,(\Delta T / D)^{0{,}25}$
+- Überschlag: keine einfache Formel, „Genau“ aufklappen
 
 </div>
+
+??? note "Genau, mit Kennzahlen"
+    Für $Ra \le 10^{11}$ und $Pr \ge 0{,}7$:
+
+    $$
+    \alpha = \frac{\lambda_F}{D} \left[2 + \frac{0{,}589\,Ra^{1/4}}{\left[1 + (0{,}469/Pr)^{9/16}\right]^{4/9}}\right]
+    $$
+
+    Für Luft um 25 °C:
+
+    - $Pr = 0{,}73$: Prandtl-Zahl, dimensionslos
+    - $\lambda_F = 0{,}026\ \mathrm{W/(m\,K)}$: Wärmeleitfähigkeit der Luft
+    - $\nu = 1{,}56 \cdot 10^{-5}\ \mathrm{m^2/s}$: kinematische Viskosität der Luft
+    - $Ra = g\,\beta\,\Delta T\,D^3 \cdot Pr/\nu^2$: Rayleigh-Zahl, dimensionslos, mit $g = 9{,}81\ \mathrm{m/s^2}$ und $\beta = 1/T_f$ ($T_f$ in K); kurz $Ra \approx 1 \cdot 10^8 \cdot \Delta T \cdot D^3$ ($\Delta T$ in K, $D$ in m)
+
+    Mit diesen runden Werten liegt α zwischen 7 und 45 °C Filmtemperatur höchstens 10 % daneben. Genauer rechnet der Rechner, er nimmt die Stoffwerte bei der Filmtemperatur:
+
+    Rechner wird geladen …
+    {: .ar-rechner data-fall="kugel" }
+
+    Çengel Tab. 15-1 nennt als Überschlag $\alpha \approx 1{,}92\,(\Delta T / D)^{0{,}25}$. Das liegt meist deutlich darüber, bis über 70 %, und steht deshalb hier nicht.
+
 </div>
 
 ### Wind: erzwungene Konvektion außen {: #wind }
@@ -293,7 +320,7 @@ Der Wind bewegt die Luft, α hängt vor allem von der Windgeschwindigkeit ab.
 <span class="fk-titel">Platte, längs angeströmt</span>
 
 - Länge: $L$ = Länge in Strömungsrichtung
-- Überschlag für Luft: $\alpha \approx 3{,}9\,\sqrt{v/L}$, solange die Strömung laminar bleibt, also $v \cdot L$ unter etwa $7\ \mathrm{m^2/s}$
+- Überschlag für Luft: $\alpha \approx 3{,}9\,\sqrt{v/L}$, solange die Strömung laminar bleibt ($Re$ unter $5 \cdot 10^5$), also $v \cdot L$ unter etwa $7\ \mathrm{m^2/s}$
 - im Kurs: Erdoberfläche über dem Erdkabel, $\alpha = 10\ \mathrm{W/(m^2\,K)}$
 
 </div>
@@ -312,7 +339,7 @@ Der Wind bewegt die Luft, α hängt vor allem von der Windgeschwindigkeit ab.
     - $\nu = 1{,}56 \cdot 10^{-5}\ \mathrm{m^2/s}$: kinematische Viskosität der Luft
     - $Re = v\,L/\nu$: Reynolds-Zahl, dimensionslos; kurz $Re \approx 6{,}4 \cdot 10^4 \cdot v \cdot L$ ($v$ in m/s, $L$ in m)
 
-    Mit diesen runden Werten liegt α zwischen 7 und 45 °C Filmtemperatur höchstens 10 % daneben. Genauer rechnet der Rechner, er nimmt die Stoffwerte bei der Filmtemperatur:
+    Mit diesen runden Werten liegt α zwischen 7 und 45 °C Filmtemperatur höchstens 10 % daneben, außer bei $v \cdot L$ zwischen etwa 7 und 22 m²/s: Dort wechselt die Formel, und der Fehler steigt auf bis zu 23 %. Genauer rechnet der Rechner, er nimmt die Stoffwerte bei der Filmtemperatur:
 
     Rechner wird geladen …
     {: .ar-rechner data-fall="platte_laengs" }
@@ -430,7 +457,7 @@ Für Wasser bei 60 °C:
 
     !!! example "Beispiel: Wasser im Heizungsrohr"
         - Innen Ø 21,7 mm, Wasser 60 °C, angenommen 0,5 m/s: $Re \approx 22\,900$, also turbulent
-        - Gnielinski: $\alpha \approx 3500\ \mathrm{W/(m^2\,K)}$, Dittus und Boelter: $\alpha \approx 2900\ \mathrm{W/(m^2\,K)}$
+        - Gnielinski: $\alpha \approx 3500\ \mathrm{W/(m^2\,K)}$, Dittus und Boelter mit $n = 0{,}3$ (das Wasser kühlt ab): $\alpha \approx 2950\ \mathrm{W/(m^2\,K)}$
         - Die Übung rechnet vorsichtig mit 1000 W/(m²·K). Am Ergebnis ändert das kaum etwas: Den Wärmestrom begrenzt die Luft außen, nicht das Wasser innen
 
 </div>
@@ -444,7 +471,7 @@ Für Wasser bei 60 °C:
     - **Nusselt-Zahl** $Nu = \alpha \, L / \lambda_F$: Sie sagt, wie viel besser die Konvektion Wärme überträgt als reine Leitung durch eine ruhende Fluidschicht der Dicke $L$
     - **Reynolds-Zahl** $Re = v\,L / \nu$ für erzwungene Konvektion: klein heißt laminar, groß heißt turbulent
     - **Rayleigh-Zahl** $Ra = g\,\beta\,\Delta T\,L^3 / \nu^2 \cdot Pr$ für freie Konvektion: Sie sagt, wie stark der Auftrieb treibt
-    - **Prandtl-Zahl** $Pr$: ein Stoffwert, Luft etwa 0,7, Wasser 2 bis 7
+    - **Prandtl-Zahl** $Pr$: ein Stoffwert, Luft etwa 0,7, Wasser 2 bis 10
 
     mit
 
@@ -474,7 +501,7 @@ Für Wasser bei 60 °C:
     Zwischenwerte linear interpolieren. Für Luft gibt die letzte Zeile den Faktor der Rayleigh-Zahl:
     $Ra = (g\,\beta\,Pr/\nu^2) \cdot \Delta T \cdot L^3$.
 
-    | Luft (1 bar), T in °C | 7 | 25 | 45 | 60 | 80 |
+    | Luft (1 atm), T in °C | 7 | 25 | 45 | 60 | 80 |
     |---|---|---|---|---|---|
     | $\lambda_F$ in W/(m·K) | 0,0242 | 0,0255 | 0,0270 | 0,0281 | 0,0295 |
     | $\nu$ in $10^{-5}$ m²/s | 1,399 | 1,562 | 1,749 | 1,896 | 2,097 |
@@ -505,13 +532,13 @@ Für Wasser bei 60 °C:
 - **In diesem Praktikum ist α ein fester Wert.** Das reicht meist aus, die beiden folgenden Möglichkeiten sind nur zum Nachschlagen
 - Hängt α stark von der Temperatur ab (freie Konvektion), lässt sich der **Film Coefficient** auch als Tabelle über der Temperatur eingeben
 - Unter **Film Coefficient** bietet ANSYS mit `Import Temperature Dependent` fertige Ansätze an. Vorher prüfen, ob der Ansatz passt:
-    - „Horizontal Cyl“ ist die Formel für turbulente Strömung und gilt erst für große Rohre. Kleine Rohre sind meist laminar, dort liegt sie um ein Drittel zu niedrig
+    - „Horizontal Cyl“ ist die Formel für turbulente Strömung und gilt erst für große Rohre. Kleine Rohre sind meist laminar, dort liegt sie 30 bis 60 % zu niedrig
     - „Vertical Planes1“ und „Vertical Planes2“ gelten für senkrechte Wände mit 1 m und 10 cm Höhe
     - „Simplified Case“ ist ein fester Wert: Luft 5, Wasser 1200 W/(m²·K)
 
 ## Quellen
 
-- Y. A. Çengel: *Heat Transfer. A Practical Approach.* 2. Auflage, McGraw-Hill 2002: Abb. 1-32 und Tab. 1-5 (S. 26), Gl. 7-21 bis 7-24 (S. 374), Gl. 7-35 (S. 385), Gl. 8-59 und 8-61 (S. 436), Gl. 8-65, 8-68 und 8-70 (S. 441), Tab. 9-1 (S. 468), Tab. 15-1 (S. 815). Stoffwerte von Luft aus Tab. A-15, wie in den Rechenbeispielen zitiert (S. 377, 387, 388, 470, 482)
+- Y. A. Çengel: *Heat Transfer. A Practical Approach.* 2. Auflage, McGraw-Hill 2002: Abb. 1-32 und Tab. 1-5 (S. 26), Gl. 7-21 bis 7-24 (S. 374), Gl. 7-35 (S. 385), Gl. 8-59 und 8-61 (S. 436), Gl. 8-65, 8-68 und 8-70 (S. 441), Gl. 9-28 (S. 467), Tab. 9-1 mit Gl. 9-26 für die Kugel (S. 468), Tab. 15-1 (S. 815, bei den waagerechten Platten hier mit L = A/p statt 4A/p, die Kugel ohne Überschlag). Stoffwerte von Luft aus Tab. A-15, wie in den Rechenbeispielen zitiert (S. 377, 387, 388, 470, 482)
 - Stoffwerte von Wasser: NIST Chemistry WebBook, Thermophysical Properties of Fluid Systems, Wasser im Sättigungszustand
 - DIN EN ISO 6946: Bauteile, Wärmedurchlasswiderstand und Wärmedurchgangskoeffizient (Wärmeübergangswiderstände)
 - Ansätze in ANSYS: Bibliothek `Convection_Samples` von ANSYS 2025 R2 (Dialog „Import Convection Data“), ausgewertet mit den Formeln aus J. P. Holman: *Heat Transfer*, 5. Auflage, S. 285; ANSYS Learning Forum, Antwort eines ANSYS-Mitarbeiters zu `Import Temperature Dependent`
