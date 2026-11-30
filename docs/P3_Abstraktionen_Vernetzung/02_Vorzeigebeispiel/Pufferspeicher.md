@@ -11,7 +11,7 @@ title: Pufferspeicher rotationssymmetrisch
 Ein Pufferspeicher hält heißes Wasser für die Heizung vor. Über die Dämmung
 verliert er laufend Wärme an den Raum. Der Speicher ist ein Zylinder: Alles,
 was ihn ausmacht, liegt im **Halbschnitt** von der Achse bis zum Rand (siehe
-[Abstraktionen](../01_Grundlagen/Abstraktionen.md#rotationssymmetrie)).
+[Theorie](../01_Grundlagen/Abstraktionen.md#rotationssymmetrie)).
 
 ## Gegeben
 

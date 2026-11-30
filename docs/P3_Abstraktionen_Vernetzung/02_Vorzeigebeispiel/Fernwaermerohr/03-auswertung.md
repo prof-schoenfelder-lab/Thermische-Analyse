@@ -61,7 +61,7 @@ Rohr, allerdings nur für die Hälfte: Der Wärmeverlust des ganzen Rohrs ist de
 ??? info "Zum Nachrechnen: Wärmeverlust von Hand"
     Die Dämmung ist ein Hohlzylinder, das Erdreich ein Zylinder unter einer
     Oberfläche mit fester Temperatur. Beide liegen wie Widerstände in Reihe
-    (siehe [Abstraktionen](../../01_Grundlagen/Abstraktionen.md#schichten-weglassen)):
+    (siehe [Theorie](../../01_Grundlagen/Abstraktionen.md#schichten-weglassen)):
 
     $$
     R_\mathrm{PUR} = \frac{\ln(96{,}8/57{,}15)}{2\pi \cdot 0{,}027}\ \mathrm{\tfrac{m\,K}{W}} = 3{,}106\ \mathrm{\tfrac{m\,K}{W}}

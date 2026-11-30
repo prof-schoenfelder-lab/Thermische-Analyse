@@ -16,10 +16,10 @@ nur die Schritte für das **2D-Modell**, sie sind unten mit **Neu** markiert.
 ## Nur 2D und nur die Hälfte
 
 - **Nur 2D:** Das Rohr ist lang und überall gleich, also reicht der Querschnitt
-  (siehe [Abstraktionen](../../01_Grundlagen/Abstraktionen.md#von-3d-zu-2d))
+  (siehe [Theorie](../../01_Grundlagen/Abstraktionen.md#von-3d-zu-2d))
 - **Nur die rechte Hälfte:** Geometrie, Material und Randbedingungen sind
   spiegelbildlich zur senkrechten Linie durch die Rohrachse (siehe
-  [Abstraktionen](../../01_Grundlagen/Abstraktionen.md#symmetrie))
+  [Theorie](../../01_Grundlagen/Abstraktionen.md#symmetrie))
 
 <figure style="text-align:center;">
   <img src="../../../images/p3_halbmodell.excalidraw.png" alt="Rechte Hälfte des Bodenblocks mit halbem Rohr, die Symmetrielinie durch die Rohrachse ist adiabat, die linke Hälfte ist weggelassen" class="no-lightbox">
@@ -94,7 +94,7 @@ schon passend voreingestellt, Sie müssen nur wissen, wo es steht:
 - **2D Behavior** `Plane Stress` (bei `Geometry`): eine ebene Scheibe
 - **Thickness** 1000 mm (bei jeder Fläche): Jeder Wärmestrom gilt dann je Meter
   Rohr, hier für die halbe Scheibe (siehe
-  [Abstraktionen](../../01_Grundlagen/Abstraktionen.md#von-3d-zu-2d))
+  [Theorie](../../01_Grundlagen/Abstraktionen.md#von-3d-zu-2d))
 
 ??? tip "Kurzanleitung: 2D Behavior und Dicke prüfen"
     1. Mechanical öffnen (`Doppelklick Model`), `Geometry` anklicken: **2D Behavior** steht auf `Plane Stress`
