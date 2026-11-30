@@ -8,10 +8,6 @@ title: 3 · Lösen und Auswerten
 🎯 **Jetzt:** lösen, das Temperaturfeld ansehen und den **Wärmeverlust je Meter** aus der Reaktion ablesen
 </div>
 
-## Aufgabenstellung
-
---8<-- "P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/index.md:Gesucht"
-
 ## Lösen
 
 ??? tip "Lösen"

@@ -8,10 +8,6 @@ title: 2 · Randbedingungen
 🎯 **Jetzt:** die Temperaturen an den beiden Kanten anbringen
 </div>
 
-## Aufgabenstellung
-
---8<-- "P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/index.md:Randbedingungen"
-
 ## Temperaturen an Kanten
 
 Wie in Praktikum 1, nur sitzen die Randbedingungen im 2D-Modell auf **Kanten**

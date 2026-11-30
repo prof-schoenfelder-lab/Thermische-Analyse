@@ -9,38 +9,15 @@ im **Rücklauf** fließt es abgekühlt zurück zum Heizwerk. Beide Rohre liegen
 nebeneinander im selben Graben. Wie viel Wärme verliert das Rohrpaar, und darf
 man es als Halbmodell rechnen?
 
+
+## Gegeben
+
 <figure style="text-align:center;">
   <img src="../../images/p3_vor_ruecklauf.excalidraw.png" alt="Bodenblock 6 m mal 3 m mit zwei Rohren 0,9 m unter der Oberfläche, rechts vergrößert Vorlauf 80 °C und Rücklauf 50 °C mit 100 mm Abstand" class="no-lightbox">
 </figure>
 
-## Gegeben
-
-Rohre, Erdreich und Netz wie im
-[Vorzeigebeispiel](../02_Vorzeigebeispiel/Fernwaermerohr/index.md).
-
-**Material**
-
---8<-- "P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/index.md:Material"
-
-**Geometrie** (2D-Querschnitt mit der Dicke 1000 mm)
-
-- Erdreich 6 m breit und 3 m tief, die Oberfläche oben
-- zwei Rohre nebeneinander, die Achsen 900 mm unter der Oberfläche
-- Achsabstand 300 mm (Abstand der Mantelrohre 100 mm), mittig im Block: Vorlauf links, Rücklauf rechts
-- je Rohr nur die Dämmung als Ring: innen Ø 114,3 mm, außen Ø 193,6 mm
-
-**Netz**
-
-- Netzgröße global 50 mm (in Mechanical 0,05 m)
-
-**Randbedingungen**
-
-| Wo | Randbedingung | Wert |
-|---|---|---|
-| Innenrand des linken Rings | Temperatur (Vorlauf) | $T = 80\ \mathrm{°C}$ |
-| Innenrand des rechten Rings | Temperatur (Rücklauf) | $T = 50\ \mathrm{°C}$ |
-| Oberfläche des Erdreichs (obere Kante) | Temperatur | $T = 10\ \mathrm{°C}$ |
-| Seiten und Unterkante | keine (adiabat) | |
+- **Dicke** 1000 mm wie im [Vorzeigebeispiel](../02_Vorzeigebeispiel/Fernwaermerohr/index.md): Das Ergebnis gilt je Meter
+- **Netz** global 50 mm
 
 ## Hinweise
 

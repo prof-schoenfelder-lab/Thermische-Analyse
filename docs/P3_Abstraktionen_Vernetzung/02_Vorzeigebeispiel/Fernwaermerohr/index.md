@@ -14,15 +14,26 @@ Polyethylen (PE). Unterwegs geht ein Teil der Wärme ins Erdreich verloren. Wie
 viel, entscheidet über die Dämmdicke und darüber, ob sich ein Wärmenetz lohnt.
 
 !!! question "Die Aufgabe"
-    Den **Wärmeverlust je Meter** eines Fernwärmerohrs im Erdreich bestimmen
-    und dabei 2D und Symmetrie nutzen:
+    Den **Wärmeverlust je Meter** eines Fernwärmerohrs im Erdreich bestimmen:
 
     - **a)** als **2D-Querschnitt** rechnen, mit Symmetrie nur die Hälfte
     - **b)** mit einer **Netzstudie** prüfen, ob das Netz fein genug ist
 
+
+## Gegeben
+
 <figure style="text-align:center;">
   <img src="../../images/p3_fernwaermerohr.excalidraw.png" alt="Bodenblock 6 m mal 3 m mit dem Fernwärmerohr 0,9 m unter der Oberfläche, rechts das Rohr im Modell vergrößert" class="no-lightbox">
 </figure>
+
+- **Dicke** 1000 mm: Das Ergebnis gilt je Meter Rohr
+- **Netz** global 50 mm
+
+!!! warning "Annahmen im Modell"
+    - **Nur die Dämmung:** Mit Stahlrohr und PE-Mantel läge der Wärmeverlust 0,2 % niedriger
+    - **Wasser direkt an der Dämmung:** Der Wärmeübergang vom Wasser zum Stahl ist vernachlässigt
+    - **Erdreich endlich:** Ein größerer Block ändert den Wärmeverlust um weniger als 1 %
+    - **Oberfläche 10 °C:** wie in den Bezugsbedingungen der Hersteller
 
 ??? info "Wie ein Kunststoffmantelrohr aufgebaut ist"
     Das Rohr hier ist ein Einzelrohr DN 100 der Dämmserie 1 aus dem Katalog
@@ -38,59 +49,10 @@ viel, entscheidet über die Dämmdicke und darüber, ob sich ein Wärmenetz lohn
     0,4 % zum Wärmewiderstand bei, siehe
     [Abstraktionen](../../01_Grundlagen/Abstraktionen.md#schichten-weglassen).
 
-## Gegeben
-
-### Material
-
-<!-- --8<-- [start:Material] -->
-| Körper | Wärmeleitfähigkeit |
-|---|---|
-| Dämmung (PUR-Schaum) | $\lambda = 0{,}027\ \mathrm{W/(m\,K)}$ |
-| Erdreich | $\lambda = 1{,}0\ \mathrm{W/(m\,K)}$ |
-<!-- --8<-- [end:Material] -->
-
-### Geometrie
-
-<!-- --8<-- [start:Geometrie] -->
-2D-Querschnitt mit der Dicke 1000 mm, das Ergebnis gilt also je Meter Rohr:
-
-- Erdreich 6 m breit und 3 m tief, die Oberfläche oben
-- Rohrachse mittig, 900 mm unter der Oberfläche
-- Dämmung als Ring: innen Ø 114,3 mm, außen Ø 193,6 mm
-- Innerhalb Ø 114,3 mm bleibt alles leer, Stahlrohr und Wasser sind nicht im Modell
-- Im Modell nur die **rechte Hälfte** (Symmetrie): Erdreich 3 m breit, halber Ring
-
-Zwei Flächen mit Share Topology: **Erdreich** und **Daemmung**.
-<!-- --8<-- [end:Geometrie] -->
-
-### Vernetzung
-
-<!-- --8<-- [start:Vernetzung] -->
-- Netzgröße global: 50 mm
-<!-- --8<-- [end:Vernetzung] -->
-
-### Randbedingungen
-
-<!-- --8<-- [start:Randbedingungen] -->
-| Wo | Randbedingung | Wert |
-|---|---|---|
-| Innenrand der Dämmung (Halbkreis Ø 114,3 mm) | Temperatur (Vorlauf) | $T = 80\ \mathrm{°C}$ |
-| Oberfläche des Erdreichs (obere Kante) | Temperatur | $T = 10\ \mathrm{°C}$ |
-| Seite, Unterkante und Symmetrielinie | keine (adiabat) | |
-
-!!! warning "Annahmen im Modell"
-    - **Nur die Dämmung:** Stahlrohr und PE-Mantel fehlen. Mit ihnen läge der Wärmeverlust um 0,2 % niedriger
-    - **Wasser direkt an der Dämmung:** Der Wärmeübergang vom Wasser zum Stahl ist vernachlässigt, die 80 °C liegen direkt am Innenrand der Dämmung
-    - **Erdreich endlich:** Seiten und Unterkante sind adiabat. Ein größerer Block ändert den Wärmeverlust um weniger als 1 %
-    - **Oberfläche 10 °C:** Die Temperatur der Erdoberfläche steht fest, wie in den Bezugsbedingungen der Hersteller (Überdeckung 0,8 m, Erdreich λ = 1,0 W/(m·K), 10 °C)
-<!-- --8<-- [end:Randbedingungen] -->
-
 ## Gesucht
 
-<!-- --8<-- [start:Gesucht] -->
 1. Wärmeverlust je Meter Rohr in W/m
 2. Vergleich mit der Handrechnung und mit der Angabe des Herstellers
-<!-- --8<-- [end:Gesucht] -->
 
 ??? info "Zum Nachrechnen: Wärmeverlust von Hand"
     Die Dämmung ist ein Hohlzylinder, das Erdreich ein Zylinder unter einer

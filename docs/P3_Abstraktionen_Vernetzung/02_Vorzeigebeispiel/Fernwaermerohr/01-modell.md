@@ -32,16 +32,12 @@ fließt keine Wärme.
 
 ## Material
 
---8<-- "P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/index.md:Material"
-
 ??? tip "Wie in Praktikum 1: Material"
     1. In der Toolbox links `Doppelklick Steady-State Thermal`
     2. In **Engineering Data** `Rechtsklick Structural Steel → Delete`, dann **Erdreich** mit **1** und **Daemmung** mit **0,027** W m⁻¹ C⁻¹ anlegen (`Isotropic Thermal Conductivity`)
     3. Oben `Project` anklicken
 
 ## Geometrie in SpaceClaim
-
---8<-- "P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/index.md:Geometrie"
 
 SpaceClaim öffnen wie gewohnt: `Rechtsklick Geometry → New SpaceClaim Geometry...`
 
@@ -58,9 +54,6 @@ aber in der x-z-Ebene.
 <tutorial slug="p3-skizze-xy"></tutorial>
 
 ### Halbmodell skizzieren
-
-Das Erdreich ist ein Rechteck 3000 × 3000 mm. Der Ursprung kommt oben links
-hin: an die Oberfläche und auf die Symmetrielinie.
 
 !!! tip "Tipp: Mittelpunkt des Rohres"
     Vom Ursprung eine Linie **900 mm** nach unten ziehen: Ihr Ende ist der
@@ -111,8 +104,6 @@ schon passend voreingestellt, Sie müssen nur wissen, wo es steht:
 <tutorial slug="p3-dicke"></tutorial>
 
 ## Zuweisung und Netz
-
---8<-- "P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/index.md:Vernetzung"
 
 ??? tip "Wie in Praktikum 1: Zuweisung und Netz"
     1. Fläche **Erdreich** anklicken, bei **Assignment** **Erdreich** wählen, Fläche **Daemmung** mit **Daemmung**

@@ -14,23 +14,20 @@ verliert er laufend Wärme an den Raum. Der Speicher ist ein Zylinder: Alles,
 was ihn ausmacht, liegt im **Halbschnitt** von der Achse bis zum Rand (siehe
 [Abstraktionen](../../01_Grundlagen/Abstraktionen.md#rotationssymmetrie)).
 
+
+## Gegeben
+
 <figure style="text-align:center;">
   <img src="../../images/p3_pufferspeicher.excalidraw.png" alt="Halbschnitt eines Pufferspeichers rechts der Drehachse: Wasser 65 °C, Dämmung an Deckel, Mantel und Boden, außen Raumluft" class="no-lightbox">
 </figure>
 
-## Gegeben
-
-Vorbild ist ein Pufferspeicher mit 800 l aus dem Katalog eines Herstellers
-(Wolf BSH-800):
-
-- **Wasser:** 800 l, im Modell ein Zylinder mit ebenen Böden, Radius 395 mm, Höhe 1632 mm
-- **Dämmung:** Polyestervlies, $\lambda = 0{,}038\ \mathrm{W/(m\,K)}$, am Mantel 120 mm, am Deckel 100 mm, am Boden 100 mm
-- **Innen:** Temperatur 65 °C an der Behälterwand (wie bei der Prüfung des Herstellers)
-- **Außen:** Raumluft 20 °C, Konvektion und Strahlung zusammen mit $\alpha = 8\ \mathrm{W/(m^2\,K)}$
-- **Achse:** keine Randbedingung
+Vorbild ist ein Speicher mit 800 l aus dem Katalog eines Herstellers (Wolf
+BSH-800). Die Drehachse bekommt keine Randbedingung.
 
 !!! warning "Annahmen im Modell"
     - **Stahlwand weggelassen:** Sie leitet gut und ist dünn, wie das Stahlrohr beim Fernwärmerohr
+    - **65 °C an der Behälterwand:** wie bei der Prüfung des Herstellers
+    - **α = 8 W/(m²·K):** Konvektion und Strahlung zusammen
     - **Ebene Böden:** Der echte Speicher hat gewölbte Böden. Das Modell hat dasselbe Volumen
     - **Ohne Anschlüsse und Füße:** Die sitzen an einzelnen Stellen des Umfangs und lassen sich rotationssymmetrisch nicht abbilden
     - **Dämmung am Boden 100 mm:** Der Hersteller nennt keine Dicke, angenommen
