@@ -69,9 +69,10 @@ Rohre, Erdreich und Netz wie im
   <div class="step">
     <p class="step-title" role="heading" aria-level="2">b) und d) Halbmodell</p>
     <ul>
-      <li>Die Analyse duplizieren und in SpaceClaim wie im <a href="../../02_Vorzeigebeispiel/Fernwaermerohr/b-halbmodell/">Vorzeigebeispiel b)</a> eine senkrechte Linie durch den Ursprung ziehen</li>
+      <li>Die Analyse duplizieren: <code>Rechtsklick</code> auf die Kopfzeile der Analyse → <code>Duplicate</code></li>
+      <li>In der Kopie in SpaceClaim mit <code>Line</code> eine senkrechte Linie durch den Ursprung ziehen, von der Oberkante bis zur Unterkante, und die Skizze mit <code>Pull</code> beenden: Die Linie teilt die Flächen wie im <a href="../../02_Vorzeigebeispiel/Fernwaermerohr/01-modell/">Vorzeigebeispiel a)</a></li>
       <li>Die Flächen <strong>rechts</strong> der Linie löschen, also die rechte Hälfte des Erdreichs und den Rücklauf</li>
-      <li>In Mechanical <code>Rechtsklick Named Selections → Generate Named Selections</code>, die Temperatur des Rücklaufs unterdrücken (<code>Rechtsklick → Suppress</code>)</li>
+      <li>In Mechanical Thickness und Material der Flächen prüfen, <code>Rechtsklick Named Selections → Generate Named Selections</code>, die Temperatur des Rücklaufs unterdrücken (<code>Rechtsklick → Suppress</code>)</li>
       <li>Die Symmetrielinie bekommt keine Randbedingung</li>
     </ul>
   </div>

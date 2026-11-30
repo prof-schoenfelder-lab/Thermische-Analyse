@@ -1,17 +1,17 @@
 ---
-title: c) Netzstudie
+title: b) Netzstudie
 ---
 
-# c) Netzstudie: Wann ist das Netz fein genug?
+# b) Netzstudie: Wann ist das Netz fein genug?
 
-<div class="task-banner" data-tabs="Aufgabe=../|a) Querschnitt=../01-modell/|b) Halbmodell=../b-halbmodell/|c) Netzstudie=../c-netzstudie/|d) Pufferspeicher=../d-pufferspeicher/" markdown>
+<div class="task-banner" data-tabs="Aufgabe=../|a) Halbmodell=../01-modell/|b) Netzstudie=../b-netzstudie/|c) Pufferspeicher=../c-pufferspeicher/" markdown>
 🎯 **Jetzt:** die Elementgröße halbieren, bis sich das Ergebnis um weniger als 1 % ändert, erst überall, dann nur im Dämmring
 </div>
 
 Wie fein das Netz sein muss, hängt davon ab, **welche Größe** man auswertet.
-Wir verfolgen zwei Größen im Modell aus a):
+Wir verfolgen zwei Größen im Halbmodell aus a):
 
-- den **Wärmeverlust** je Meter, die Reaktion am Vorlauf
+- den **Wärmeverlust** je Meter, die Reaktion am Vorlauf mal 2
 - die **größte Wärmestromdichte** an der Innenkante der Dämmung
 
 Das Vorgehen kommt aus der [Vernetzung](../../01_Grundlagen/Vernetzung.md):
@@ -51,7 +51,7 @@ Für jede Elementgröße das Netz neu erzeugen, lösen und beide Größen notier
 
 ??? tip "Kurzanleitung: globale Elementgröße"
     1. `Strukturbaum Mesh`, im `Detailfenster` bei **Element Size** den Wert eintragen
-    2. `Rechtsklick Solution (A6) → Solve`, dann die Reaktion Vorlauf und das Maximum der Wärmestromdichte ablesen
+    2. `Rechtsklick Solution (A6) → Solve`, dann die Reaktion Vorlauf (mal 2 ergibt den Wärmeverlust) und das Maximum der Wärmestromdichte ablesen
     3. Unter `Mesh → Statistics` steht die Zahl der **Elements**
 
 | Elementgröße global | Elemente | Wärmeverlust in W/m | Wärmestromdichte innen max. in W/m² | Änderung |
@@ -80,7 +80,7 @@ Ring verfeinern.
 | 10 mm | | | | |
 | 5 mm | | | | |
 
-<!-- Tabellen nach dem Klicktest mit den ANSYS-Werten als Lösung füllen; eigener Löser (tools/sollwerte/p3_netzstudie.py): Wärmeverlust überall innerhalb 0,2 %, Wärmestromdichte grob 8 % zu hoch, im Dämmring unter 1 % zwischen 20 und 10 mm (rund 2 400 Elemente), global erst zwischen 25 und 12,5 mm (266 000) -->
+<!-- Tabellen nach dem Klicktest mit den ANSYS-Werten als Lösung füllen; eigener Löser (tools/sollwerte/p3_netzstudie.py): Wärmeverlust überall innerhalb 0,2 %, Wärmestromdichte grob 8 % zu hoch, im Dämmring unter 1 % zwischen 20 und 10 mm (rund 2 400 Elemente), global erst zwischen 25 und 12,5 mm (266 000); Elementzahlen im Vollmodell, im Halbmodell etwa die Hälfte -->
 
 ### Zum Nachdenken: Welche Größe braucht das feinere Netz?
 
@@ -111,4 +111,4 @@ Ring verfeinern.
 
 </div>
 
-Weiter mit [d) Pufferspeicher](d-pufferspeicher.md).
+Weiter mit [c) Pufferspeicher](c-pufferspeicher.md).

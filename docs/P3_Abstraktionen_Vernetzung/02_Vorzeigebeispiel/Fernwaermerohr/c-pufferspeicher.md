@@ -1,10 +1,10 @@
 ---
-title: d) Pufferspeicher
+title: c) Pufferspeicher
 ---
 
-# d) Pufferspeicher: ein Drehkörper als Halbschnitt
+# c) Pufferspeicher: ein Drehkörper als Halbschnitt
 
-<div class="task-banner" data-tabs="Aufgabe=../|a) Querschnitt=../01-modell/|b) Halbmodell=../b-halbmodell/|c) Netzstudie=../c-netzstudie/|d) Pufferspeicher=../d-pufferspeicher/" markdown>
+<div class="task-banner" data-tabs="Aufgabe=../|a) Halbmodell=../01-modell/|b) Netzstudie=../b-netzstudie/|c) Pufferspeicher=../c-pufferspeicher/" markdown>
 🎯 **Jetzt:** einen Pufferspeicher rotationssymmetrisch rechnen und seinen Wärmeverlust mit dem Herstellerwert und der Ökodesign-Grenze vergleichen
 </div>
 
@@ -39,7 +39,7 @@ Vorbild ist ein Pufferspeicher mit 800 l aus dem Katalog eines Herstellers
 <!-- Klickanleitung nach dem Klicktest einfügen: <tutorial slug="p3-pufferspeicher"></tutorial> -->
 
 ??? tip "Kurzanleitung: Material und Geometrie"
-    1. Neue Analyse **d) Pufferspeicher** (`Doppelklick Steady-State Thermal`), in **Engineering Data** das Material **Vlies** mit **0,038** W m⁻¹ C⁻¹ anlegen
+    1. Neue Analyse **c) Pufferspeicher** (`Doppelklick Steady-State Thermal`), in **Engineering Data** das Material **Vlies** mit **0,038** W m⁻¹ C⁻¹ anlegen
     2. `Rechtsklick Geometry → Properties`, **Analysis Type** `2D`
     3. In SpaceClaim zwei Rechtecke in der x-y-Ebene, beide mit der linken Kante auf der **y-Achse**: außen von (0, −100) bis (515, 1732) mm, innen von (0, 0) bis (395, 1632) mm
     4. Skizze beenden (`Pull`, Taste `P`), die innere Fläche (Wasser) anklicken und mit `Entf` löschen. Die äußere Fläche umbenennen in **Daemmung**

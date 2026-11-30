@@ -4,7 +4,7 @@ title: 3 · Lösen und Auswerten
 
 # 3 · Lösen und Auswerten <small>(Mechanical)</small>
 
-<div class="task-banner" data-tabs="Aufgabe=../|a) Querschnitt=../01-modell/|b) Halbmodell=../b-halbmodell/|c) Netzstudie=../c-netzstudie/|d) Pufferspeicher=../d-pufferspeicher/" markdown>
+<div class="task-banner" data-tabs="Aufgabe=../|a) Halbmodell=../01-modell/|b) Netzstudie=../b-netzstudie/|c) Pufferspeicher=../c-pufferspeicher/" markdown>
 🎯 **Jetzt:** lösen, das Temperaturfeld ansehen und den **Wärmeverlust je Meter** aus der Reaktion ablesen
 </div>
 
@@ -21,8 +21,9 @@ title: 3 · Lösen und Auswerten
 ## Wärmeverlust aus der Reaktion
 
 Wie viel Wärme über eine feste Temperatur fließt, zeigt die **Reaction Probe**
-(Praktikum 2). Mit der Dicke 1000 mm ist der Wärmestrom in W gleich dem
-Wärmeverlust in W je Meter Rohr.
+(Praktikum 2). Mit der Dicke 1000 mm ist der Wärmestrom in W der Wert je Meter
+Rohr, allerdings nur für die Hälfte: Der Wärmeverlust des ganzen Rohrs ist der
+**doppelte** Wert.
 
 ??? tip "Kurzanleitung: Reaction Probe"
     1. Die Randbedingung **Vorlauf** mit gedrückter Maustaste auf **Solution** ziehen, umbenennen in **Reaktion Vorlauf**
@@ -35,18 +36,23 @@ Wärmeverlust in W je Meter Rohr.
 - **Bilanz:** Beide Reaktionen zusammen ergeben null. Was das Rohr abgibt,
   kommt an der Oberfläche an.
 
-<!-- Werte aus tools/sollwerte/p3_fernwaermerohr.py, im Klicktest durch die ANSYS-Werte ersetzen, dazu ein Bild des Temperaturfelds -->
+<!-- Werte aus tools/sollwerte/p3_fernwaermerohr.py (Halbmodell 3 m × 3 m, Vollmodell 19,46 W/m), im Klicktest durch die ANSYS-Werte ersetzen, dazu ein Bild des Temperaturfelds -->
 !!! check "Checkpoint: Diese Werte sollten herauskommen"
     | Größe | Wert |
     |---|---|
     | Temperatur | 10 bis 80 °C |
-    | Reaktion Vorlauf | +19,5 W |
-    | Reaktion Oberflaeche | −19,5 W |
+    | Reaktion Vorlauf | +9,73 W |
+    | Reaktion Oberflaeche | −9,73 W |
+    | Wärmeverlust je Meter Rohr | 2 · 9,73 = 19,5 W/m |
 
 ## Was die Zahlen zeigen
 
 - **Wärmeverlust:** rund **19,5 W je Meter** Rohr. Auf 1 km Vorlauf sind das
   19,5 kW, Tag und Nacht.
+- **Halbmodell gegen Vollmodell:** Das ganze Rohr als Vollmodell gerechnet
+  ergibt dieselben 19,5 W/m, braucht aber etwa doppelt so viele Elemente. Bei
+  diesem kleinen 2D-Modell spielt das kaum eine Rolle, bei großen 3D-Modellen
+  spart es Stunden.
 - **Handrechnung:** 19,6 W/m, 0,7 % mehr. Sie nimmt das Erdreich unendlich
   ausgedehnt an, unser Block ist 6 m × 3 m groß.
 - **Hersteller:** 19,0 W/m, unter etwas anderen Bedingungen (Überdeckung 0,6 m
@@ -87,4 +93,4 @@ zu zeichnen.
 
 </div>
 
-Weiter mit [b) Halbmodell](b-halbmodell.md).
+Weiter mit [b) Netzstudie](b-netzstudie.md).

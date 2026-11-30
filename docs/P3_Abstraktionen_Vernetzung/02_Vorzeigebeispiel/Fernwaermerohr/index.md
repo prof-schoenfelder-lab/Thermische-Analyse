@@ -5,7 +5,7 @@ icon: material/help-box
 
 # Vorzeigebeispiel: Fernwärmerohr im Erdreich
 
-<div class="task-tabs-src" data-tabs="Aufgabe=./|a) Querschnitt=01-modell/|b) Halbmodell=b-halbmodell/|c) Netzstudie=c-netzstudie/|d) Pufferspeicher=d-pufferspeicher/" hidden></div>
+<div class="task-tabs-src" data-tabs="Aufgabe=./|a) Halbmodell=01-modell/|b) Netzstudie=b-netzstudie/|c) Pufferspeicher=c-pufferspeicher/" hidden></div>
 
 Fernwärme bringt heißes Wasser vom Heizwerk zu den Häusern. Die Leitungen
 liegen als **Kunststoffmantelrohre** im Erdreich: innen ein Stahlrohr für das
@@ -17,10 +17,9 @@ viel, entscheidet über die Dämmdicke und darüber, ob sich ein Wärmenetz lohn
     Den **Wärmeverlust je Meter** eines Fernwärmerohrs im Erdreich bestimmen
     und dabei die Abstraktionen dieses Praktikums nutzen:
 
-    - **a)** als **2D-Querschnitt** rechnen
-    - **b)** als **Halbmodell** mit Symmetrie rechnen
-    - **c)** mit einer **Netzstudie** prüfen, ob das Netz fein genug ist
-    - **d)** einen **Pufferspeicher** rotationssymmetrisch rechnen und mit dem
+    - **a)** als **2D-Querschnitt** rechnen, mit Symmetrie nur die Hälfte
+    - **b)** mit einer **Netzstudie** prüfen, ob das Netz fein genug ist
+    - **c)** einen **Pufferspeicher** rotationssymmetrisch rechnen und mit dem
       Herstellerwert vergleichen
 
 <figure style="text-align:center;">
@@ -61,6 +60,7 @@ viel, entscheidet über die Dämmdicke und darüber, ob sich ein Wärmenetz lohn
 - Rohrachse mittig, 900 mm unter der Oberfläche
 - Dämmung als Ring: innen Ø 114,3 mm, außen Ø 193,6 mm
 - Innerhalb Ø 114,3 mm bleibt alles leer, Stahlrohr und Wasser sind nicht im Modell
+- Im Modell nur die **rechte Hälfte** (Symmetrie): Erdreich 3 m breit, halber Ring
 
 Zwei Flächen mit Share Topology: **Erdreich** und **Daemmung**.
 <!-- --8<-- [end:Geometrie] -->
@@ -76,9 +76,9 @@ Zwei Flächen mit Share Topology: **Erdreich** und **Daemmung**.
 <!-- --8<-- [start:Randbedingungen] -->
 | Wo | Randbedingung | Wert |
 |---|---|---|
-| Innenrand der Dämmung (Kreis Ø 114,3 mm) | Temperatur (Vorlauf) | $T = 80\ \mathrm{°C}$ |
+| Innenrand der Dämmung (Halbkreis Ø 114,3 mm) | Temperatur (Vorlauf) | $T = 80\ \mathrm{°C}$ |
 | Oberfläche des Erdreichs (obere Kante) | Temperatur | $T = 10\ \mathrm{°C}$ |
-| Seiten und Unterkante | keine (adiabat) | |
+| Seite, Unterkante und Symmetrielinie | keine (adiabat) | |
 
 !!! warning "Annahmen im Modell"
     - **Nur die Dämmung:** Stahlrohr und PE-Mantel fehlen. Mit ihnen läge der Wärmeverlust um 0,2 % niedriger
@@ -128,19 +128,15 @@ Zwei Flächen mit Share Topology: **Erdreich** und **Daemmung**.
 <div class="grid cards" markdown>
 
 -   <a class="card-link" href="01-modell/">
-    __a) Querschnitt__: 2D-Modell aufbauen, Temperaturen anbringen, Wärmeverlust ablesen
+    __a) Halbmodell__: 2D-Querschnitt mit Symmetrie aufbauen, Temperaturen anbringen, Wärmeverlust ablesen
     </a>
 
--   <a class="card-link" href="b-halbmodell/">
-    __b) Halbmodell__: dasselbe mit Symmetrie und halb so vielen Elementen
+-   <a class="card-link" href="b-netzstudie/">
+    __b) Netzstudie__: Wann ist das Netz fein genug?
     </a>
 
--   <a class="card-link" href="c-netzstudie/">
-    __c) Netzstudie__: Wann ist das Netz fein genug?
-    </a>
-
--   <a class="card-link" href="d-pufferspeicher/">
-    __d) Pufferspeicher__: ein Drehkörper als Halbschnitt
+-   <a class="card-link" href="c-pufferspeicher/">
+    __c) Pufferspeicher__: ein Drehkörper als Halbschnitt
     </a>
 
 </div>

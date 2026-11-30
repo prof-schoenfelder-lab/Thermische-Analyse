@@ -201,13 +201,12 @@ nav:
                       - Wärmebrücken: P3_Abstraktionen_Vernetzung/01_Grundlagen/Waermebruecken.md
               - "VORZEIGEBEISPIEL: FERNWÄRMEROHR":
                       - Aufgabenstellung: P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/index.md
-                      - a) Querschnitt:
+                      - a) Halbmodell:
                               - 1 · Modell: P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/01-modell.md
                               - 2 · Randbedingungen: P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/02-randbedingungen.md
                               - 3 · Lösen und Auswerten: P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/03-auswertung.md
-                      - b) Halbmodell: P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/b-halbmodell.md
-                      - c) Netzstudie: P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/c-netzstudie.md
-                      - d) Pufferspeicher: P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/d-pufferspeicher.md
+                      - b) Netzstudie: P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/b-netzstudie.md
+                      - c) Pufferspeicher: P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/c-pufferspeicher.md
               - SELBSTTESTS:
                       - Einleitung: P3_Abstraktionen_Vernetzung/03_Selbsttests/Einleitung.md
                       - Übung 1: P3_Abstraktionen_Vernetzung/03_Selbsttests/Uebung-1.md

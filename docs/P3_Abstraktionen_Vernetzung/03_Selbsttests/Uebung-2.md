@@ -89,7 +89,7 @@ nach unten) und 0,10 m²·K/W (nach oben).
     <p class="step-title" role="heading" aria-level="2">Auswerten</p>
     <ul>
       <li>Die Konvektion <strong>innen</strong> auf <strong>Solution</strong> ziehen (Reaction Probe): Mit der Dicke 1000 mm ist der Wärmestrom (<strong>Heat</strong>) der Wert je Meter Wand. Die Reaktion an <strong>aussen</strong> ist gleich groß mit umgekehrtem Vorzeichen</li>
-      <li>Für c) und d) die Analyse ohne Trennung duplizieren wie im <a href="../../02_Vorzeigebeispiel/Fernwaermerohr/b-halbmodell/">Vorzeigebeispiel b)</a>. In der Kopie nur ändern, was die Frage verlangt</li>
+      <li>Für c) und d) die Analyse ohne Trennung duplizieren (<code>Rechtsklick</code> auf die Kopfzeile der Analyse → <code>Duplicate</code>). In der Kopie nur ändern, was die Frage verlangt</li>
       <li>Tiefste Temperatur innen: <code>Rechtsklick Solution → Insert → Thermal → Temperature</code>, <strong>Scoping Method</strong> <code>Named Selection</code>, <strong>innen</strong>. Im Detailfenster steht dann das <strong>Minimum</strong> der Innenflächen</li>
     </ul>
   </div>

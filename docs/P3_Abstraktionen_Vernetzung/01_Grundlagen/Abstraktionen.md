@@ -71,13 +71,15 @@ hindurch: Die Symmetrielinie ist **adiabat**. In ANSYS bekommt sie einfach
 - ANSYS rechnet nur die Hälfte. Der Wärmestrom des ganzen Modells ist der
   **doppelte** Wert.
 - Das Halbmodell braucht etwa halb so viele Elemente.
+- Im Vorzeigebeispiel wird das Fernwärmerohr gleich als Halbmodell gerechnet,
+  siehe [a) Halbmodell](../02_Vorzeigebeispiel/Fernwaermerohr/01-modell.md).
 
 ## Rotationssymmetrie
 
 Entsteht ein Körper, indem man einen Querschnitt um eine Achse dreht, und ist
 rundum alles gleich, reicht dieser Querschnitt als 2D-Modell: der **Halbschnitt**
 von der Achse bis zum Rand. Ein Beispiel ist der
-[Pufferspeicher](../02_Vorzeigebeispiel/Fernwaermerohr/d-pufferspeicher.md) im
+[Pufferspeicher](../02_Vorzeigebeispiel/Fernwaermerohr/c-pufferspeicher.md) im
 Vorzeigebeispiel.
 
 <figure style="text-align:center;">

@@ -98,7 +98,7 @@ Ein noch feineres Netz ändert es kaum noch.
 
 Beim Fernwärmerohr liegt der größte Teil des Temperaturabfalls im 40 mm dicken
 Dämmring (siehe [Abstraktionen](Abstraktionen.md#schichten-weglassen)). In
-[c) Netzstudie](../02_Vorzeigebeispiel/Fernwaermerohr/c-netzstudie.md) wird das
+[b) Netzstudie](../02_Vorzeigebeispiel/Fernwaermerohr/b-netzstudie.md) wird das
 Netz deshalb erst überall und dann nur im Dämmring verfeinert.
 
 <!-- Nach dem Klicktest: zwei Netzbilder aus ANSYS nebeneinander, global 50 mm und global 200 mm mit 10 mm im Dämmring -->

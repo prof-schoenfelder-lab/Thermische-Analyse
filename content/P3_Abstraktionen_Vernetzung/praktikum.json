@@ -30,7 +30,7 @@
           "extern": "P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/index.md"
         },
         {
-          "gruppe": "a) Querschnitt",
+          "gruppe": "a) Halbmodell",
           "kinder": [
             {
               "titel": "1 · Modell",
@@ -47,16 +47,12 @@
           ]
         },
         {
-          "titel": "b) Halbmodell",
-          "extern": "P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/b-halbmodell.md"
+          "titel": "b) Netzstudie",
+          "extern": "P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/b-netzstudie.md"
         },
         {
-          "titel": "c) Netzstudie",
-          "extern": "P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/c-netzstudie.md"
-        },
-        {
-          "titel": "d) Pufferspeicher",
-          "extern": "P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/d-pufferspeicher.md"
+          "titel": "c) Pufferspeicher",
+          "extern": "P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/c-pufferspeicher.md"
         }
       ]
     },
