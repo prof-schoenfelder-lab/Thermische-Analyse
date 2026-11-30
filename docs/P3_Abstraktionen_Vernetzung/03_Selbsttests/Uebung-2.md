@@ -12,46 +12,20 @@ Sie ist eine konstruktive [Wärmebrücke](../01_Grundlagen/Waermebruecken.md).
 Wie viel Wärme verliert das Haus durch sie zusätzlich, und was bringt eine
 thermische Trennung?
 
+## Gegeben
+
 <figure style="text-align:center;">
   <img src="../../images/p3_balkonplatte.excalidraw.png" alt="2D-Schnitt: Außenwand aus Kalksandstein 175 mm und EPS 140 mm, 1000 mm über und unter der Platte geschnitten; Stahlbetonplatte 200 mm dick, kragt 1500 mm aus und reicht 1000 mm in den Raum; in der Dämmebene der Dämmkörper 80 mm für Teil c; außen −5 °C, innen 20 °C" class="no-lightbox">
 </figure>
 
-## Gegeben
+- **Dicke** 1000 mm: Das Ergebnis gilt je Meter Wand
+- **Netz** global 25 mm (in Mechanical 0,025 m)
+- **Dämmkörper** nur in c) mit $\lambda_{eq}$, in a), b) und d) aus Stahlbeton: Die Platte geht dann ungetrennt durch die Wand
+- **Für ψ** (b und c): $U = 0{,}230\ \mathrm{W/(m^2\,K)}$ der ungestörten Wand aus der Handrechnung in [Praktikum 1](../../P1_Einfuehrung/02_Vorzeigebeispiel/Aussenwand/analytische-loesung.md), $l = 2{,}2\ \mathrm{m}$ die Höhe der Wand im Modell, außen gemessen ([Außenmaß](../01_Grundlagen/Waermebruecken.md#langenbezogener-warmedurchgangskoeffizient))
 
-**Material**
-
-- Kalksandstein: Wärmeleitfähigkeit $\lambda = 0{,}99\ \mathrm{W/(m\,K)}$ (wie in Praktikum 1)
-- EPS: $\lambda = 0{,}035\ \mathrm{W/(m\,K)}$ (wie in Praktikum 1)
-- Stahlbeton: $\lambda = 2{,}3\ \mathrm{W/(m\,K)}$
-- Dämmkörper des Kragplattenanschlusses, nur in c): äquivalente Wärmeleitfähigkeit $\lambda_{eq} = 0{,}15\ \mathrm{W/(m\,K)}$
-
-**Geometrie** (2D-Schnitt mit der Dicke 1000 mm, Maße im Bild)
-
-- Außenwand wie in Praktikum 1: Kalksandstein 175 mm innen, EPS 140 mm außen
-- Balkonplatte aus Stahlbeton, 200 mm dick: Sie geht durch die Wand und kragt 1500 mm aus
-- Schnitte nach DIN EN ISO 10211 im Abstand 1000 mm: in der Wand über und unter der Platte und in der Platte im Raum
-- Dämmkörper 80 mm breit in der Dämmebene, direkt vor dem Kalksandstein (60 bis 140 mm von der Außenfläche der Wand). In a), b) und d) ist er aus Stahlbeton, die Platte geht dann ungetrennt durch die Wand
-
-**Netz**
-
-- Netzgröße global 25 mm (in Mechanical 0,025 m)
-
-**Randbedingungen**
-
-| Wo | Randbedingung | Wert |
-|---|---|---|
-| Innenflächen: Wand und Platte im Raum | Konvektion | $T_i = 20\ \mathrm{°C}$, $\alpha_i = 7{,}7\ \mathrm{W/(m^2\,K)}$ ($R_{si} = 0{,}13\ \mathrm{m^2\,K/W}$) |
-| Außenflächen: Wand und Balkonplatte | Konvektion | $T_e = -5\ \mathrm{°C}$, $\alpha_e = 25\ \mathrm{W/(m^2\,K)}$ ($R_{se} = 0{,}04\ \mathrm{m^2\,K/W}$) |
-| die drei Schnitte | keine (adiabat) | |
-
-Vereinfacht gilt innen überall $R_{si} = 0{,}13\ \mathrm{m^2\,K/W}$, auch am
-Fußboden und an der Decke. Nach DIN EN ISO 6946 wären es dort 0,17 (Wärmestrom
-nach unten) und 0,10 m²·K/W (nach oben).
-
-**Für ψ** (b und c)
-
-- Wärmedurchgangskoeffizient der ungestörten Wand: $U = 0{,}230\ \mathrm{W/(m^2\,K)}$ aus der Handrechnung in [Praktikum 1](../../P1_Einfuehrung/02_Vorzeigebeispiel/Aussenwand/analytische-loesung.md)
-- Länge $l = 2{,}2\ \mathrm{m}$: die Höhe der Wand im Modell, außen gemessen ([Außenmaß](../01_Grundlagen/Waermebruecken.md#langenbezogener-warmedurchgangskoeffizient))
+!!! warning "Annahmen im Modell"
+    - **Schnitte** nach DIN EN ISO 10211 im Abstand 1000 mm, adiabat
+    - **Innen überall** $R_{si} = 0{,}13\ \mathrm{m^2\,K/W}$, auch am Fußboden und an der Decke. Nach DIN EN ISO 6946 wären es dort 0,17 (Wärmestrom nach unten) und 0,10 m²·K/W (nach oben)
 
 ## Hinweise
 
@@ -60,10 +34,11 @@ nach unten) und 0,10 m²·K/W (nach oben).
   <div class="step">
     <p class="step-title" role="heading" aria-level="2">Sechs Rechtecke, sieben Flächen</p>
     <ul>
-      <li>Neue Analyse wie beim Fernwärmerohr in 2D: vier Materialien, Skizze in der x-y-Ebene, <strong>Analysis Type</strong> <code>2D</code> vor dem Öffnen von Mechanical</li>
+      <li>Neue Analyse wie beim Fernwärmerohr in 2D: vier Materialien (Kalksandstein und EPS wie in Praktikum 1), Skizze in der x-y-Ebene, <strong>Analysis Type</strong> <code>2D</code> vor dem Öffnen von Mechanical</li>
       <li>Der Ursprung liegt an der Außenfläche der Wand am unteren Schnitt, x zeigt in den Raum, y nach oben</li>
       <li>Rechtecke, Breite × Höhe in mm ab der linken unteren Ecke:<ul><li>EPS 140 × 1000 ab (0, 0) und ab (0, 1200)</li><li>Kalksandstein 175 × 1000 ab (140, 0) und ab (140, 1200)</li><li>Platte 2815 × 200 ab (−1500, 1000)</li><li>Dämmkörper 80 × 200 ab (60, 1000)</li></ul></li>
-      <li>Skizze beenden (<code>Pull</code>): Der Dämmkörper teilt die Platte, es entstehen <strong>sieben</strong> Flächen. Share Topology auf <strong>Share</strong> wie im Vorzeigebeispiel</li>
+      <li><code>End Sketch Editing</code>: Der Dämmkörper teilt die Platte, es entstehen <strong>sieben</strong> Flächen, aber alle in einem Körper und damit mit einem Material</li>
+      <li>Jede Fläche einzeln abtrennen wie beim Fernwärmerohr in 2D: anklicken, <code>Rechtsklick → Cut</code>, ins Leere <code>Rechtsklick → Paste</code>, bis im Strukturbaum <strong>sieben</strong> Flächen stehen. Dann bei <strong>Share Topology</strong> <code>Share</code></li>
     </ul>
   </div>
 
@@ -96,7 +71,7 @@ nach unten) und 0,10 m²·K/W (nach oben).
 
 </div>
 
-<!-- Klicktest: Skizze aus sechs Rechtecken (entstehen sieben Flächen?), Thickness und Assignment für mehrere Flächen auf einmal, Reaction Probe der Konvektion innen (Vorzeichen), Temperatur auf der Named Selection innen mit Minimum; Sollwerte aus tools/sollwerte/p3_balkonplatte.py, durch die ANSYS-Werte ersetzen -->
+<!-- Klicktest: Skizze aus sechs Rechtecken (entstehen sieben Flächen?), Cut und Paste je Fläche (sieben eigene Flächen? mehrere auf einmal?), Thickness und Assignment für mehrere Flächen auf einmal, Reaction Probe der Konvektion innen (Vorzeichen), Temperatur auf der Named Selection innen mit Minimum; Sollwerte aus tools/sollwerte/p3_balkonplatte.py, durch die ANSYS-Werte ersetzen -->
 
 ## Gesucht
 

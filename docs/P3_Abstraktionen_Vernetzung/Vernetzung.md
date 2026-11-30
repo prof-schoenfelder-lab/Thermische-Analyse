@@ -4,14 +4,21 @@ title: Vernetzung
 
 # Vernetzung: Wann ist das Netz fein genug?
 
+Das Netz zerlegt das Modell in Elemente. Die FEM rechnet die Temperatur nur an
+den Knoten und nähert den Verlauf dazwischen an (siehe
+[Grundprinzip der FEM](../P1_Einfuehrung/01_Grundlagen/Grundprinzipien-FEM.md)).
+Wie genau das Ergebnis ist, hängt deshalb vom Netz ab: wie klein die Elemente
+sind und wo sie liegen. Diese Seite zeigt, worauf es ankommt und wie man das
+Netz einstellt und prüft.
+
 ## Das Netz bestimmt das Ergebnis
 
 <figure style="text-align:center;">
-  <img src="../images/p3_netz_halbieren.excalidraw.png" alt="Querschnitt um das Fernwärmerohr, vernetzt mit 40, 20 und 10 mm; darunter nähern sich Wärmeverlust und Wärmestromdichte mit jeder Halbierung einem Grenzwert, die Wärmestromdichte langsamer" class="no-lightbox">
+  <img src="../images/p3_netz_halbieren.excalidraw.png" alt="Querschnitt um das Fernwärmerohr, vernetzt mit 10, 20 und 40 mm; darunter über der Elementgröße: Je kleiner die Elemente, desto näher liegen Wärmeverlust und Wärmestromdichte am Grenzwert, die Wärmestromdichte nähert sich langsamer" class="no-lightbox">
 </figure>
 
 - **Je kleiner die Elemente, desto genauer:** Das Ergebnis nähert sich einem Grenzwert
-- **Die Wärmestromdichte braucht das feinere Netz:** Die FEM rechnet die Temperatur an den Knoten. Die Wärmestromdichte kommt aus dem Gefälle der Temperatur, also aus ihrer Ableitung, und die ist ungenauer als die Temperatur selbst
+- **Die Wärmestromdichte braucht das feinere Netz:** Sie kommt aus dem Gefälle der Temperatur, also aus ihrer Ableitung, und die ist ungenauer als die Temperatur selbst
 - **Summen sind gutmütig:** Der Wärmeverlust ist eine Summe über den ganzen Rand und ändert sich schon im groben Netz kaum
 
 ## Fein, wo sich die Temperatur stark ändert
