@@ -1,0 +1,76 @@
+{
+  "slug": "p3-geometrie-halbmodell",
+  "title": "Halbmodell skizzieren",
+  "category": "Geometrie",
+  "software": "SpaceClaim",
+  "tags": [
+    "2D",
+    "Halbmodell",
+    "Share Topology"
+  ],
+  "steps": [
+    {
+      "caption": "Erdreich als Rechteck: `Rectangle` wählen und am **Ursprung** ansetzen",
+      "media": [
+        "step-0.png"
+      ]
+    },
+    {
+      "caption": "Nach rechts unten aufziehen, **3000** `Tab` **3000** (mm) eintippen, `Enter`",
+      "media": [
+        "step-1.png"
+      ],
+      "note": "Der Ursprung liegt jetzt oben links: an der Oberfläche und auf der Symmetrielinie."
+    },
+    {
+      "caption": "Mittelpunkt des Rohres finden: mit `Line` vom Ursprung nach unten ziehen, **900** eintippen, `Enter`",
+      "media": [
+        "step-2.png"
+      ],
+      "note": "Das Ende der Linie ist der Mittelpunkt des Rohres."
+    },
+    {
+      "caption": "Dämmung: mit `Circle` am Ende der Linie zwei Kreise ansetzen, **193,6** und **114,3** (mm), jeweils `Enter`",
+      "media": [
+        "step-3.png"
+      ]
+    },
+    {
+      "caption": "`End Sketch Editing`: Aus der Skizze werden Flächen",
+      "media": [
+        "step-4.png"
+      ]
+    },
+    {
+      "caption": "Unnötige Flächen löschen: die Kreisteile **links** des Rechtecks und die Fläche im **kleinen Halbkreis** mit `Strg` anklicken, `Rechtsklick → Delete`",
+      "media": [
+        "step-5.png"
+      ]
+    },
+    {
+      "caption": "Dämmung als eigene Fläche: den Halbring anklicken, `Rechtsklick → Cut`",
+      "media": [
+        "step-6.png"
+      ],
+      "note": "Nach dem Beenden der Skizze gehören alle Flächen zu einer einzigen Fläche im Strukturbaum. Nur als eigene Fläche bekommt die Dämmung ihr eigenes Material."
+    },
+    {
+      "caption": "`Rechtsklick` ins Leere → `Paste`: Im Strukturbaum stehen jetzt **zwei** Flächen",
+      "media": [
+        "step-7.png"
+      ]
+    },
+    {
+      "caption": "Die beiden Flächen mit `F2` umbenennen in **Erdreich** und **Daemmung**",
+      "media": [
+        "step-8.png"
+      ]
+    },
+    {
+      "caption": "Damit Erdreich und Dämmung ihre gemeinsame Kante teilen: `Design1` anklicken, unter **Properties** bei **Share Topology** `Share` wählen",
+      "media": [
+        "step-9.png"
+      ]
+    }
+  ]
+}

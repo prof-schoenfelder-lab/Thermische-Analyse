@@ -5,40 +5,27 @@ title: 2 · Randbedingungen
 # 2 · Randbedingungen <small>(Mechanical)</small>
 
 <div class="task-banner" data-tabs="Aufgabe=../|a) Halbmodell=../01-modell/|b) Netzstudie=../b-netzstudie/|c) Pufferspeicher=../c-pufferspeicher/" markdown>
-🎯 **Jetzt:** die beiden Kanten benennen und dort die Temperaturen anbringen
+🎯 **Jetzt:** die Temperaturen an den beiden Kanten anbringen
 </div>
 
 ## Aufgabenstellung
 
 --8<-- "P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/index.md:Randbedingungen"
 
-## Kanten benennen: Named Selections
+## Temperaturen an Kanten
 
-Im 2D-Modell sitzen Randbedingungen auf **Kanten** statt auf Flächen. Wie in
-Praktikum 2 legen wir die beiden Kanten einmal als Named Selection an, mit
-**Entity Type** `Edge`:
+Wie in Praktikum 1, nur sitzen die Randbedingungen im 2D-Modell auf **Kanten**
+statt auf Flächen: Oben in der Symbolleiste den Auswahlfilter `Edge` wählen,
+dann die Kante anklicken.
 
-| Name | Entity Type | Criterion | Value | für |
-|---|---|---|---|---|
-| Rohr innen | Edge | Radius | 0,05715 m (57,15 mm) | Vorlauf 80 °C |
-| Oberflaeche | Edge | Location Y | 0,9 m (900 mm) | Oberfläche 10 °C |
-
-??? tip "Kurzanleitung: Named Selection über das Worksheet"
-    1. `Rechtsklick Strukturbaum Model (A4) → Insert → Named Selection`
-    2. Im `Detailfenster` bei **Scoping Method** `Worksheet` wählen
-    3. Unten im Worksheet `Rechtsklick → Add Row`, in der Zeile **Entity Type**, **Criterion** und **Value** wie in der Tabelle eintragen
-    4. `Generate`, dann im Strukturbaum mit `F2` umbenennen
+??? tip "Wie in Praktikum 1: zwei Temperaturen"
+    1. Auswahlfilter `Edge`, die **Oberkante** des Erdreichs anklicken, `Rechtsklick Steady-State Thermal (A5) → Insert → Temperature`, **Magnitude** **10** °C
+    2. Genauso die **Innenkante** der Dämmung (Halbkreis) mit **80** °C
 
 !!! check "Checkpoint"
-    **Rohr innen** ist ein Halbkreis, **Oberflaeche** die obere Kante des
-    Blocks, 3 m lang. Im Detailfenster der Named Selection steht unter
-    **Statistics** bei beiden **1** Kante.
-
-## Temperaturen anbringen
-
-??? tip "Kurzanleitung: zwei Temperaturen"
-    1. `Rechtsklick Steady-State Thermal (A5) → Insert → Temperature`, **Scoping Method** `Named Selection`, **Named Selection** `Rohr innen`, **Magnitude** **80** °C, im Strukturbaum mit `F2` umbenennen in **Vorlauf**
-    2. Genauso mit `Oberflaeche` und **10** °C, umbenennen in **Oberflaeche**
+    Beim Anklicken steht unten in der Statusleiste: Oberkante
+    **Length = 3000 mm**, Innenkante **Radius = 57,15 mm** und
+    **Length = 179,54 mm** (ein halber Kreis).
 
 Seite, Unterkante und **Symmetrielinie** bekommen **keine** Randbedingung:
 Ränder ohne Randbedingung sind adiabat, über sie fließt keine Wärme (siehe

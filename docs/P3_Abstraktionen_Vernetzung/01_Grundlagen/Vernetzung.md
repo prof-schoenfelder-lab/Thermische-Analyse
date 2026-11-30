@@ -22,7 +22,7 @@ Ergebnisbild nicht an. Das zeigt erst eine **Netzstudie**.
 - **Elementgröße:** die ungefähre Kantenlänge der Elemente. In Mechanical:
   `Strukturbaum Mesh` anklicken, dann `Detailfenster → Element Size`.
 
-<!-- Im Klicktest prüfen: Element Order steht auf Program Controlled und ergibt im 2D-Modell Elemente mit Mittelknoten (Mesh → Statistics, Knoten gegen Elemente) -->
+<!-- Bestätigt 30.11.2026 (Felix, ANSYS 2025 R2): Element Order Program Controlled, Halbmodell mit 50 mm hat 3 601 Elemente und 11 046 Knoten, also Mittelknoten (Prime Quad Dominant) -->
 
 ## Was ANSYS aus dem Netz rechnet
 

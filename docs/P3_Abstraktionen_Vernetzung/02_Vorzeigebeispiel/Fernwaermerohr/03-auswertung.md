@@ -25,10 +25,11 @@ Wie viel Wärme über eine feste Temperatur fließt, zeigt die **Reaction Probe*
 Rohr, allerdings nur für die Hälfte: Der Wärmeverlust des ganzen Rohrs ist der
 **doppelte** Wert.
 
-??? tip "Kurzanleitung: Reaction Probe"
-    1. Die Randbedingung **Vorlauf** mit gedrückter Maustaste auf **Solution** ziehen, umbenennen in **Reaktion Vorlauf**
-    2. Genauso **Oberflaeche**: **Reaktion Oberflaeche**
-    3. `Rechtsklick Solution → Evaluate All Results`, den Wärmestrom (**Heat**) im Detailfenster der Probe ablesen
+??? tip "Wie in Praktikum 2: Reaction Probe"
+    1. `Rechtsklick Solution (A6) → Insert → Probe → Reaction`
+    2. Im `Detailfenster` bei **Boundary Condition** die Temperatur am Vorlauf (80 °C) wählen
+    3. `Rechtsklick → Retrieve This Result`, den Wärmestrom (**Heat**) ablesen
+    4. Genauso eine zweite Reaction Probe für die Temperatur an der Oberfläche (10 °C)
 
 - **Vorzeichen:** Am Vorlauf ist die Reaktion positiv, dort geht die Wärme in
   das Modell hinein. An der Oberfläche ist sie negativ, dort verlässt die
@@ -36,14 +37,14 @@ Rohr, allerdings nur für die Hälfte: Der Wärmeverlust des ganzen Rohrs ist de
 - **Bilanz:** Beide Reaktionen zusammen ergeben null. Was das Rohr abgibt,
   kommt an der Oberfläche an.
 
-<!-- Werte aus tools/sollwerte/p3_fernwaermerohr.py (Halbmodell 3 m × 3 m, Vollmodell 19,46 W/m), im Klicktest durch die ANSYS-Werte ersetzen, dazu ein Bild des Temperaturfelds -->
+<!-- ANSYS 2025 R2 (Felix, SANSYS2, 30.11.2026): Netz 50 mm, 3 601 Elemente, 11 046 Knoten, Reaktion ±9,7401 W. Eigener Löser (tools/sollwerte/p3_fernwaermerohr.py): 9,73 W, Vollmodell 19,46 W/m. Bild des Temperaturfelds fehlt noch -->
 !!! check "Checkpoint: Diese Werte sollten herauskommen"
     | Größe | Wert |
     |---|---|
     | Temperatur | 10 bis 80 °C |
-    | Reaktion Vorlauf | +9,73 W |
-    | Reaktion Oberflaeche | −9,73 W |
-    | Wärmeverlust je Meter Rohr | 2 · 9,73 = 19,5 W/m |
+    | Reaktion am Vorlauf (80 °C) | +9,74 W |
+    | Reaktion an der Oberfläche (10 °C) | −9,74 W |
+    | Wärmeverlust je Meter Rohr | 2 · 9,74 = 19,5 W/m |
 
 ## Was die Zahlen zeigen
 
@@ -53,7 +54,7 @@ Rohr, allerdings nur für die Hälfte: Der Wärmeverlust des ganzen Rohrs ist de
   ergibt dieselben 19,5 W/m, braucht aber etwa doppelt so viele Elemente. Bei
   diesem kleinen 2D-Modell spielt das kaum eine Rolle, bei großen 3D-Modellen
   spart es Stunden.
-- **Handrechnung:** 19,6 W/m, 0,7 % mehr. Sie nimmt das Erdreich unendlich
+- **Handrechnung:** 19,6 W/m, 0,6 % mehr. Sie nimmt das Erdreich unendlich
   ausgedehnt an, unser Block ist 6 m × 3 m groß.
 - **Hersteller:** 19,0 W/m, unter etwas anderen Bedingungen (Überdeckung 0,6 m
   statt 0,8 m, Dämmung bei 50 °C gemessen).

@@ -1,0 +1,26 @@
+{
+  "slug": "p3-dicke",
+  "title": "2D Behavior und Dicke prüfen",
+  "category": "Geometrie",
+  "software": "Mechanical",
+  "tags": [
+    "2D",
+    "Plane Stress",
+    "Thickness"
+  ],
+  "steps": [
+    {
+      "caption": "Im Strukturbaum `Geometry` anklicken: Bei **2D Behavior** steht schon `Plane Stress`",
+      "media": [
+        "step-0.png"
+      ]
+    },
+    {
+      "caption": "**Erdreich** anklicken, mit `Strg` **Daemmung** dazunehmen: Bei **Thickness** steht schon `1000 mm`",
+      "media": [
+        "step-1.png"
+      ],
+      "note": "Beides ist voreingestellt. Prüfen lohnt sich trotzdem: Mit 1000 mm gilt jeder Wärmestrom je Meter Rohr."
+    }
+  ]
+}

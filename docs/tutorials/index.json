@@ -24,6 +24,18 @@
       "thumb": "step-0.png"
     },
     {
+      "slug": "p3-2d-einstellen",
+      "title": "Workbench auf 2D stellen",
+      "category": "Setup",
+      "software": "Workbench",
+      "tags": [
+        "2D",
+        "Analysis Type"
+      ],
+      "steps": 2,
+      "thumb": "step-0.png"
+    },
+    {
       "slug": "p2-schwarz",
       "title": "Zweite Analyse auf demselben Modell",
       "category": "Setup",
@@ -44,6 +56,45 @@
       "tags": [
         "Steady-State Thermal",
         "Projekt"
+      ],
+      "steps": 3,
+      "thumb": "step-0.png"
+    },
+    {
+      "slug": "p3-dicke",
+      "title": "2D Behavior und Dicke prüfen",
+      "category": "Geometrie",
+      "software": "Mechanical",
+      "tags": [
+        "2D",
+        "Plane Stress",
+        "Thickness"
+      ],
+      "steps": 2,
+      "thumb": "step-0.png"
+    },
+    {
+      "slug": "p3-geometrie-halbmodell",
+      "title": "Halbmodell skizzieren",
+      "category": "Geometrie",
+      "software": "SpaceClaim",
+      "tags": [
+        "2D",
+        "Halbmodell",
+        "Share Topology"
+      ],
+      "steps": 10,
+      "thumb": "step-0.png"
+    },
+    {
+      "slug": "p3-skizze-xy",
+      "title": "Skizze in die x-y-Ebene legen",
+      "category": "Geometrie",
+      "software": "SpaceClaim",
+      "tags": [
+        "2D",
+        "Skizze",
+        "x-y-Ebene"
       ],
       "steps": 3,
       "thumb": "step-0.png"

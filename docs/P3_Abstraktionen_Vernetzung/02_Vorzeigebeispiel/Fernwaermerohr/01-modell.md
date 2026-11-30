@@ -5,120 +5,118 @@ title: 1 · Modell
 # 1 · Modell aufbauen <small>(Workbench, SpaceClaim, Mechanical)</small>
 
 <div class="task-banner" data-tabs="Aufgabe=../|a) Halbmodell=../01-modell/|b) Netzstudie=../b-netzstudie/|c) Pufferspeicher=../c-pufferspeicher/" markdown>
-🎯 **Jetzt:** Material anlegen, die rechte Hälfte des Querschnitts als 2D-Skizze zeichnen, die Dicke 1000 mm setzen und vernetzen
+🎯 **Jetzt:** die rechte Hälfte des Querschnitts als 2D-Modell aufbauen und vernetzen
 </div>
 
-Material und Netz kennen Sie aus Praktikum 1 und 2. Neu sind das **2D-Modell**
-und die **Symmetrie**: Die Geometrie ist eine Fläche statt eines Körpers,
-Workbench wird vor dem Zeichnen auf 2D umgestellt, und gerechnet wird nur die
-rechte Hälfte.
+Material, Netz und Randbedingungen kennen Sie aus Praktikum 1 und 2. Neu sind
+nur die Schritte für das **2D-Modell**, sie sind unten mit **Neu** markiert.
 
-## Warum die Hälfte reicht
+## Was ins Modell kommt
 
-Das Rohr liegt mittig im Block. Geometrie, Material und Randbedingungen sind
-spiegelbildlich zur senkrechten Linie durch die Rohrachse. Wenn alle drei
-spiegelbildlich sind, reicht die rechte Hälfte (siehe
-[Abstraktionen](../../01_Grundlagen/Abstraktionen.md#symmetrie)).
+- **Nur Erdreich und Dämmung:** Stahlrohr und PE-Mantel tragen zusammen nur
+  0,4 % zum Wärmewiderstand bei (siehe
+  [Abstraktionen](../../01_Grundlagen/Abstraktionen.md#schichten-weglassen))
+- **Nur 2D:** Das Rohr ist lang und überall gleich, also reicht der Querschnitt
+  (siehe [Abstraktionen](../../01_Grundlagen/Abstraktionen.md#von-3d-zu-2d))
+- **Nur die rechte Hälfte:** Geometrie, Material und Randbedingungen sind
+  spiegelbildlich zur senkrechten Linie durch die Rohrachse (siehe
+  [Abstraktionen](../../01_Grundlagen/Abstraktionen.md#symmetrie))
 
 <figure style="text-align:center;">
   <img src="../../../images/p3_halbmodell.excalidraw.png" alt="Rechte Hälfte des Bodenblocks mit halbem Rohr, die Symmetrielinie durch die Rohrachse ist adiabat, die linke Hälfte ist weggelassen" class="no-lightbox">
 </figure>
 
-- **Halber Wärmestrom:** ANSYS rechnet nur die Hälfte. Der Wärmeverlust des
-  ganzen Rohrs ist der **doppelte** Wert
-- **Symmetrielinie ohne Randbedingung:** Über sie fließt keine Wärme, sie ist
-  adiabat
-- **Vorher prüfen:** Ob wirklich alles spiegelbildlich ist, ist vor jedem
-  Halbmodell zu prüfen, siehe [Übung 1](../../03_Selbsttests/Uebung-1.md)
-
-<!-- Klickanleitungen nach dem Klicktest (23. bis 29.11.) einfügen: <tutorial slug="p3-…"></tutorial> -->
+ANSYS rechnet damit nur die Hälfte: Der Wärmeverlust des ganzen Rohrs ist der
+**doppelte** Wert. Die Symmetrielinie bekommt keine Randbedingung, über sie
+fließt keine Wärme.
 
 ## Material
 
 --8<-- "P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/index.md:Material"
 
-??? tip "Kurzanleitung: Material"
-    1. In der Toolbox links `Doppelklick Steady-State Thermal`, Analyse umbenennen in **a) Halbmodell**, Projekt speichern (`File → Save As...`, Ordner `Dokumente`)
-    2. `Doppelklick Engineering Data`, `Rechtsklick Structural Steel → Delete`
-    3. In die leere Zeile **PUR** eintragen, in der Toolbox **Thermal** aufklappen, `Doppelklick Isotropic Thermal Conductivity`, Wert **0,027** W m⁻¹ C⁻¹
-    4. Genauso **Erdreich** mit **1** W m⁻¹ C⁻¹ anlegen
-    5. Oben `Project` anklicken
+??? tip "Wie in Praktikum 1: Material"
+    1. In der Toolbox links `Doppelklick Steady-State Thermal`
+    2. In **Engineering Data** `Rechtsklick Structural Steel → Delete`, dann **Erdreich** mit **1** und **Daemmung** mit **0,027** W m⁻¹ C⁻¹ anlegen (`Isotropic Thermal Conductivity`)
+    3. Oben `Project` anklicken
 
-## 2D einstellen
-
-Workbench muss wissen, dass die Geometrie zweidimensional ist, **bevor**
-SpaceClaim geöffnet wird.
-
-??? tip "Kurzanleitung: Analysis Type 2D"
-    1. Im Projektmenü `Rechtsklick Geometry → Properties`
-    2. Im Fenster **Properties** bei **Analysis Type** `2D` wählen
-
-## Geometrie
+## Geometrie in SpaceClaim
 
 --8<-- "P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/index.md:Geometrie"
 
-Der Ursprung liegt in der Rohrachse. Die Oberfläche liegt dann bei
-y = 900 mm, die Unterkante bei y = −2100 mm, die Mitte des Blocks also
-600 mm unter der Rohrachse.
+SpaceClaim öffnen wie gewohnt: `Rechtsklick Geometry → New SpaceClaim Geometry...`
 
-<div class="steps" markdown="1" data-anleitung="nein">
+### Neu: Skizze in der x-y-Ebene
 
-  <div class="step">
-    <p class="step-title" role="heading" aria-level="2">Zwei Kreise, ein Rechteck und die Symmetrielinie</p>
-    <ul>
-      <li><code>Rechtsklick Geometry → New SpaceClaim Geometry...</code>, die Skizze liegt in der <strong>x-y-Ebene</strong></li>
-      <li>Mit <code>Circle</code> zwei Kreise um den Ursprung: Ø <strong>114,3</strong> und <strong>193,6</strong> mm</li>
-      <li>Vom Ursprung mit <code>Line</code> eine Hilfslinie <strong>600 mm</strong> nach unten</li>
-      <li>An ihrem Ende <code>Rectangle</code> mit <strong>Define rectangle from center</strong> (links unter <code>Options</code>): <strong>6000 × 3000</strong> mm</li>
-      <li>Die Hilfslinie löschen, sie hat nur das Rechteck platziert</li>
-      <li>Mit <code>Line</code> die <strong>Symmetrielinie</strong> ziehen: senkrecht durch den Ursprung, von der Mitte der Oberkante bis zur Mitte der Unterkante</li>
-    </ul>
-  </div>
+Ein 2D-Modell muss in der **x-y-Ebene** liegen. SpaceClaim beginnt die Skizze
+aber in der x-z-Ebene.
 
-  <div class="step">
-    <p class="step-title" role="heading" aria-level="2">Linke Hälfte und Rohrinneres entfernen</p>
-    <ul>
-      <li>Skizze beenden (<code>Pull</code>, Taste <code>P</code>), aus der Skizze werden Flächen. Die Symmetrielinie teilt jede Fläche in eine linke und eine rechte Hälfte</li>
-      <li>Alle Flächen <strong>links</strong> der Linie mit <code>Strg</code> anklicken und mit <code>Entf</code> löschen</li>
-      <li>Die Fläche im kleinen <strong>Halbkreis</strong> rechts ebenso löschen: Stahlrohr und Wasser sind nicht im Modell</li>
-    </ul>
-  </div>
+??? tip "Kurzanleitung: x-y-Ebene"
+    1. Unter dem Grafikfenster `Select New Sketch Plane` anklicken
+    2. Am Ursprung die blaue **z-Achse** anklicken: Das Raster steht jetzt senkrecht
+    3. `Plan View` anklicken: Sie schauen gerade auf die Skizze
 
-  <div class="step">
-    <p class="step-title" role="heading" aria-level="2">Share Topology und Namen</p>
-    <ul>
-      <li><code>Rechtsklick Design1 → Properties</code>, unter <strong>Analysis</strong> bei <strong>Share Topology</strong> den Wert <strong>Share</strong> wählen</li>
-      <li>Im Strukturbaum die beiden Flächen umbenennen: <strong>Erdreich</strong> und <strong>Daemmung</strong></li>
-    </ul>
-  </div>
+<tutorial slug="p3-skizze-xy"></tutorial>
 
-</div>
+### Halbmodell skizzieren
+
+Das Erdreich ist ein Rechteck 3000 × 3000 mm. Der Ursprung kommt oben links
+hin: an die Oberfläche und auf die Symmetrielinie.
+
+!!! tip "Tipp: Mittelpunkt des Rohres"
+    Vom Ursprung eine Linie **900 mm** nach unten ziehen: Ihr Ende ist der
+    Mittelpunkt des Rohres, dort setzen Sie die beiden Kreise an.
+
+??? tip "Kurzanleitung: Halbmodell"
+    1. `Rectangle` am Ursprung ansetzen, nach rechts unten aufziehen, **3000** `Tab` **3000** mm, `Enter`
+    2. `Line` vom Ursprung **900** mm nach unten, `Enter`
+    3. `Circle` am Ende der Linie: Ø **193,6** mm und Ø **114,3** mm
+    4. `End Sketch Editing`
+    5. Unnötige Flächen löschen: die Kreisteile links des Rechtecks und die Fläche im kleinen Halbkreis, `Rechtsklick → Delete`
+    6. Dämmung als eigene Fläche: Halbring anklicken, `Rechtsklick → Cut`, ins Leere `Rechtsklick → Paste`
+    7. Die beiden Flächen mit `F2` umbenennen: **Erdreich** und **Daemmung**
+    8. `Design1` anklicken, bei **Share Topology** `Share` wählen
+
+<tutorial slug="p3-geometrie-halbmodell"></tutorial>
 
 !!! check "Checkpoint"
-    Im Strukturbaum von SpaceClaim stehen genau **zwei** Flächen (Surface): der
-    halbe Ring und das halbe Erdreich mit der Aussparung. Links der
-    Symmetrielinie und im kleinen Halbkreis ist nichts.
+    Im Strukturbaum von SpaceClaim stehen genau **zwei** Flächen: **Erdreich**
+    und **Daemmung**. Links der Symmetrielinie und im kleinen Halbkreis ist
+    nichts.
 
-## Dicke
+## Neu: Workbench auf 2D stellen
 
-Das 2D-Modell steht für eine Scheibe. Mit der Dicke 1000 mm ist jeder
-Wärmestrom der Wert **je Meter** Rohr, hier für die halbe Scheibe, siehe
-[Abstraktionen](../../01_Grundlagen/Abstraktionen.md#von-3d-zu-2d).
+Workbench muss wissen, dass die Geometrie zweidimensional ist, spätestens bevor
+Mechanical zum ersten Mal öffnet.
 
-??? tip "Kurzanleitung: Dicke 1000 mm"
-    1. Im Projektmenü `Rechtsklick Model → Edit...`, unten rechts das Einheitensystem **Metric (m, kg, N, s, V, A)** mit Temperatur in **Celsius** prüfen
-    2. `Strukturbaum Geometry` anklicken: Im `Detailfenster` steht **2D Behavior** `Plane Stress`, so lassen
-    3. Fläche **Erdreich** anklicken, im `Detailfenster` bei **Thickness** **1** m eintragen (= 1000 mm)
-    4. Genauso bei der Fläche **Daemmung**
+??? tip "Kurzanleitung: Analysis Type 2D"
+    1. Im Projektmenü `Rechtsklick Geometry → Properties`
+    2. Unter **Advanced Geometry Options** bei **Analysis Type** `2D` wählen
+
+<tutorial slug="p3-2d-einstellen"></tutorial>
+
+## Neu: 2D Behavior und Dicke
+
+Ein 2D-Modell steht für eine Scheibe mit einer Dicke. In Mechanical ist beides
+schon passend voreingestellt, Sie müssen nur wissen, wo es steht:
+
+- **2D Behavior** `Plane Stress` (bei `Geometry`): eine ebene Scheibe
+- **Thickness** 1000 mm (bei jeder Fläche): Jeder Wärmestrom gilt dann je Meter
+  Rohr, hier für die halbe Scheibe (siehe
+  [Abstraktionen](../../01_Grundlagen/Abstraktionen.md#von-3d-zu-2d))
+
+??? tip "Kurzanleitung: 2D Behavior und Dicke prüfen"
+    1. Mechanical öffnen (`Doppelklick Model`), `Geometry` anklicken: **2D Behavior** steht auf `Plane Stress`
+    2. **Erdreich** anklicken, mit `Strg` **Daemmung** dazunehmen: **Thickness** steht auf **1000 mm** (1 m)
+
+<tutorial slug="p3-dicke"></tutorial>
 
 ## Zuweisung und Netz
 
 --8<-- "P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/index.md:Vernetzung"
 
-??? tip "Kurzanleitung: Zuweisung und Netz"
-    1. Fläche **Erdreich** anklicken, im `Detailfenster` bei **Assignment** **Erdreich** wählen, Fläche **Daemmung** mit **PUR**
-    2. `Strukturbaum Mesh` anklicken, im `Detailfenster` bei **Element Size** **0,05** m eintragen (= 50 mm)
-    3. `Rechtsklick Mesh → Generate Mesh`
+??? tip "Wie in Praktikum 1: Zuweisung und Netz"
+    1. Fläche **Erdreich** anklicken, bei **Assignment** **Erdreich** wählen, Fläche **Daemmung** mit **Daemmung**
+    2. `Mesh` anklicken, bei **Element Size** **50 mm** (0,05 m) eintragen, `Rechtsklick Mesh → Generate Mesh`
 
 !!! check "Checkpoint"
     Unter `Connections` gibt es **keine** Kontakte (dank Share Topology). Steht

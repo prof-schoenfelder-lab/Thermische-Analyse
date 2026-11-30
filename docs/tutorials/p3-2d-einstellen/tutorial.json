@@ -1,0 +1,25 @@
+{
+  "slug": "p3-2d-einstellen",
+  "title": "Workbench auf 2D stellen",
+  "category": "Setup",
+  "software": "Workbench",
+  "tags": [
+    "2D",
+    "Analysis Type"
+  ],
+  "steps": [
+    {
+      "caption": "Im Projektmenü `Rechtsklick Geometry → Properties`",
+      "media": [
+        "step-0.png"
+      ]
+    },
+    {
+      "caption": "Im Fenster **Properties** unter **Advanced Geometry Options** bei **Analysis Type** `2D` wählen",
+      "media": [
+        "step-1.png"
+      ],
+      "note": "Spätestens bevor Mechanical zum ersten Mal öffnet."
+    }
+  ]
+}

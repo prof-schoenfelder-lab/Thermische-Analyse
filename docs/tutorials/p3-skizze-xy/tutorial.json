@@ -1,0 +1,32 @@
+{
+  "slug": "p3-skizze-xy",
+  "title": "Skizze in die x-y-Ebene legen",
+  "category": "Geometrie",
+  "software": "SpaceClaim",
+  "tags": [
+    "2D",
+    "Skizze",
+    "x-y-Ebene"
+  ],
+  "steps": [
+    {
+      "caption": "Skizze in die x-y-Ebene legen: unter dem Grafikfenster `Select New Sketch Plane` anklicken",
+      "media": [
+        "step-0.png"
+      ],
+      "note": "SpaceClaim beginnt in der x-z-Ebene. Ein 2D-Modell muss in der x-y-Ebene liegen."
+    },
+    {
+      "caption": "Am Ursprung die blaue **z-Achse** anklicken: Das Raster steht jetzt senkrecht, die Skizze liegt in der x-y-Ebene",
+      "media": [
+        "step-1.png"
+      ]
+    },
+    {
+      "caption": "`Plan View` anklicken: Sie schauen jetzt gerade auf die Skizze",
+      "media": [
+        "step-2.png"
+      ]
+    }
+  ]
+}

@@ -25,8 +25,8 @@ Das Vorgehen kommt aus der [Vernetzung](../../01_Grundlagen/Vernetzung.md):
 ## Die zweite Größe anlegen
 
 ??? tip "Kurzanleitung: Wärmestromdichte an der Innenkante"
-    1. In Analyse a): `Rechtsklick Solution (A6) → Insert → Thermal → Total Heat Flux`
-    2. **Scoping Method** `Named Selection`, **Named Selection** `Rohr innen`, umbenennen in **Waermestromdichte innen**
+    1. Auswahlfilter `Edge`, die **Innenkante** der Dämmung (Halbkreis) anklicken
+    2. `Rechtsklick Solution (A6) → Insert → Thermal → Total Heat Flux`: Das Ergebnis gilt nur für diese Kante
     3. Nach dem Lösen steht der größte Wert als **Maximum** im Detailfenster
 
 Ausgewertet wird an der Kante selbst, nicht über einen Pfad.
