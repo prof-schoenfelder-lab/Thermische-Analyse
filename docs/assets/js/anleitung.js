@@ -1,6 +1,6 @@
-// Klick-Anleitungen als "Schritt für Schritt" (ein Schritt, großes Bild, Zurück/Weiter, Pfeiltasten,
-// Wischen, Vollbild) oder als kompakte "Liste" (eine Zeile je Schritt, Bild auf Tipp).
-// Beide Ansichten teilen die Position je Anleitung (localStorage), die Ansicht gilt auf allen Seiten.
+// Klick-Anleitungen als kompakte "Liste" (eine Zeile je Schritt, Bild auf Tipp; Standard seit Felix 30.11.2026)
+// oder als "Schritt für Schritt" (ein Schritt, großes Bild, Zurück/Weiter, Pfeiltasten, Wischen, Vollbild).
+// Beide Ansichten teilen die Position je Anleitung (localStorage), die gewählte Ansicht gilt auf allen Seiten.
 // Übernimmt <tutorial slug="…"> vor tutorials.js (deshalb vorher laden); die Übersichtsseite bleibt bei tutorials.js.
 // Kurzanleitungen entfallen auf Seiten mit Klick-Anleitung (Rückfall ohne JavaScript),
 // Elemente mit class="anl-bild" (z. B. GIF) werden zu "Ganzer Ablauf als Film".
@@ -14,7 +14,7 @@
 
   function lies(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
   function schreib(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* nur diese Sitzung */ } }
-  function ansicht() { var v = lies(KEY_ANSICHT, 'schritt'); return v === 'liste' || v === 'ohne' ? 'liste' : 'schritt'; }
+  function ansicht() { return lies(KEY_ANSICHT, 'liste') === 'schritt' ? 'schritt' : 'liste'; }  // ohne Wahl: Liste
 
   function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function md(t) {
@@ -72,7 +72,7 @@
       var sw = h('div', 'kb-ansicht');
       sw.setAttribute('role', 'group');
       sw.setAttribute('aria-label', 'Ansicht der Anleitung');
-      [['schritt', 'Schritt für Schritt'], ['liste', 'Liste']].forEach(function (a) {
+      [['liste', 'Liste'], ['schritt', 'Schritt für Schritt']].forEach(function (a) {
         var b = h('button', '', a[1]);
         b.type = 'button';
         b.setAttribute('aria-pressed', ansicht() === a[0] ? 'true' : 'false');
