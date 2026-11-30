@@ -4,7 +4,7 @@ title: 3 · Lösen und Auswerten
 
 # 3 · Lösen und Auswerten <small>(Mechanical)</small>
 
-<div class="task-banner" data-tabs="Aufgabe=../|a) Halbmodell=../01-modell/|b) Netzstudie=../b-netzstudie/|c) Pufferspeicher=../c-pufferspeicher/" markdown>
+<div class="task-banner" data-tabs="Aufgabe=../|a) Halbmodell=../01-modell/|b) Netzstudie=../b-netzstudie/" markdown>
 🎯 **Jetzt:** lösen, das Temperaturfeld ansehen und den **Wärmeverlust je Meter** aus der Reaktion ablesen
 </div>
 

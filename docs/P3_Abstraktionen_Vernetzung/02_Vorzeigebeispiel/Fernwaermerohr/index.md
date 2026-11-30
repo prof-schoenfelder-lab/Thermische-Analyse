@@ -5,7 +5,7 @@ icon: material/help-box
 
 # Vorzeigebeispiel: Fernwärmerohr im Erdreich
 
-<div class="task-tabs-src" data-tabs="Aufgabe=./|a) Halbmodell=01-modell/|b) Netzstudie=b-netzstudie/|c) Pufferspeicher=c-pufferspeicher/" hidden></div>
+<div class="task-tabs-src" data-tabs="Aufgabe=./|a) Halbmodell=01-modell/|b) Netzstudie=b-netzstudie/" hidden></div>
 
 Fernwärme bringt heißes Wasser vom Heizwerk zu den Häusern. Die Leitungen
 liegen als **Kunststoffmantelrohre** im Erdreich: innen ein Stahlrohr für das
@@ -15,12 +15,10 @@ viel, entscheidet über die Dämmdicke und darüber, ob sich ein Wärmenetz lohn
 
 !!! question "Die Aufgabe"
     Den **Wärmeverlust je Meter** eines Fernwärmerohrs im Erdreich bestimmen
-    und dabei die Abstraktionen dieses Praktikums nutzen:
+    und dabei 2D und Symmetrie nutzen:
 
     - **a)** als **2D-Querschnitt** rechnen, mit Symmetrie nur die Hälfte
     - **b)** mit einer **Netzstudie** prüfen, ob das Netz fein genug ist
-    - **c)** einen **Pufferspeicher** rotationssymmetrisch rechnen und mit dem
-      Herstellerwert vergleichen
 
 <figure style="text-align:center;">
   <img src="../../images/p3_fernwaermerohr.excalidraw.png" alt="Bodenblock 6 m mal 3 m mit dem Fernwärmerohr 0,9 m unter der Oberfläche, rechts das Rohr im Modell vergrößert" class="no-lightbox">
@@ -133,10 +131,6 @@ Zwei Flächen mit Share Topology: **Erdreich** und **Daemmung**.
 
 -   <a class="card-link" href="b-netzstudie/">
     __b) Netzstudie__: Wann ist das Netz fein genug?
-    </a>
-
--   <a class="card-link" href="c-pufferspeicher/">
-    __c) Pufferspeicher__: ein Drehkörper als Halbschnitt
     </a>
 
 </div>

@@ -4,7 +4,7 @@ title: b) Netzstudie
 
 # b) Netzstudie: Wann ist das Netz fein genug?
 
-<div class="task-banner" data-tabs="Aufgabe=../|a) Halbmodell=../01-modell/|b) Netzstudie=../b-netzstudie/|c) Pufferspeicher=../c-pufferspeicher/" markdown>
+<div class="task-banner" data-tabs="Aufgabe=../|a) Halbmodell=../01-modell/|b) Netzstudie=../b-netzstudie/" markdown>
 🎯 **Jetzt:** die Elementgröße halbieren, bis sich das Ergebnis um weniger als 1 % ändert, erst überall, dann nur im Dämmring
 </div>
 
@@ -111,4 +111,4 @@ Ring verfeinern.
 
 </div>
 
-Weiter mit [c) Pufferspeicher](c-pufferspeicher.md).
+Weiter mit dem zweiten Vorzeigebeispiel: [Pufferspeicher](../Pufferspeicher/index.md).

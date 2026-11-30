@@ -4,7 +4,7 @@ title: 2 · Randbedingungen
 
 # 2 · Randbedingungen <small>(Mechanical)</small>
 
-<div class="task-banner" data-tabs="Aufgabe=../|a) Halbmodell=../01-modell/|b) Netzstudie=../b-netzstudie/|c) Pufferspeicher=../c-pufferspeicher/" markdown>
+<div class="task-banner" data-tabs="Aufgabe=../|a) Halbmodell=../01-modell/|b) Netzstudie=../b-netzstudie/" markdown>
 🎯 **Jetzt:** die Temperaturen an den beiden Kanten anbringen
 </div>
 

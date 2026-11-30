@@ -4,7 +4,7 @@ title: 1 · Modell
 
 # 1 · Modell aufbauen <small>(Workbench, SpaceClaim, Mechanical)</small>
 
-<div class="task-banner" data-tabs="Aufgabe=../|a) Halbmodell=../01-modell/|b) Netzstudie=../b-netzstudie/|c) Pufferspeicher=../c-pufferspeicher/" markdown>
+<div class="task-banner" data-tabs="Aufgabe=../|a) Halbmodell=../01-modell/|b) Netzstudie=../b-netzstudie/" markdown>
 🎯 **Jetzt:** die rechte Hälfte des Querschnitts als 2D-Modell aufbauen und vernetzen
 </div>
 

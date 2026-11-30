@@ -1,10 +1,11 @@
 ---
-title: c) Pufferspeicher
+title: "Vorzeigebeispiel: Pufferspeicher"
+icon: material/help-box
 ---
 
-# c) Pufferspeicher: ein Drehkörper als Halbschnitt
+# Vorzeigebeispiel: Pufferspeicher als Drehkörper
 
-<div class="task-banner" data-tabs="Aufgabe=../|a) Halbmodell=../01-modell/|b) Netzstudie=../b-netzstudie/|c) Pufferspeicher=../c-pufferspeicher/" markdown>
+<div class="task-banner" markdown>
 🎯 **Jetzt:** einen Pufferspeicher rotationssymmetrisch rechnen und seinen Wärmeverlust mit dem Herstellerwert und der Ökodesign-Grenze vergleichen
 </div>
 
@@ -14,7 +15,7 @@ was ihn ausmacht, liegt im **Halbschnitt** von der Achse bis zum Rand (siehe
 [Abstraktionen](../../01_Grundlagen/Abstraktionen.md#rotationssymmetrie)).
 
 <figure style="text-align:center;">
-  <img src="../../../images/p3_pufferspeicher.excalidraw.png" alt="Halbschnitt eines Pufferspeichers rechts der Drehachse: Wasser 65 °C, Dämmung an Deckel, Mantel und Boden, außen Raumluft" class="no-lightbox">
+  <img src="../../images/p3_pufferspeicher.excalidraw.png" alt="Halbschnitt eines Pufferspeichers rechts der Drehachse: Wasser 65 °C, Dämmung an Deckel, Mantel und Boden, außen Raumluft" class="no-lightbox">
 </figure>
 
 ## Gegeben
@@ -29,7 +30,7 @@ Vorbild ist ein Pufferspeicher mit 800 l aus dem Katalog eines Herstellers
 - **Achse:** keine Randbedingung
 
 !!! warning "Annahmen im Modell"
-    - **Stahlwand weggelassen:** Sie leitet gut und ist dünn, wie das Stahlrohr in a)
+    - **Stahlwand weggelassen:** Sie leitet gut und ist dünn, wie das Stahlrohr beim Fernwärmerohr
     - **Ebene Böden:** Der echte Speicher hat gewölbte Böden. Das Modell hat dasselbe Volumen
     - **Ohne Anschlüsse und Füße:** Die sitzen an einzelnen Stellen des Umfangs und lassen sich rotationssymmetrisch nicht abbilden
     - **Dämmung am Boden 100 mm:** Der Hersteller nennt keine Dicke, angenommen
@@ -39,10 +40,10 @@ Vorbild ist ein Pufferspeicher mit 800 l aus dem Katalog eines Herstellers
 <!-- Klickanleitung nach dem Klicktest einfügen: <tutorial slug="p3-pufferspeicher"></tutorial> -->
 
 ??? tip "Kurzanleitung: Material und Geometrie"
-    1. Neue Analyse **c) Pufferspeicher** (`Doppelklick Steady-State Thermal`), in **Engineering Data** das Material **Vlies** mit **0,038** W m⁻¹ C⁻¹ anlegen
+    1. Neue Analyse (`Doppelklick Steady-State Thermal`), in **Engineering Data** das Material **Vlies** mit **0,038** W m⁻¹ C⁻¹ anlegen
     2. `Rechtsklick Geometry → Properties`, **Analysis Type** `2D`
-    3. In SpaceClaim die Skizze in die x-y-Ebene legen wie in a), dann zwei Rechtecke, beide mit der linken Kante auf der **y-Achse**: außen von (0, −100) bis (515, 1732) mm, innen von (0, 0) bis (395, 1632) mm
-    4. Skizze beenden (`Pull`, Taste `P`), die innere Fläche (Wasser) anklicken und mit `Entf` löschen. Die äußere Fläche umbenennen in **Daemmung**
+    3. In SpaceClaim die Skizze in die x-y-Ebene legen wie beim [Fernwärmerohr](../Fernwaermerohr/01-modell.md#neu-skizze-in-der-x-y-ebene), dann zwei Rechtecke, beide mit der linken Kante auf der **y-Achse**: außen von (0, −100) bis (515, 1732) mm, innen von (0, 0) bis (395, 1632) mm
+    4. `End Sketch Editing`, die innere Fläche (Wasser) anklicken und mit `Entf` löschen. Die äußere Fläche umbenennen in **Daemmung**
 
 !!! danger "Die Drehachse ist immer die y-Achse"
     ANSYS dreht den Halbschnitt um die y-Achse. Der Querschnitt muss deshalb

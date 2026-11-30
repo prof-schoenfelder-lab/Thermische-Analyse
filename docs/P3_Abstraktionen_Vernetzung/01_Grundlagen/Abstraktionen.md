@@ -79,7 +79,7 @@ hindurch: Die Symmetrielinie ist **adiabat**. In ANSYS bekommt sie einfach
 Entsteht ein Körper, indem man einen Querschnitt um eine Achse dreht, und ist
 rundum alles gleich, reicht dieser Querschnitt als 2D-Modell: der **Halbschnitt**
 von der Achse bis zum Rand. Ein Beispiel ist der
-[Pufferspeicher](../02_Vorzeigebeispiel/Fernwaermerohr/c-pufferspeicher.md) im
+[Pufferspeicher](../02_Vorzeigebeispiel/Pufferspeicher/index.md) im zweiten
 Vorzeigebeispiel.
 
 <figure style="text-align:center;">

@@ -49,10 +49,15 @@
         {
           "titel": "b) Netzstudie",
           "extern": "P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/b-netzstudie.md"
-        },
+        }
+      ]
+    },
+    {
+      "gruppe": "VORZEIGEBEISPIEL: PUFFERSPEICHER",
+      "kinder": [
         {
-          "titel": "c) Pufferspeicher",
-          "extern": "P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/c-pufferspeicher.md"
+          "titel": "Drehkörper als Halbschnitt",
+          "extern": "P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Pufferspeicher/index.md"
         }
       ]
     },

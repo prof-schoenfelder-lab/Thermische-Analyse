@@ -206,7 +206,8 @@ nav:
                               - 2 · Randbedingungen: P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/02-randbedingungen.md
                               - 3 · Lösen und Auswerten: P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/03-auswertung.md
                       - b) Netzstudie: P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/b-netzstudie.md
-                      - c) Pufferspeicher: P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/c-pufferspeicher.md
+              - "VORZEIGEBEISPIEL: PUFFERSPEICHER":
+                      - Drehkörper als Halbschnitt: P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Pufferspeicher/index.md
               - SELBSTTESTS:
                       - Einleitung: P3_Abstraktionen_Vernetzung/03_Selbsttests/Einleitung.md
                       - Übung 1: P3_Abstraktionen_Vernetzung/03_Selbsttests/Uebung-1.md
