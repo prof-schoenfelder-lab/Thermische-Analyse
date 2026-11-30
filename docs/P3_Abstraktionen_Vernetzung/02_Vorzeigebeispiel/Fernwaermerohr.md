@@ -21,7 +21,8 @@ Wärmeverlust und Wärmestromdichte stimmen?
 1. Das 3D-Stück aufbauen und lösen
 2. **Global** verfeinern: Element Size **200**, **100** und **50 mm**
 3. **Lokal** verfeinern: global 50 mm, im Körper **Daemmung**: **25**, **10** und **5 mm**
-4. Für jedes Netz zwei Ergebnisse ablesen und ihre Änderung Δ zum Netz davor berechnen (siehe [Theorie](../Vernetzung.md#netzstudie-halbieren-bis-sich-nichts-mehr-andert)):
+4. **Längs einteilen:** lokal 5 mm wie in 3., dazu die vier Kanten des Erdreichs in Längsrichtung (je 1000 mm) mit **5** Teilen
+5. Für jedes Netz zwei Ergebnisse ablesen und ihre Änderung Δ zum Netz davor berechnen (siehe [Theorie](../Vernetzung.md#netzstudie-halbieren-bis-sich-nichts-mehr-andert)):
     - **Wärmeverlust** in W/m: die Reaktion an der Temperatur 80 °C
     - **Wärmestromdichte innen** in W/m²: das Maximum an der Innenfläche der Dämmung
 
@@ -33,6 +34,7 @@ Wärmeverlust und Wärmestromdichte stimmen?
 | lokal 25 mm | | | | |
 | lokal 10 mm | | | | |
 | lokal 5 mm | | | | |
+| lokal 5 mm, längs 5 Teile | | | | |
 
 ??? tip "Kurzanleitung: 3D-Stück wie in Praktikum 1 und 2"
     1. Material **Erdreich** mit **1** und **Daemmung** mit **0,027** W m⁻¹ C⁻¹
@@ -48,12 +50,13 @@ Wärmeverlust und Wärmestromdichte stimmen?
     2. `Rechtsklick Solution (A6) → Insert → Thermal → Total Heat Flux`: Das Ergebnis gilt nur für diese Fläche
     3. Nach dem Lösen steht der größte Wert als **Maximum** im Detailfenster
 
-Wie man das Netz global und lokal einstellt, steht in der
+Wie man das Netz global, lokal und an Kanten einstellt, steht in der
 [Theorie](../Vernetzung.md#netz-einstellen-global-oder-lokal).
 
 ## Gesucht
 
 <!-- Sollwerte eigener 2D-Löser (Vollmodell, P2-Dreiecke bis 0,5 mm am Rohr): 19,46 W/m, Wärmestromdichte innen max. 54,6 W/m² (oben, Mittel 54,2, unten 53,7); nach dem Klicktest durch die ANSYS-Werte (3D, lokal 5 mm) ersetzen. Lokal 5 mm im Klicktest auf Elementzahl und Rechenzeit prüfen -->
+<!-- Klicktest Längs-Einteilung (Felix 30.11.): Edge Sizing, Number of Divisions 5, Behavior Hard auf den vier Längskanten des Erdreichs. Übernehmen beide Körper die 5 Lagen (Sweep)? Wie viele Lagen hat lokal 5 mm ohne Einteilung (Sweep oder Tetraeder)? Laut Hilfe 2025 R2 ist beim Sweepen von Körpern mit gemeinsamer Fläche Number of Divisions eine harte, Element Size eine weiche Vorgabe; klappt es nicht, Method → Sweep auf beiden Körpern mit Number of Divisions 5. Warnungen zum Seitenverhältnis (Elemente 5 × 200 mm)? Lösung und Bild in der Theorie danach mit den ANSYS-Lagen belegen -->
 
 ### Wärmeverlust mit dem feinsten Netz in W/m
 
@@ -91,6 +94,7 @@ Wie man das Netz global und lokal einstellt, steht in der
 <!-- Nach dem Klicktest mit den ANSYS-Werten je Netz belegen -->
 - **Wärmeverlust 19,5 W/m:** Er ändert sich schon im groben Netz kaum, denn er ist eine Summe über die ganze Innenfläche
 - **Wärmestromdichte innen 54,6 W/m²:** Sie braucht die kleinen Elemente im Dämmring, wo sich die Temperatur am stärksten ändert. Lokal verfeinert reicht dafür ein Bruchteil der Elemente
+- **Längs 5 Teile:** Beide Ergebnisse bleiben wie mit lokal 5 mm, das Netz hat aber nur noch 5 statt 200 Lagen (`Mesh → Statistics`). Längs ändert sich die Temperatur nicht, dort reichen wenige Elemente. Und reicht längs ein Element, kann man gleich in 2D rechnen: Teil 2
 - **Kontrolle von Hand:** $\dot q = \dot Q' / (2\pi\,r_i) = 19{,}5 / (2\pi \cdot 0{,}05715) \approx 54\ \mathrm{W/m^2}$, gleichmäßig auf den Umfang verteilt. Oben, wo der Weg zur Oberfläche kürzer ist, liegt der Höchstwert etwas darüber
     - $\dot q$: Wärmestromdichte an der Innenfläche in W/m²
     - $\dot Q'$: Wärmeverlust je Meter Rohr in W/m
