@@ -5,7 +5,7 @@ icon: material/help-box
 
 # Vorzeigebeispiel: Fernwärmerohr im Erdreich
 
-<div class="task-tabs-src" data-tabs="Aufgabe=./|a) Halbmodell=01-modell/|b) Netzstudie=b-netzstudie/" hidden></div>
+<div class="task-tabs-src" data-tabs="Aufgabe=./|3D-Modell=3d-modell/|Netzstudie=netzstudie/|2D-Halbmodell=01-modell/" hidden></div>
 
 Fernwärme bringt heißes Wasser vom Heizwerk zu den Häusern. Die Leitungen
 liegen als **Kunststoffmantelrohre** im Erdreich: innen ein Stahlrohr für das
@@ -16,8 +16,8 @@ viel, entscheidet über die Dämmdicke und darüber, ob sich ein Wärmenetz lohn
 !!! question "Die Aufgabe"
     Den **Wärmeverlust je Meter** eines Fernwärmerohrs im Erdreich bestimmen:
 
-    - **a)** als **2D-Querschnitt** rechnen, mit Symmetrie nur die Hälfte
-    - **b)** mit einer **Netzstudie** prüfen, ob das Netz fein genug ist
+    - **Teil 1:** als 1 m langes **3D-Stück** rechnen und mit einer **Netzstudie** die richtige Netzgröße finden
+    - **Teil 2:** dasselbe als **2D-Halbmodell** rechnen: gleicher Wärmeverlust mit einem Bruchteil der Elemente
 
 
 ## Gegeben
@@ -26,8 +26,8 @@ viel, entscheidet über die Dämmdicke und darüber, ob sich ein Wärmenetz lohn
   <img src="../../images/p3_fernwaermerohr.excalidraw.png" alt="Bodenblock 6 m mal 3 m mit dem Fernwärmerohr 0,9 m unter der Oberfläche, rechts das Rohr im Modell vergrößert" class="no-lightbox">
 </figure>
 
-- **Dicke** 1000 mm: Das Ergebnis gilt je Meter Rohr
-- **Netz** global 50 mm
+- **Länge** in 3D 1000 mm, **Dicke** in 2D 1000 mm: Das Ergebnis gilt je Meter Rohr
+- **Netz** in 3D aus der Netzstudie, in 2D global 50 mm
 
 !!! warning "Annahmen im Modell"
     - **Nur die Dämmung:** Mit Stahlrohr und PE-Mantel läge der Wärmeverlust 0,2 % niedriger
@@ -87,12 +87,16 @@ viel, entscheidet über die Dämmdicke und darüber, ob sich ein Wärmenetz lohn
 
 <div class="grid cards" markdown>
 
--   <a class="card-link" href="01-modell/">
-    __a) Halbmodell__: 2D-Querschnitt mit Symmetrie aufbauen, Temperaturen anbringen, Wärmeverlust ablesen
+-   <a class="card-link" href="3d-modell/">
+    __Teil 1 · 3D-Modell__: das Rohr als 1 m langes Stück aufbauen und lösen
     </a>
 
--   <a class="card-link" href="b-netzstudie/">
-    __b) Netzstudie__: Wann ist das Netz fein genug?
+-   <a class="card-link" href="netzstudie/">
+    __Teil 1 · Netzstudie__: Netzgröße einstellen und die richtige finden
+    </a>
+
+-   <a class="card-link" href="01-modell/">
+    __Teil 2 · 2D-Halbmodell__: dasselbe Rohr im Querschnitt und nur zur Hälfte
     </a>
 
 </div>

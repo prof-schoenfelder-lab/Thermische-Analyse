@@ -60,7 +60,7 @@ nach unten) und 0,10 m²·K/W (nach oben).
   <div class="step">
     <p class="step-title" role="heading" aria-level="2">Sechs Rechtecke, sieben Flächen</p>
     <ul>
-      <li>Neue Analyse wie im Vorzeigebeispiel a): vier Materialien anlegen, <strong>Analysis Type</strong> <code>2D</code>, erst dann SpaceClaim öffnen</li>
+      <li>Neue Analyse wie beim Fernwärmerohr in 2D: vier Materialien, Skizze in der x-y-Ebene, <strong>Analysis Type</strong> <code>2D</code> vor dem Öffnen von Mechanical</li>
       <li>Der Ursprung liegt an der Außenfläche der Wand am unteren Schnitt, x zeigt in den Raum, y nach oben</li>
       <li>Rechtecke, Breite × Höhe in mm ab der linken unteren Ecke:<ul><li>EPS 140 × 1000 ab (0, 0) und ab (0, 1200)</li><li>Kalksandstein 175 × 1000 ab (140, 0) und ab (140, 1200)</li><li>Platte 2815 × 200 ab (−1500, 1000)</li><li>Dämmkörper 80 × 200 ab (60, 1000)</li></ul></li>
       <li>Skizze beenden (<code>Pull</code>): Der Dämmkörper teilt die Platte, es entstehen <strong>sieben</strong> Flächen. Share Topology auf <strong>Share</strong> wie im Vorzeigebeispiel</li>

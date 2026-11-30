@@ -23,14 +23,27 @@
       ]
     },
     {
-      "gruppe": "VORZEIGEBEISPIEL: FERNWÄRMEROHR",
+      "gruppe": "1 · DAS RICHTIGE NETZ",
       "kinder": [
         {
-          "titel": "Aufgabenstellung",
+          "titel": "Aufgabe Fernwärmerohr",
           "extern": "P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/index.md"
         },
         {
-          "gruppe": "a) Halbmodell",
+          "titel": "3D-Modell",
+          "extern": "P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/3d-modell.md"
+        },
+        {
+          "titel": "Netzstudie",
+          "extern": "P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/netzstudie.md"
+        }
+      ]
+    },
+    {
+      "gruppe": "2 · ABSTRAKTION",
+      "kinder": [
+        {
+          "gruppe": "Fernwärmerohr in 2D",
           "kinder": [
             {
               "titel": "1 · Modell",
@@ -47,16 +60,7 @@
           ]
         },
         {
-          "titel": "b) Netzstudie",
-          "extern": "P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/b-netzstudie.md"
-        }
-      ]
-    },
-    {
-      "gruppe": "VORZEIGEBEISPIEL: PUFFERSPEICHER",
-      "kinder": [
-        {
-          "titel": "Drehkörper als Halbschnitt",
+          "titel": "Pufferspeicher rotationssymmetrisch",
           "extern": "P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Pufferspeicher/index.md"
         }
       ]

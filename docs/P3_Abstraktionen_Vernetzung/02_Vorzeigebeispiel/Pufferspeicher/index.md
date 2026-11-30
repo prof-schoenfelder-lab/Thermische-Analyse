@@ -1,9 +1,8 @@
 ---
-title: "Vorzeigebeispiel: Pufferspeicher"
-icon: material/help-box
+title: Pufferspeicher rotationssymmetrisch
 ---
 
-# Vorzeigebeispiel: Pufferspeicher als Drehkörper
+# Pufferspeicher: rotationssymmetrisch rechnen
 
 <div class="task-banner" markdown>
 🎯 **Jetzt:** einen Pufferspeicher rotationssymmetrisch rechnen und seinen Wärmeverlust mit dem Herstellerwert und der Ökodesign-Grenze vergleichen
@@ -13,7 +12,6 @@ Ein Pufferspeicher hält heißes Wasser für die Heizung vor. Über die Dämmung
 verliert er laufend Wärme an den Raum. Der Speicher ist ein Zylinder: Alles,
 was ihn ausmacht, liegt im **Halbschnitt** von der Achse bis zum Rand (siehe
 [Abstraktionen](../../01_Grundlagen/Abstraktionen.md#rotationssymmetrie)).
-
 
 ## Gegeben
 
@@ -34,26 +32,28 @@ BSH-800). Die Drehachse bekommt keine Randbedingung.
 
 ## Modell
 
+Fast alles geht wie beim [Fernwärmerohr in 2D](../Fernwaermerohr/01-modell.md).
+Neu ist nur, wie ANSYS den Halbschnitt versteht:
+
+!!! danger "Neu: Die Drehachse ist immer die y-Achse"
+    ANSYS dreht den Halbschnitt um die y-Achse. Der Querschnitt muss deshalb
+    rechts von ihr liegen (x ≥ 0), x ist der Radius. In Mechanical steht bei
+    `Geometry` **2D Behavior** auf `Axisymmetric`, eine Dicke gibt es dann nicht.
+
 <!-- Klickanleitung nach dem Klicktest einfügen: <tutorial slug="p3-pufferspeicher"></tutorial> -->
 
-??? tip "Kurzanleitung: Material und Geometrie"
-    1. Neue Analyse (`Doppelklick Steady-State Thermal`), in **Engineering Data** das Material **Vlies** mit **0,038** W m⁻¹ C⁻¹ anlegen
-    2. `Rechtsklick Geometry → Properties`, **Analysis Type** `2D`
-    3. In SpaceClaim die Skizze in die x-y-Ebene legen wie beim [Fernwärmerohr](../Fernwaermerohr/01-modell.md#neu-skizze-in-der-x-y-ebene), dann zwei Rechtecke, beide mit der linken Kante auf der **y-Achse**: außen von (0, −100) bis (515, 1732) mm, innen von (0, 0) bis (395, 1632) mm
-    4. `End Sketch Editing`, die innere Fläche (Wasser) anklicken und mit `Entf` löschen. Die äußere Fläche umbenennen in **Daemmung**
+??? tip "Wie beim Fernwärmerohr in 2D: Material und Geometrie"
+    1. Neue Analyse, in **Engineering Data** das Material **Vlies** mit **0,038** W m⁻¹ C⁻¹ anlegen
+    2. In SpaceClaim die Skizze in die x-y-Ebene legen, zwei Rechtecke mit der linken Kante auf der **y-Achse**: außen von (0, −100) bis (515, 1732) mm, innen von (0, 0) bis (395, 1632) mm
+    3. `End Sketch Editing`, die innere Fläche (Wasser) löschen, die äußere umbenennen in **Daemmung**
+    4. Im Projektmenü **Analysis Type** `2D`, dann Mechanical öffnen
 
-!!! danger "Die Drehachse ist immer die y-Achse"
-    ANSYS dreht den Halbschnitt um die y-Achse. Der Querschnitt muss deshalb
-    rechts von ihr liegen (x ≥ 0), x ist der Radius.
-
-??? tip "Kurzanleitung: Mechanical"
-    1. `Strukturbaum Geometry` anklicken, im `Detailfenster` bei **2D Behavior** `Axisymmetric` wählen. Eine Dicke gibt es dann nicht
-    2. Fläche **Daemmung** mit **Vlies**, Netzgröße global **0,01** m (10 mm)
-    3. Zwei Named Selections über das Worksheet, Entity Type `Edge`, je drei Zeilen:
-        - **Wasser:** Location X 0,395 m (395 mm), Location Y 0 m, Location Y 1,632 m (1632 mm)
-        - **Raumluft:** Location X 0,515 m (515 mm), Location Y −0,1 m (−100 mm), Location Y 1,732 m (1732 mm)
-    4. `Insert → Temperature` auf **Wasser**, **65** °C; `Insert → Convection` auf **Raumluft**, **Film Coefficient** **8** W/(m²·°C), **Ambient Temperature** **20** °C
-    5. Lösen, die Temperatur **Wasser** auf **Solution** ziehen: Die Reaktion ist der Wärmeverlust des **ganzen** Speichers (360°)
+??? tip "In Mechanical"
+    1. **Neu:** `Geometry` anklicken, bei **2D Behavior** `Axisymmetric` wählen
+    2. Fläche **Daemmung** mit **Vlies**, Netz global **10 mm** (0,01 m)
+    3. Auswahlfilter `Edge`, mit `Strg` die drei Kanten zum Wasser anklicken (Mantel, Deckel, Boden): `Insert → Temperature` **65** °C
+    4. Genauso die drei Außenkanten: `Insert → Convection`, **Film Coefficient** **8** W/(m²·°C), **Ambient Temperature** **20** °C
+    5. Lösen, Reaction Probe an der Temperatur 65 °C. **Neu:** Die Reaktion ist der Wärmeverlust des **ganzen** Speichers (360°)
 
 <!-- Wert aus tools/sollwerte/p3_pufferspeicher.py, im Klicktest durch den ANSYS-Wert ersetzen -->
 !!! check "Checkpoint: Dieser Wert sollte herauskommen"

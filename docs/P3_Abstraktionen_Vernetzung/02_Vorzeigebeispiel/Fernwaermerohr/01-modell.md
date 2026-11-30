@@ -4,18 +4,16 @@ title: 1 · Modell
 
 # 1 · Modell aufbauen <small>(Workbench, SpaceClaim, Mechanical)</small>
 
-<div class="task-banner" data-tabs="Aufgabe=../|a) Halbmodell=../01-modell/|b) Netzstudie=../b-netzstudie/" markdown>
+<div class="task-banner" data-tabs="Aufgabe=../|3D-Modell=../3d-modell/|Netzstudie=../netzstudie/|2D-Halbmodell=../01-modell/" markdown>
 🎯 **Jetzt:** die rechte Hälfte des Querschnitts als 2D-Modell aufbauen und vernetzen
 </div>
 
-Material, Netz und Randbedingungen kennen Sie aus Praktikum 1 und 2. Neu sind
+Das 3D-Stück aus Teil 1 braucht für ein gutes Ergebnis viele Elemente. Dasselbe
+Rohr lässt sich einfacher rechnen: im Querschnitt und nur zur Hälfte. Neu sind
 nur die Schritte für das **2D-Modell**, sie sind unten mit **Neu** markiert.
 
-## Was ins Modell kommt
+## Nur 2D und nur die Hälfte
 
-- **Nur Erdreich und Dämmung:** Stahlrohr und PE-Mantel tragen zusammen nur
-  0,4 % zum Wärmewiderstand bei (siehe
-  [Abstraktionen](../../01_Grundlagen/Abstraktionen.md#schichten-weglassen))
 - **Nur 2D:** Das Rohr ist lang und überall gleich, also reicht der Querschnitt
   (siehe [Abstraktionen](../../01_Grundlagen/Abstraktionen.md#von-3d-zu-2d))
 - **Nur die rechte Hälfte:** Geometrie, Material und Randbedingungen sind

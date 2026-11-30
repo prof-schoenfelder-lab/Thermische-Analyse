@@ -26,9 +26,9 @@ man es als Halbmodell rechnen?
   <div class="step">
     <p class="step-title" role="heading" aria-level="2">Zwei Rohre zeichnen</p>
     <ul>
-      <li>Neue Analyse wie in a): Material, <strong>Analysis Type</strong> <code>2D</code>, Dicke 1000 mm und Netz wie dort</li>
+      <li>Neue Analyse wie beim Fernwärmerohr in 2D: Material, Skizze in der x-y-Ebene, <strong>Analysis Type</strong> <code>2D</code>, Dicke 1000 mm</li>
       <li>Der Ursprung liegt in der Mitte zwischen den Rohren: vom Ursprung je eine Hilfslinie <strong>150 mm</strong> nach links und nach rechts, an ihren Enden je zwei Kreise Ø <strong>114,3</strong> und <strong>193,6</strong> mm</li>
-      <li>Das Rechteck <strong>6000 × 3000</strong> mm wie in a) über eine Hilfslinie <strong>600 mm</strong> nach unten, danach alle Hilfslinien löschen</li>
+      <li>Das Rechteck <strong>6000 × 3000</strong> mm wie beim 3D-Modell über eine Hilfslinie <strong>600 mm</strong> nach unten, danach alle Hilfslinien löschen</li>
       <li>Skizze beenden (<code>Pull</code>), beide Flächen innerhalb Ø 114,3 mm löschen: Es bleiben drei Flächen, das Erdreich und zwei Dämmringe</li>
     </ul>
   </div>
@@ -47,7 +47,7 @@ man es als Halbmodell rechnen?
     <p class="step-title" role="heading" aria-level="2">b) und d) Halbmodell</p>
     <ul>
       <li>Die Analyse duplizieren: <code>Rechtsklick</code> auf die Kopfzeile der Analyse → <code>Duplicate</code></li>
-      <li>In der Kopie in SpaceClaim mit <code>Line</code> eine senkrechte Linie durch den Ursprung ziehen, von der Oberkante bis zur Unterkante, und die Skizze mit <code>Pull</code> beenden: Die Linie teilt die Flächen wie im <a href="../../02_Vorzeigebeispiel/Fernwaermerohr/01-modell/">Vorzeigebeispiel a)</a></li>
+      <li>In der Kopie in SpaceClaim mit <code>Line</code> eine senkrechte Linie durch den Ursprung ziehen, von der Oberkante bis zur Unterkante, und die Skizze mit <code>Pull</code> beenden: Die Linie teilt die Flächen wie beim <a href="../../02_Vorzeigebeispiel/Fernwaermerohr/01-modell/">Fernwärmerohr in 2D</a></li>
       <li>Die Flächen <strong>rechts</strong> der Linie löschen, also die rechte Hälfte des Erdreichs und den Rücklauf</li>
       <li>In Mechanical Thickness und Material der Flächen prüfen, <code>Rechtsklick Named Selections → Generate Named Selections</code>, die Temperatur des Rücklaufs unterdrücken (<code>Rechtsklick → Suppress</code>)</li>
       <li>Die Symmetrielinie bekommt keine Randbedingung</li>

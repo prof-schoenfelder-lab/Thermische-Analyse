@@ -4,7 +4,7 @@ title: 3 · Lösen und Auswerten
 
 # 3 · Lösen und Auswerten <small>(Mechanical)</small>
 
-<div class="task-banner" data-tabs="Aufgabe=../|a) Halbmodell=../01-modell/|b) Netzstudie=../b-netzstudie/" markdown>
+<div class="task-banner" data-tabs="Aufgabe=../|3D-Modell=../3d-modell/|Netzstudie=../netzstudie/|2D-Halbmodell=../01-modell/" markdown>
 🎯 **Jetzt:** lösen, das Temperaturfeld ansehen und den **Wärmeverlust je Meter** aus der Reaktion ablesen
 </div>
 
@@ -46,10 +46,9 @@ Rohr, allerdings nur für die Hälfte: Der Wärmeverlust des ganzen Rohrs ist de
 
 - **Wärmeverlust:** rund **19,5 W je Meter** Rohr. Auf 1 km Vorlauf sind das
   19,5 kW, Tag und Nacht.
-- **Halbmodell gegen Vollmodell:** Das ganze Rohr als Vollmodell gerechnet
-  ergibt dieselben 19,5 W/m, braucht aber etwa doppelt so viele Elemente. Bei
-  diesem kleinen 2D-Modell spielt das kaum eine Rolle, bei großen 3D-Modellen
-  spart es Stunden.
+- **2D gegen 3D:** Vergleichen Sie mit dem 3D-Stück aus Teil 1: derselbe
+  Wärmeverlust, aber ein Bruchteil der Elemente. Das Halbmodell hier hat mit
+  50 mm rund 3 600 Elemente, die Symmetrie halbiert sie noch einmal.
 - **Handrechnung:** 19,6 W/m, 0,6 % mehr. Sie nimmt das Erdreich unendlich
   ausgedehnt an, unser Block ist 6 m × 3 m groß.
 - **Hersteller:** 19,0 W/m, unter etwas anderen Bedingungen (Überdeckung 0,6 m
@@ -90,4 +89,4 @@ zu zeichnen.
 
 </div>
 
-Weiter mit [b) Netzstudie](b-netzstudie.md).
+Weiter mit dem [Pufferspeicher](../Pufferspeicher/index.md): rotationssymmetrisch.
