@@ -1,24 +1,12 @@
 ---
-title: "Vorzeigebeispiel: Fernwärmerohr"
+title: "Beispiel: Netzstudie am Fernwärmerohr"
 icon: material/help-box
 ---
 
-# Vorzeigebeispiel: Fernwärmerohr im Erdreich
+# Beispiel: Netzstudie am Fernwärmerohr
 
-<div class="task-tabs-src" data-tabs="Aufgabe=./|3D-Modell=3d-modell/|Netzstudie=netzstudie/|2D-Halbmodell=01-modell/" hidden></div>
-
-Fernwärme bringt heißes Wasser vom Heizwerk zu den Häusern. Die Leitungen
-liegen als **Kunststoffmantelrohre** im Erdreich: innen ein Stahlrohr für das
-Wasser, darum eine dicke Dämmung aus PUR-Schaum, außen ein Mantel aus
-Polyethylen (PE). Unterwegs geht ein Teil der Wärme ins Erdreich verloren. Wie
-viel, entscheidet über die Dämmdicke und darüber, ob sich ein Wärmenetz lohnt.
-
-!!! question "Die Aufgabe"
-    Den **Wärmeverlust je Meter** eines Fernwärmerohrs im Erdreich bestimmen:
-
-    - **Teil 1:** als 1 m langes **3D-Stück** rechnen und mit einer **Netzstudie** die richtige Netzgröße finden
-    - **Teil 2:** dasselbe als **2D-Halbmodell** rechnen: gleicher Wärmeverlust mit einem Bruchteil der Elemente
-
+Ein Fernwärmerohr liegt im Erdreich. Wie fein muss das Netz sein, damit
+Wärmeverlust und Wärmestromdichte stimmen?
 
 ## Gegeben
 
@@ -26,77 +14,89 @@ viel, entscheidet über die Dämmdicke und darüber, ob sich ein Wärmenetz lohn
   <img src="../../images/p3_fernwaermerohr.excalidraw.png" alt="Bodenblock 6 m mal 3 m mit dem Fernwärmerohr 0,9 m unter der Oberfläche, rechts das Rohr im Modell vergrößert" class="no-lightbox">
 </figure>
 
-- **Länge** in 3D 1000 mm, **Dicke** in 2D 1000 mm: Das Ergebnis gilt je Meter Rohr
-- **Netz** in 3D aus der Netzstudie, in 2D global 50 mm
+- **3D-Stück** 1000 mm lang: Der Wärmestrom in W ist der Wärmeverlust je Meter Rohr
 
-!!! warning "Annahmen im Modell"
-    - **Nur die Dämmung:** Mit Stahlrohr und PE-Mantel läge der Wärmeverlust 0,2 % niedriger
-    - **Wasser direkt an der Dämmung:** Der Wärmeübergang vom Wasser zum Stahl ist vernachlässigt
-    - **Erdreich endlich:** Ein größerer Block ändert den Wärmeverlust um weniger als 1 %
-    - **Oberfläche 10 °C:** wie in den Bezugsbedingungen der Hersteller
+## Aufgabe
 
-??? info "Wie ein Kunststoffmantelrohr aufgebaut ist"
-    Das Rohr hier ist ein Einzelrohr DN 100 der Dämmserie 1 aus dem Katalog
-    eines Herstellers (Logstor, 06/2025):
+1. Das 3D-Stück aufbauen und lösen
+2. **Global** verfeinern: Element Size **200**, **100** und **50 mm**
+3. **Lokal** verfeinern: global 50 mm, im Körper **Daemmung**: **25**, **10** und **5 mm**
+4. Für jedes Netz zwei Ergebnisse ablesen und ihre Änderung Δ zum Netz davor berechnen (siehe [Theorie](../Vernetzung.md#netzstudie-halbieren-bis-sich-nichts-mehr-andert)):
+    - **Wärmeverlust** in W/m: die Reaktion an der Temperatur 80 °C
+    - **Wärmestromdichte innen** in W/m²: das Maximum an der Innenfläche der Dämmung
 
-    | Schicht | Maße | Wärmeleitfähigkeit |
-    |---|---|---|
-    | Stahlrohr | Ø 114,3 mm × 3,6 mm | $\lambda = 50\ \mathrm{W/(m\,K)}$ |
-    | Dämmung (PUR-Schaum) | bis Ø 193,6 mm | $\lambda = 0{,}027\ \mathrm{W/(m\,K)}$ |
-    | PE-Mantel | Ø 200 mm × 3,2 mm | $\lambda = 0{,}4\ \mathrm{W/(m\,K)}$ |
+| Netz | Wärmeverlust in W/m | Δ | Wärmestromdichte innen max. in W/m² | Δ |
+|---|---|---|---|---|
+| global 200 mm | | | | |
+| global 100 mm | | | | |
+| global 50 mm | | | | |
+| lokal 25 mm | | | | |
+| lokal 10 mm | | | | |
+| lokal 5 mm | | | | |
 
-    Im Modell steht nur die Dämmung. Stahlrohr und PE-Mantel tragen zusammen
-    0,4 % zum Wärmewiderstand bei, siehe
-    [Abstraktionen](../01_Grundlagen/Abstraktionen.md#schichten-weglassen).
+??? tip "Kurzanleitung: 3D-Stück wie in Praktikum 1 und 2"
+    1. Material **Erdreich** mit **1** und **Daemmung** mit **0,027** W m⁻¹ C⁻¹
+    2. In SpaceClaim zwei Kreise um den Ursprung, Ø **193,6** und **114,3** mm. Vom Ursprung eine Hilfslinie **600 mm** nach unten, an ihrem Ende `Rectangle` mit **Define rectangle from center**, **6000 × 3000** mm. Die Hilfslinie löschen
+    3. `End Sketch Editing`, die Fläche im kleinen Kreis löschen: Stahlrohr und Wasser sind nicht im Modell
+    4. Das Erdreich mit `Pull` **1000 mm** ziehen, den Ring mit `Pull` und **No merge** ebenso weit in dieselbe Richtung
+    5. Die Körper umbenennen in **Erdreich** und **Daemmung**, `Design1` anklicken, bei **Share Topology** `Share`
+    6. In Mechanical die Materialien zuweisen, die **Innenfläche** der Dämmung mit **80** °C, die **Oberseite** des Erdreichs mit **10** °C. Alle anderen Flächen bleiben adiabat, auch die Stirnflächen: Längs fließt keine Wärme
+    7. Lösen, dann `Rechtsklick Solution (A6) → Insert → Probe → Reaction` an der Temperatur 80 °C
+
+??? tip "Kurzanleitung: Wärmestromdichte an der Innenfläche"
+    1. Auswahlfilter `Face`, die **Innenfläche** der Dämmung anklicken
+    2. `Rechtsklick Solution (A6) → Insert → Thermal → Total Heat Flux`: Das Ergebnis gilt nur für diese Fläche
+    3. Nach dem Lösen steht der größte Wert als **Maximum** im Detailfenster
+
+Wie man das Netz global und lokal einstellt, steht in der
+[Theorie](../Vernetzung.md#netz-einstellen-global-oder-lokal).
 
 ## Gesucht
 
-1. Wärmeverlust je Meter Rohr in W/m
-2. Vergleich mit der Handrechnung und mit der Angabe des Herstellers
+<!-- Sollwerte eigener 2D-Löser (Vollmodell, P2-Dreiecke bis 0,5 mm am Rohr): 19,46 W/m, Wärmestromdichte innen max. 54,6 W/m² (oben, Mittel 54,2, unten 53,7); nach dem Klicktest durch die ANSYS-Werte (3D, lokal 5 mm) ersetzen. Lokal 5 mm im Klicktest auf Elementzahl und Rechenzeit prüfen -->
 
-??? info "Zum Nachrechnen: Wärmeverlust von Hand"
-    Die Dämmung ist ein Hohlzylinder, das Erdreich ein Zylinder unter einer
-    Oberfläche mit fester Temperatur. Beide liegen wie Widerstände in Reihe
-    (siehe [Abstraktionen](../01_Grundlagen/Abstraktionen.md#schichten-weglassen)):
+### Wärmeverlust mit dem feinsten Netz in W/m
 
-    $$
-    R_\mathrm{PUR} = \frac{\ln(96{,}8/57{,}15)}{2\pi \cdot 0{,}027}\ \mathrm{\tfrac{m\,K}{W}} = 3{,}106\ \mathrm{\tfrac{m\,K}{W}}
-    \qquad
-    R_\mathrm{Erdreich} = \frac{\operatorname{arcosh}(2 \cdot 900/193{,}6)}{2\pi \cdot 1{,}0}\ \mathrm{\tfrac{m\,K}{W}} = 0{,}465\ \mathrm{\tfrac{m\,K}{W}}
-    $$
+<div class="numeric-question" data-answer="19.46" data-tolerance="0.2" data-points="5" data-attempts="5" data-hints="Reaction Probe an der Temperatur 80 °C ablesen; Stück 1000 mm lang, beide Körper gleich lang?; Nur Innenfläche 80 °C und Oberseite 10 °C, alle anderen Flächen ohne Randbedingung?">
+</div>
 
-    $$
-    \dot Q' = \frac{T_V - T_O}{R_\mathrm{PUR} + R_\mathrm{Erdreich}}
-    = \frac{70\ \mathrm{K}}{3{,}571\ \mathrm{m\,K/W}} = 19{,}6\ \mathrm{W/m}
-    $$
+### Wärmestromdichte innen max. mit dem feinsten Netz in W/m²
 
-    mit
+<div class="numeric-question" data-answer="54.6" data-tolerance="1.1" data-points="5" data-attempts="5" data-hints="Total Heat Flux nur auf der Innenfläche der Dämmung auswerten; Das Maximum im Detailfenster ablesen; Lokal 5 mm im Körper Daemmung, global 50 mm?">
+</div>
 
-    - $R_\mathrm{PUR}$, $R_\mathrm{Erdreich}$: Wärmewiderstand von Dämmung und Erdreich je Meter Rohr
-    - 57,15 mm und 96,8 mm: Innen- und Außenradius der Dämmung
-    - 900 mm: Tiefe der Rohrachse, 193,6 mm: Außendurchmesser der Dämmung
-    - $\dot Q'$: Wärmeverlust je Meter Rohr
-    - $T_V = 80\ \mathrm{°C}$: Vorlauf, $T_O = 10\ \mathrm{°C}$: Oberfläche
+### Welche Größe braucht das feinere Netz?
 
-    Die Dämmung trägt 87 % des Widerstands. Die Formel für das Erdreich gilt für
-    ein unendlich ausgedehntes Erdreich. Der Hersteller gibt für dieses Rohr
-    einen Wärmedurchgang von 0,271 W/(m·K) je Meter an (bei 0,6 m Überdeckung),
-    bei 70 K also 19,0 W/m.
+<div class="multiple-choice-question" data-correct="B" data-points="5" data-attempts="1">
+  <div class="mc-options">
+    <div class="mc-option" data-value="A">
+      <input type="radio" id="p3nsa" name="p3ns">
+      <label for="p3nsa">Der Wärmeverlust je Meter</label>
+    </div>
+    <div class="mc-option" data-value="B">
+      <input type="radio" id="p3nsb" name="p3ns">
+      <label for="p3nsb">Die größte Wärmestromdichte an der Innenfläche</label>
+    </div>
+    <div class="mc-option" data-value="C">
+      <input type="radio" id="p3nsc" name="p3ns">
+      <label for="p3nsc">Beide brauchen dasselbe Netz</label>
+    </div>
+  </div>
+</div>
 
-## Lösungswege
+<div class="solution-images" markdown="1">
 
-<div class="grid cards" markdown>
+### Lösung
 
--   <a class="card-link" href="3d-modell/">
-    __Teil 1 · 3D-Modell__: das Rohr als 1 m langes Stück aufbauen und lösen
-    </a>
-
--   <a class="card-link" href="netzstudie/">
-    __Teil 1 · Netzstudie__: Netzgröße einstellen und die richtige finden
-    </a>
-
--   <a class="card-link" href="01-modell/">
-    __Teil 2 · 2D-Halbmodell__: dasselbe Rohr im Querschnitt und nur zur Hälfte
-    </a>
+<!-- Nach dem Klicktest mit den ANSYS-Werten je Netz belegen -->
+- **Wärmeverlust 19,5 W/m:** Er ändert sich schon im groben Netz kaum, denn er ist eine Summe über die ganze Innenfläche
+- **Wärmestromdichte innen 54,6 W/m²:** Sie braucht die kleinen Elemente im Dämmring, wo sich die Temperatur am stärksten ändert. Lokal verfeinert reicht dafür ein Bruchteil der Elemente
+- **Kontrolle von Hand:** $\dot q = \dot Q' / (2\pi\,r_i) = 19{,}5 / (2\pi \cdot 0{,}05715) \approx 54\ \mathrm{W/m^2}$, gleichmäßig auf den Umfang verteilt. Oben, wo der Weg zur Oberfläche kürzer ist, liegt der Höchstwert etwas darüber
+    - $\dot q$: Wärmestromdichte an der Innenfläche in W/m²
+    - $\dot Q'$: Wärmeverlust je Meter Rohr in W/m
+    - $r_i$: Innenradius der Dämmung in m
 
 </div>
+
+Weiter mit Teil 2: Dasselbe Rohr geht [in 2D](Fernwaermerohr/01-modell.md) mit
+viel weniger Elementen.

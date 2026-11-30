@@ -196,10 +196,8 @@ nav:
       - ABSTRAKTIONEN & VERNETZUNG:
               - P3_Abstraktionen_Vernetzung/index.md
               - 1 · VERNETZUNG:
-                      - Netz und Ergebnis: P3_Abstraktionen_Vernetzung/Vernetzung.md
-                      - Aufgabe Fernwärmerohr: P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr.md
-                      - 3D-Modell: P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/3d-modell.md
-                      - Netzstudie: P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/netzstudie.md
+                      - Theorie: P3_Abstraktionen_Vernetzung/Vernetzung.md
+                      - Beispiel: P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr.md
               - 2 · ABSTRAKTION:
                       - Abstraktionen: P3_Abstraktionen_Vernetzung/01_Grundlagen/Abstraktionen.md
                       - Fernwärmerohr in 2D:

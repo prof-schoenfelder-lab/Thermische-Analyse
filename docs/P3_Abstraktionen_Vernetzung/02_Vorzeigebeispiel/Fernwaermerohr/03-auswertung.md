@@ -4,7 +4,7 @@ title: 3 · Lösen und Auswerten
 
 # 3 · Lösen und Auswerten <small>(Mechanical)</small>
 
-<div class="task-banner" data-tabs="Aufgabe=../|3D-Modell=../3d-modell/|Netzstudie=../netzstudie/|2D-Halbmodell=../01-modell/" markdown>
+<div class="task-banner" markdown>
 🎯 **Jetzt:** lösen, das Temperaturfeld ansehen und den **Wärmeverlust je Meter** aus der Reaktion ablesen
 </div>
 
@@ -46,15 +46,41 @@ Rohr, allerdings nur für die Hälfte: Der Wärmeverlust des ganzen Rohrs ist de
 
 - **Wärmeverlust:** rund **19,5 W je Meter** Rohr. Auf 1 km Vorlauf sind das
   19,5 kW, Tag und Nacht.
-- **2D gegen 3D:** Vergleichen Sie mit dem 3D-Stück aus Teil 1: derselbe
-  Wärmeverlust, aber ein Bruchteil der Elemente. Das Halbmodell hier hat mit
-  50 mm rund 3 600 Elemente, die Symmetrie halbiert sie noch einmal.
+- **2D gegen 3D:** Vergleichen Sie mit dem 3D-Stück aus dem
+  [Beispiel](../Fernwaermerohr.md) zur Vernetzung: derselbe Wärmeverlust, aber
+  ein Bruchteil der Elemente. Das Halbmodell hier hat mit 50 mm rund
+  3 600 Elemente, die Symmetrie halbiert sie noch einmal.
 - **Handrechnung:** 19,6 W/m, 0,6 % mehr. Sie nimmt das Erdreich unendlich
   ausgedehnt an, unser Block ist 6 m × 3 m groß.
-- **Hersteller:** 19,0 W/m, unter etwas anderen Bedingungen (Überdeckung 0,6 m
-  statt 0,8 m, Dämmung bei 50 °C gemessen).
+- **Hersteller:** 19,0 W/m, also 0,271 W/(m·K) je Meter mal 70 K, unter etwas
+  anderen Bedingungen (Überdeckung 0,6 m statt 0,8 m, Dämmung bei 50 °C
+  gemessen).
 - **Die Dämmung trägt fast alles:** Der Temperaturabfall liegt fast ganz im
   40 mm dicken PUR-Ring, das Erdreich trägt nur 13 % des Widerstands.
+
+??? info "Zum Nachrechnen: Wärmeverlust von Hand"
+    Die Dämmung ist ein Hohlzylinder, das Erdreich ein Zylinder unter einer
+    Oberfläche mit fester Temperatur. Beide liegen wie Widerstände in Reihe
+    (siehe [Abstraktionen](../../01_Grundlagen/Abstraktionen.md#schichten-weglassen)):
+
+    $$
+    R_\mathrm{PUR} = \frac{\ln(96{,}8/57{,}15)}{2\pi \cdot 0{,}027}\ \mathrm{\tfrac{m\,K}{W}} = 3{,}106\ \mathrm{\tfrac{m\,K}{W}}
+    \qquad
+    R_\mathrm{Erdreich} = \frac{\operatorname{arcosh}(2 \cdot 900/193{,}6)}{2\pi \cdot 1{,}0}\ \mathrm{\tfrac{m\,K}{W}} = 0{,}465\ \mathrm{\tfrac{m\,K}{W}}
+    $$
+
+    $$
+    \dot Q' = \frac{T_V - T_O}{R_\mathrm{PUR} + R_\mathrm{Erdreich}}
+    = \frac{70\ \mathrm{K}}{3{,}571\ \mathrm{m\,K/W}} = 19{,}6\ \mathrm{W/m}
+    $$
+
+    mit
+
+    - $R_\mathrm{PUR}$, $R_\mathrm{Erdreich}$: Wärmewiderstand von Dämmung und Erdreich je Meter Rohr
+    - 57,15 mm und 96,8 mm: Innen- und Außenradius der Dämmung
+    - 900 mm: Tiefe der Rohrachse, 193,6 mm: Außendurchmesser der Dämmung
+    - $\dot Q'$: Wärmeverlust je Meter Rohr
+    - $T_V = 80\ \mathrm{°C}$: Vorlauf, $T_O = 10\ \mathrm{°C}$: Oberfläche
 
 ### Zum Nachdenken: Warum nicht einfach den PE-Mantel zur Dämmung zählen?
 

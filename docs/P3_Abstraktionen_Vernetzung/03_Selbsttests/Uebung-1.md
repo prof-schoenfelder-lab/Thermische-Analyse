@@ -16,7 +16,7 @@ man es als Halbmodell rechnen?
   <img src="../../images/p3_vor_ruecklauf.excalidraw.png" alt="Bodenblock 6 m mal 3 m mit zwei Rohren 0,9 m unter der Oberfläche, rechts vergrößert Vorlauf 80 °C und Rücklauf 50 °C mit 100 mm Abstand" class="no-lightbox">
 </figure>
 
-- **Dicke** 1000 mm wie im [Vorzeigebeispiel](../02_Vorzeigebeispiel/Fernwaermerohr.md): Das Ergebnis gilt je Meter
+- **Dicke** 1000 mm wie beim [Fernwärmerohr in 2D](../02_Vorzeigebeispiel/Fernwaermerohr/01-modell.md): Das Ergebnis gilt je Meter
 - **Netz** global 50 mm
 
 ## Hinweise
@@ -28,7 +28,7 @@ man es als Halbmodell rechnen?
     <ul>
       <li>Neue Analyse wie beim Fernwärmerohr in 2D: Material, Skizze in der x-y-Ebene, <strong>Analysis Type</strong> <code>2D</code>, Dicke 1000 mm</li>
       <li>Der Ursprung liegt in der Mitte zwischen den Rohren: vom Ursprung je eine Hilfslinie <strong>150 mm</strong> nach links und nach rechts, an ihren Enden je zwei Kreise Ø <strong>114,3</strong> und <strong>193,6</strong> mm</li>
-      <li>Das Rechteck <strong>6000 × 3000</strong> mm wie beim 3D-Modell über eine Hilfslinie <strong>600 mm</strong> nach unten, danach alle Hilfslinien löschen</li>
+      <li>Das Rechteck <strong>6000 × 3000</strong> mm wie im <a href="../../02_Vorzeigebeispiel/Fernwaermerohr/">Beispiel</a> zur Vernetzung über eine Hilfslinie <strong>600 mm</strong> nach unten, danach alle Hilfslinien löschen</li>
       <li><code>End Sketch Editing</code>, beide Flächen innerhalb Ø 114,3 mm löschen: Es bleiben das Erdreich und zwei Dämmringe</li>
       <li>Die Dämmringe als eigene Fläche wie beim Fernwärmerohr in 2D: beide mit <code>Strg</code> anklicken, <code>Rechtsklick → Cut</code>, ins Leere <code>Rechtsklick → Paste</code>, dann bei <strong>Share Topology</strong> <code>Share</code></li>
     </ul>
@@ -97,7 +97,7 @@ man es als Halbmodell rechnen?
 
 ### c) Um wie viel Prozent verliert das Rohrpaar weniger Wärme als zwei einzeln verlegte Rohre?
 
-Ein einzeln verlegtes Rohr verliert bei 80 °C 19,5 W/m (Vorzeigebeispiel).
+Ein einzeln verlegtes Rohr verliert bei 80 °C 19,5 W/m (Fernwärmerohr in 2D).
 Sein Wärmeverlust ist proportional zur Differenz zwischen Rohrtemperatur und
 Oberflächentemperatur (10 °C).
 

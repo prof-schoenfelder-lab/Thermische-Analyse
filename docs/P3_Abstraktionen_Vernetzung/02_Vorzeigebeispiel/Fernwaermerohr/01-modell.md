@@ -4,12 +4,13 @@ title: 1 · Modell
 
 # 1 · Modell aufbauen <small>(Workbench, SpaceClaim, Mechanical)</small>
 
-<div class="task-banner" data-tabs="Aufgabe=../|3D-Modell=../3d-modell/|Netzstudie=../netzstudie/|2D-Halbmodell=../01-modell/" markdown>
+<div class="task-banner" markdown>
 🎯 **Jetzt:** die rechte Hälfte des Querschnitts als 2D-Modell aufbauen und vernetzen
 </div>
 
-Das 3D-Stück aus Teil 1 braucht für ein gutes Ergebnis viele Elemente. Dasselbe
-Rohr lässt sich einfacher rechnen: im Querschnitt und nur zur Hälfte. Neu sind
+Das 3D-Stück aus dem [Beispiel](../Fernwaermerohr.md) zur Vernetzung braucht
+für ein gutes Ergebnis viele Elemente. Dasselbe Rohr lässt sich einfacher
+rechnen: im Querschnitt und nur zur Hälfte. Neu sind
 nur die Schritte für das **2D-Modell**, sie sind unten mit **Neu** markiert.
 
 ## Nur 2D und nur die Hälfte

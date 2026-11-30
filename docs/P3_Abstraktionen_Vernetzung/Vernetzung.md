@@ -65,4 +65,4 @@ $$
 
 Jede Halbierung kostet: in 2D etwa 4-mal, in 3D etwa 8-mal so viele Elemente.
 
-**Selbst rechnen:** am [Fernwärmerohr](02_Vorzeigebeispiel/Fernwaermerohr.md) als 3D-Stück.
+**Selbst rechnen:** im [Beispiel](02_Vorzeigebeispiel/Fernwaermerohr.md) am Fernwärmerohr als 3D-Stück.
