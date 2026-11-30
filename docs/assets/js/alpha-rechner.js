@@ -120,6 +120,31 @@
   function E(k, name, einheit, start, art) { return { k: k, name: name, einheit: einheit, start: start, art: art || 'pos' }; }
   var T_O = E('TO', 'Oberfläche', '°C', '', 'temp'), T_L = E('TL', 'Luft', '°C', '', 'temp');
   function mit(e, start) { var c = {}; for (var k in e) c[k] = e[k]; c.start = start; return c; }
+  function mitWert(w, k, x) { var c = {}; for (var j in w) c[j] = w[j]; c[k] = x; return c; }
+  function ohneNullen(s) { return s.indexOf(',') < 0 || s.indexOf('·') >= 0 ? s : s.replace(/0+$/, '').replace(/,$/, ''); }
+  function mmText(m) { return ohneNullen(kurz(m * 1000)) + ' mm'; }
+  function mText(m) { return ohneNullen(kurz(m)) + ' m'; }
+
+  // ---- Einstellungen der Diagramme unter den Rechnern ---------------------------------------------------------------
+  // x: über welcher Eingabe α aufgetragen wird; groesse: halbe und doppelte Größe als helle Linien;
+  // vergleich: gestrichelte Linien, Wert aus dem Rechenergebnis r an der Stelle x; grenzen: hinterlegte Bereiche (Ra oder Re)
+  var UEBERSCHLAG = { wert: function (r) { return r.neben && r.neben[3] ? r.neben[2] : NaN; },
+                      text: 'Überschlag, nur wo er gilt', marke: 'Überschlag' };
+  function groesse(keys, text, halb, doppelt) {
+    return { text: text, halb: halb, doppelt: doppelt,
+             skaliere: function (w, f) { var c = w; keys.forEach(function (k) { c = mitWert(c, k, w[k] * f); }); return c; } };
+  }
+  var DURCHMESSER = groesse(['D'], function (w) { return 'Ø ' + mmText(w.D); }, 'halber Durchmesser', 'doppelter Durchmesser');
+  function ueberDT(g, vergleich, grenzen) {          // freie Konvektion: α über ΔT, Lufttemperatur fest
+    return { titel: 'α über der Temperaturdifferenz, Luft und Maße fest', achse: 'ΔT = |Oberfläche − Luft| in K', bisMindestens: 20,
+             wert: function (w) { return Math.abs(w.TO - w.TL); },
+             setze: function (w, x) { return mitWert(w, 'TO', w.TO >= w.TL ? w.TL + x : w.TL - x); },
+             groesse: g, vergleich: vergleich || [], grenzen: grenzen || [] };
+  }
+  function ueberV(titel, achse, bis, g, vergleich, grenzen) {
+    return { titel: titel, achse: achse, bisMindestens: bis, wert: function (w) { return w.v; },
+             setze: function (w, x) { return mitWert(w, 'v', x); }, groesse: g, vergleich: vergleich || [], grenzen: grenzen || [] };
+  }
 
   function platte(w, oben) {
     var A = w.a * w.b, p = 2 * (w.a + w.b), L = A / p;
@@ -144,6 +169,8 @@
   var FAELLE = {
     wand: {
       ein: [E('L', 'Höhe L', 'm', '2,5'), mit(T_O, '17'), mit(T_L, '20')],
+      kurve: ueberDT(groesse(['L'], function (w) { return 'Höhe ' + mText(w.L); }, 'halbe Höhe', 'doppelte Höhe'), [UEBERSCHLAG],
+                     [{ g: 'Ra', ab: 1e9, text: 'turbulent' }]),
       rechnen: function (w) {
         var r = frei(w.L, w.TO, w.TL, NU.wand);
         if (r.fehler) return r;
@@ -154,6 +181,7 @@
     rohr_frei: {
       ein: [E('D', 'Außendurchmesser D', 'mm', '26,9'), mit(T_O, '59,3'), mit(T_L, '15')],
       mm: ['D'],
+      kurve: ueberDT(DURCHMESSER, [UEBERSCHLAG], [{ g: 'Ra', ab: 1e9, text: 'turbulent' }]),
       rechnen: function (w) {
         var r = frei(w.D, w.TO, w.TL, NU.rohrFrei);
         if (r.fehler) return r;
@@ -164,15 +192,19 @@
     },
     platte_oben: {
       ein: [E('a', 'Länge a', 'm', '0,5'), E('b', 'Breite b', 'm', '0,5'), mit(T_O, '50'), mit(T_L, '20')],
+      kurve: ueberDT(groesse(['a', 'b'], function (w) { return mText(w.a).replace(' m', '') + ' × ' + mText(w.b); }, 'halbe Kantenlängen', 'doppelte Kantenlängen'), [UEBERSCHLAG],
+                     [{ g: 'Ra', ab: 1e7, text: 'turbulent' }]),
       rechnen: function (w) { return platte(w, true); }
     },
     platte_unten: {
       ein: [E('a', 'Länge a', 'm', '0,5'), E('b', 'Breite b', 'm', '0,5'), mit(T_O, '50'), mit(T_L, '20')],
+      kurve: ueberDT(groesse(['a', 'b'], function (w) { return mText(w.a).replace(' m', '') + ' × ' + mText(w.b); }, 'halbe Kantenlängen', 'doppelte Kantenlängen'), [UEBERSCHLAG]),
       rechnen: function (w) { return platte(w, false); }
     },
     kugel: {
       ein: [E('D', 'Durchmesser D', 'mm', '100'), mit(T_O, '50'), mit(T_L, '20')],
       mm: ['D'],
+      kurve: ueberDT(DURCHMESSER),
       rechnen: function (w) {
         var r = frei(w.D, w.TO, w.TL, NU.kugel);
         if (r.fehler) return r;
@@ -182,6 +214,9 @@
     },
     platte_laengs: {
       ein: [E('L', 'Länge L in Windrichtung', 'm', '1'), E('v', 'Wind v', 'm/s', '3'), mit(T_O, '30'), mit(T_L, '20')],
+      kurve: ueberV('α über dem Wind, übrige Eingaben fest', 'Wind v in m/s', 5,
+        groesse(['L'], function (w) { return 'L ' + mText(w.L); }, 'halbe Länge', 'doppelte Länge'), [UEBERSCHLAG],
+        [{ g: 'Re', ab: 5e5, text: 'hinten turbulent' }]),
       rechnen: function (w) {
         var r = wind(w.L, w.v, w.TO, w.TL, NU.platteLaengs);
         if (r.fehler) return r;
@@ -195,6 +230,8 @@
     rohr_quer: {
       ein: [E('D', 'Außendurchmesser D', 'mm', '70'), E('v', 'Wind v', 'm/s', '1'), mit(T_O, '25'), mit(T_L, '20')],
       mm: ['D'],
+      kurve: ueberV('α über dem Wind, übrige Eingaben fest', 'Wind v in m/s', 5, DURCHMESSER,
+        [{ wert: function (r, v) { return 4 + 4 * v; }, text: 'Norm 4 + 4 v für Gebäudewände (nur Konvektion)', marke: 'Norm' }]),
       rechnen: function (w) {
         var r = wind(w.D, w.v, w.TO, w.TL, NU.rohrQuer);
         if (r.fehler) return r;
@@ -205,6 +242,9 @@
     rohr_innen: {
       ein: [E('D', 'Innendurchmesser D', 'mm', '21,7'), E('v', 'Geschwindigkeit v', 'm/s', '0,5'), E('TW', 'Wasser', '°C', '60', 'temp')],
       mm: ['D'],
+      kurve: ueberV('α über der Geschwindigkeit, übrige Eingaben fest', 'Geschwindigkeit v in m/s', 1, DURCHMESSER,
+        [{ wert: function (r) { return r.zahlen && r.zahlen.alphaDB ? r.zahlen.alphaDB.erwaermt : NaN; }, text: 'Dittus und Boelter, Wasser wird erwärmt (ab Re 10 000)', marke: 'D. und B.' }],
+        [{ g: 'Re', ab: 2300, bis: 3000, text: 'Übergang' }]),
       rechnen: function (w) {
         if (w.TW < 10 || w.TW > 80) return { fehler: 'Die Stoffwerte für Wasser reichen von 10 bis 80 °C.' };
         var s = stoffwerte(WASSER, w.TW), Re = w.v * w.D / s.nu, r = { Tf: w.TW, s: s, Re: Re };
@@ -258,6 +298,99 @@
   // ---- Darstellung ------------------------------------------------------------------------------------------------
   function div(klasse, text) { var d = document.createElement('div'); d.className = klasse; if (text) d.textContent = text; return d; }
 
+  // ---- Diagramm: α über einer Eingabe, als SVG in Bildschirmpixeln (Schrift bleibt auch am Handy lesbar) ---------
+  function rundSchritt(max) {                        // 1, 2, 2,5 oder 5 mal 10^n, etwa fünf Teilstriche
+    var roh = max / 5, p = Math.pow(10, Math.floor(Math.log10(roh))), m = roh / p;
+    return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p;
+  }
+  function stellen(s) { return s >= 1 && s % 1 === 0 ? 0 : s >= 0.1 ? 1 : 2; }
+  function zeichne(bild, name, w) {
+    var kv = FAELLE[name].kurve, B = bild.clientWidth;
+    bild._letzte = w;
+    if (!B) return;                                  // im zugeklappten Kasten: zeichnen, sobald er sichtbar wird
+    bild._breite = B;
+    var x0 = kv.wert(w), bis = Math.max(kv.bisMindestens || 0, 2 * x0), sx = rundSchritt(bis), xmax = Math.ceil(bis / sx) * sx;
+    var N = 160, xs = [];
+    for (var i = 1; i <= N; i++) xs.push(xmax * i / N);
+    function lauf(wb) { return xs.map(function (x) { return rechne(name, kv.setze(wb, x)); }); }
+    function haupt(r) { return r.fehler || !r.haupt ? NaN : r.haupt[1]; }
+    var eigen = lauf(w), g = kv.groesse, reihen = [];
+    reihen.push({ k: 'ar-k-haupt', text: 'Eingabe: ' + g.text(w), marke: g.text(w), y: eigen.map(haupt) });
+    [[0.5, g.halb], [2, g.doppelt]].forEach(function (f) {
+      var wv = g.skaliere(w, f[0]);
+      reihen.push({ k: 'ar-k-var', text: g.text(wv) + ' (' + f[1] + ')', marke: g.text(wv), y: lauf(wv).map(haupt) });
+    });
+    kv.vergleich.forEach(function (v) {
+      var y = eigen.map(function (r, j) { return r.fehler ? NaN : v.wert(r, xs[j]); });
+      var leer = !y.some(function (z) { return isFinite(z); });
+      reihen.push({ k: 'ar-k-norm', text: v.text + (leer ? ': gilt hier nirgends' : ''), marke: v.marke, y: y });
+    });
+    var a0 = haupt(rechne(name, w)), ymaxRoh = isFinite(a0) ? a0 : 0;
+    reihen.forEach(function (r) { r.y.forEach(function (y) { if (isFinite(y) && y > ymaxRoh) ymaxRoh = y; }); });
+    if (!(ymaxRoh > 0)) { bild.hidden = true; return; }
+    var sy = rundSchritt(ymaxRoh * 1.05), ymax = Math.ceil(ymaxRoh * 1.05 / sy) * sy;
+
+    var schmal = B < 360, H = B < 480 ? 230 : 250, ml = 48, mr = schmal ? 12 : 78, mt = 26, mb = 36, pw = B - ml - mr, ph = H - mt - mb;
+    function px(x) { return ml + x / xmax * pw; }
+    function py(y) { return mt + ph - y / ymax * ph; }
+    var s = '<svg class="ar-diagramm" width="' + B + '" height="' + H + '" viewBox="0 0 ' + B + ' ' + H + '" role="img" aria-label="' +
+      kv.titel + '">';
+    // Bereiche nach Ra oder Re hinterlegen (z. B. turbulent, Übergang), aus den Rechenergebnissen entlang der Achse
+    kv.grenzen.forEach(function (gr) {
+      var von = null, bisX = null;
+      eigen.forEach(function (r, j) {
+        var z = r.zahlen && r.zahlen[gr.g];
+        if (z >= gr.ab && z < (gr.bis || Infinity)) { if (von === null) von = j === 0 ? 0 : (xs[j - 1] + xs[j]) / 2; bisX = j === N - 1 ? xmax : (xs[j] + xs[j + 1]) / 2; }
+      });
+      if (von === null) return;
+      s += '<rect class="ar-k-zone" x="' + px(von) + '" y="' + mt + '" width="' + Math.max(px(bisX) - px(von), 1) + '" height="' + ph + '"/>';
+      var tx = px(von) + 4, rechtsbuendig = tx > ml + pw - 70;
+      s += '<text class="ar-k-zonetext" x="' + (rechtsbuendig ? px(bisX) - 4 : tx) + '" y="' + (mt + 13) + '" text-anchor="' + (rechtsbuendig ? 'end' : 'start') + '">' + gr.text + '</text>';
+    });
+    for (var y = 0; y <= ymax + 1e-9; y += sy) {
+      s += '<line class="ar-k-gitter" x1="' + ml + '" x2="' + (ml + pw) + '" y1="' + py(y) + '" y2="' + py(y) + '"/>' +
+           '<text class="ar-k-zahl" x="' + (ml - 6) + '" y="' + (py(y) + 4) + '" text-anchor="end">' + (sy >= 1000 ? gruppiert(y) : de(y, stellen(sy))) + '</text>';
+    }
+    for (var x = 0; x <= xmax + 1e-9; x += sx) {
+      s += '<text class="ar-k-zahl" x="' + px(x) + '" y="' + (mt + ph + 16) + '" text-anchor="middle">' + de(x, stellen(sx)) + '</text>';
+    }
+    s += '<line class="ar-k-achse" x1="' + ml + '" x2="' + (ml + pw) + '" y1="' + py(0) + '" y2="' + py(0) + '"/>';
+    s += '<text class="ar-k-zahl" x="' + ml + '" y="' + (mt - 10) + '" text-anchor="start">α in W/(m²·K)</text>';
+    s += '<text class="ar-k-zahl" x="' + (ml + pw) + '" y="' + (H - 4) + '" text-anchor="end">' + kv.achse + '</text>';
+    reihen.slice().reverse().forEach(function (r) {        // Eingabe zuletzt, liegt also oben
+      var d = '', neu = true;
+      r.y.forEach(function (y, j) {
+        if (!isFinite(y) || y > ymax * 1.2) { neu = true; return; }
+        d += (neu ? 'M' : 'L') + px(xs[j]).toFixed(1) + ' ' + py(y).toFixed(1);
+        neu = false;
+      });
+      if (d) s += '<path class="' + r.k + '" d="' + d + '"/>';
+    });
+    // Namen an den Kurvenenden (am Handy nur die Legende), übereinanderliegende auseinandergeschoben
+    var marken = reihen.map(function (r) {
+      var j = r.y.length - 1;
+      while (j >= 0 && !(isFinite(r.y[j]) && r.y[j] <= ymax)) j--;
+      return !schmal && r.marke && j >= N * 0.85 ? { t: r.marke, k: r.k, y: py(r.y[j]) + 4 } : null;
+    }).filter(Boolean).sort(function (a, b) { return a.y - b.y; });
+    for (var m = 1; m < marken.length; m++) if (marken[m].y - marken[m - 1].y < 14) marken[m].y = marken[m - 1].y + 14;
+    marken.forEach(function (mk) {
+      s += '<text class="ar-k-marke ' + mk.k + '-t" x="' + (ml + pw + 6) + '" y="' + mk.y + '" text-anchor="start">' + mk.t + '</text>';
+    });
+    if (isFinite(a0) && x0 <= xmax) {
+      var cx = px(x0), cy = py(a0), rechts = cx < ml + pw * 0.7;
+      s += '<line class="ar-k-hilfe" x1="' + cx + '" x2="' + cx + '" y1="' + cy + '" y2="' + py(0) + '"/>' +
+           '<line class="ar-k-hilfe" x1="' + ml + '" x2="' + cx + '" y1="' + cy + '" y2="' + cy + '"/>' +
+           '<circle class="ar-k-punkt" cx="' + cx + '" cy="' + cy + '" r="5"/>' +
+           '<text class="ar-k-wert" x="' + (cx + (rechts ? 9 : -9)) + '" y="' + (cy - 9) + '" text-anchor="' + (rechts ? 'start' : 'end') + '">α = ' +
+           kurz(a0) + '</text>';
+    }
+    s += '</svg>';
+    var leg = '<div class="ar-legende">' + reihen.map(function (r) {
+      return '<span><svg width="22" height="8" aria-hidden="true"><line class="' + r.k + '" x1="1" x2="21" y1="4" y2="4"/></svg>' + r.text + '</span>';
+    }).join('') + '</div>';
+    bild.innerHTML = '<div class="ar-k-titel">' + kv.titel + '</div>' + s + leg;
+  }
+
   function aufbauen(box) {
     var name = box.getAttribute('data-fall'), fall = FAELLE[name];
     if (!fall) { box.textContent = 'Rechner: unbekannter Fall „' + box.getAttribute('data-fall') + '“'; return; }
@@ -278,6 +411,23 @@
     });
     box.appendChild(form);
     box.appendChild(aus);
+    var bild = null;
+    if (fall.kurve) {
+      bild = div('ar-bild');
+      box.appendChild(bild);
+      // Bei geänderter Breite (Fenster, Kasten aufgeklappt) neu zeichnen; im nächsten Bild, nicht im Beobachter selbst
+      var geplant = false;
+      var neu = function () {
+        if (geplant) return;
+        geplant = true;
+        requestAnimationFrame(function () {
+          geplant = false;
+          if (bild._letzte && !bild.hidden && bild.clientWidth && bild.clientWidth !== bild._breite) zeichne(bild, name, bild._letzte);
+        });
+      };
+      if (typeof ResizeObserver !== 'undefined') new ResizeObserver(neu).observe(box);
+      window.addEventListener('resize', neu);
+    }
 
     function kachel(t, w, klasse) {
       var d = div('ar-kachel' + (klasse ? ' ' + klasse : ''));
@@ -299,9 +449,11 @@
         w[f.e.k] = mm.indexOf(f.e.k) >= 0 ? x / 1000 : x;
       });
       aus.innerHTML = '';
+      if (bild) bild.hidden = true;
       if (!ok) { aus.appendChild(div('ar-hinweis', 'Bitte alle Felder richtig ausfüllen.')); return; }
       var r = rechne(name, w);
       if (r.fehler) { aus.appendChild(div('ar-hinweis', r.fehler)); return; }
+      if (bild && r.haupt && isFinite(r.haupt[1])) { bild.hidden = false; zeichne(bild, name, w); }
       var raster = div('ar-kacheln');
       r.kacheln.forEach(function (k) { raster.appendChild(kachel(k[0], k[1])); });
       aus.appendChild(raster);

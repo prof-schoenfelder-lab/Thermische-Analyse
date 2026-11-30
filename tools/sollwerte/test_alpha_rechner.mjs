@@ -115,5 +115,25 @@ console.log('\nBefunde der Prüfrunde 4 (30.11.2026):');
 pruefe('Karte „warme Seite oben“, 1 × 2 m, 10/25 °C: 0,15·Ra^⅓ (Prüfrunde 4: 4,42)', rechne('platte_oben', { a: 1, b: 2, TO: 10, TL: 25 }).alpha, 4.42, 0.01);
 fall('Wand L = 1e-50 m: Fehlermeldung', !!rechne('wand', { L: 1e-50, TO: 30, TL: 20 }).fehler);
 
+console.log('\nDiagramme unter den Rechnern:');
+// Die Kurve muss am eingegebenen Wert genau durch α des Rechners laufen, halbe und doppelte Größe nur die Maße ändern
+const start = (name) => {
+  const w = {};
+  FAELLE[name].ein.forEach((e) => { const x = zahl(e.start); w[e.k] = (FAELLE[name].mm || []).includes(e.k) ? x / 1000 : x; });
+  return w;
+};
+for (const name of Object.keys(FAELLE)) {
+  const kv = FAELLE[name].kurve, w = start(name);
+  fall(`${name}: Diagramm eingestellt`, !!kv);
+  if (!kv) continue;
+  const a0 = rechne(name, w).haupt[1], x0 = kv.wert(w);
+  pruefe(`${name}: Kurve bei x = ${x0} trifft α`, rechne(name, kv.setze(w, x0)).haupt[1], a0, 1e-12);
+  const halb = kv.groesse.skaliere(w, 0.5), geaendert = Object.keys(w).filter((k) => halb[k] !== w[k]);
+  fall(`${name}: halbe Größe ändert nur ${geaendert.join(', ')}`, geaendert.length > 0 && geaendert.every((k) => ['L', 'D', 'a', 'b'].includes(k)));
+}
+// Kalte Oberfläche: ΔT-Achse schiebt die Oberfläche unter die Luft
+const kv = FAELLE.platte_oben.kurve, wk = { a: 0.5, b: 0.5, TO: 10, TL: 20 };
+fall('kalte Platte: ΔT 10 K gibt Oberfläche 10 °C', kv.wert(wk) === 10 && kv.setze(wk, 10).TO === 10);
+
 console.log(fehler ? `\n${fehler} Prüfung(en) fehlgeschlagen` : '\nAlle Prüfungen bestanden');
 process.exit(fehler ? 1 : 0);
