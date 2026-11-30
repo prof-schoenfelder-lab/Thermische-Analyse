@@ -10,7 +10,7 @@ title: 3D-Modell
 
 Alles auf dieser Seite kennen Sie aus Praktikum 1 und 2. Das Stück ist
 **1000 mm** lang, der Wärmestrom in W ist also direkt der Wärmeverlust je Meter
-Rohr. Maße und Werte stehen in der Skizze der [Aufgabe](index.md).
+Rohr. Maße und Werte stehen in der Skizze der [Aufgabe](../Fernwaermerohr.md).
 
 ??? tip "Wie in Praktikum 1: Material"
     1. In der Toolbox links `Doppelklick Steady-State Thermal`

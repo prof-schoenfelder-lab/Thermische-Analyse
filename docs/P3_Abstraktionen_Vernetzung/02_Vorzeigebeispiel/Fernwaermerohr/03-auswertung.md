@@ -89,4 +89,4 @@ zu zeichnen.
 
 </div>
 
-Weiter mit dem [Pufferspeicher](../Pufferspeicher/index.md): rotationssymmetrisch.
+Weiter mit dem [Pufferspeicher](../Pufferspeicher.md): rotationssymmetrisch.

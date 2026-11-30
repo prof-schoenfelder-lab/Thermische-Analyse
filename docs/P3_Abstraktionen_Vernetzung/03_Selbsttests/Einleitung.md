@@ -7,7 +7,7 @@ hide:
 
 # :material-information-variant-box: Einleitung
 
-Nach dem [Vorzeigebeispiel](../02_Vorzeigebeispiel/Fernwaermerohr/index.md)
+Nach dem [Vorzeigebeispiel](../02_Vorzeigebeispiel/Fernwaermerohr.md)
 wenden Sie die Abstraktionen nun selbst an. Die zweite Übung ist umfangreicher:
 
 <div class="grid cards" markdown>

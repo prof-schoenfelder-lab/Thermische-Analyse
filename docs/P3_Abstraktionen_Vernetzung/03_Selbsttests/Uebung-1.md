@@ -16,7 +16,7 @@ man es als Halbmodell rechnen?
   <img src="../../images/p3_vor_ruecklauf.excalidraw.png" alt="Bodenblock 6 m mal 3 m mit zwei Rohren 0,9 m unter der Oberfläche, rechts vergrößert Vorlauf 80 °C und Rücklauf 50 °C mit 100 mm Abstand" class="no-lightbox">
 </figure>
 
-- **Dicke** 1000 mm wie im [Vorzeigebeispiel](../02_Vorzeigebeispiel/Fernwaermerohr/index.md): Das Ergebnis gilt je Meter
+- **Dicke** 1000 mm wie im [Vorzeigebeispiel](../02_Vorzeigebeispiel/Fernwaermerohr.md): Das Ergebnis gilt je Meter
 - **Netz** global 50 mm
 
 ## Hinweise

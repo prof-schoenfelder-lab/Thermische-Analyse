@@ -2,37 +2,51 @@
 title: Netzstudie
 ---
 
-# Netzstudie: Wann ist das Netz fein genug?
+# Netzstudie am 3D-Stück
 
 <div class="task-banner" data-tabs="Aufgabe=../|3D-Modell=../3d-modell/|Netzstudie=../netzstudie/|2D-Halbmodell=../01-modell/" markdown>
-🎯 **Jetzt:** am 3D-Stück die Netzgröße einstellen und halbieren, bis sich das Ergebnis um weniger als 1 % ändert
+🎯 **Jetzt:** am 3D-Stück die Elementgröße halbieren, bis sich das Ergebnis um weniger als 1 % ändert
 </div>
 
-Wie fein das Netz sein muss, hängt davon ab, **welche Größe** man auswertet.
-Wir verfolgen am [3D-Stück](3d-modell.md) zwei Größen:
+Vorgehen und Kurzanleitungen stehen unter [Vernetzung](../../Vernetzung.md).
+Verfolgt werden zwei Größen:
 
-- den **Wärmeverlust** je Meter, die Reaktion an der Temperatur 80 °C
+- der **Wärmeverlust** je Meter: die Reaktion an der Temperatur 80 °C
 - die **größte Wärmestromdichte** an der Innenfläche der Dämmung
-
-## Netzgrößen einstellen
-
-Global gilt eine Elementgröße für das ganze Modell, lokal nur für eine Auswahl
-(siehe [Vernetzung](../../01_Grundlagen/Vernetzung.md#global-oder-lokal-verfeinern)).
-
-??? tip "Kurzanleitung: global"
-    1. `Strukturbaum Mesh` anklicken, im `Detailfenster` bei **Element Size** den Wert eintragen
-    2. Nach dem Lösen steht unter `Mesh → Statistics` die Zahl der **Elements**, die Rechenzeit unter `Solution Information`
-
-??? tip "Kurzanleitung: lokal, nur im Dämmring"
-    1. Auswahlfilter `Body`, den Körper **Daemmung** anklicken
-    2. `Rechtsklick Mesh → Insert → Sizing`, im `Detailfenster` bei **Element Size** den Wert eintragen
 
 ??? tip "Kurzanleitung: Wärmestromdichte an der Innenfläche"
     1. Auswahlfilter `Face`, die **Innenfläche** der Dämmung anklicken
     2. `Rechtsklick Solution (A6) → Insert → Thermal → Total Heat Flux`: Das Ergebnis gilt nur für diese Fläche
     3. Nach dem Lösen steht der größte Wert als **Maximum** im Detailfenster
 
-!!! info "Kontrolle von Hand"
+Die Zahl der Elemente steht unter `Mesh → Statistics`, die Rechenzeit am Ende
+von `Solution Information`.
+
+### Schritt 1: überall halbieren
+
+| Elementgröße global | Elemente | Rechenzeit | Wärmeverlust in W/m | Δ | Wärmestromdichte innen max. in W/m² | Δ |
+|---|---|---|---|---|---|---|
+| 200 mm | | | | | | |
+| 100 mm | | | | | | |
+| 50 mm | | | | | | |
+
+!!! warning "Bei 50 mm aufhören"
+    In 3D gibt jede Halbierung etwa 8-mal so viele Elemente. Mit 25 mm würde die
+    Rechnung zu lange dauern.
+
+### Schritt 2: nur im Dämmring verfeinern
+
+Global wieder **200 mm**, dazu lokal im Körper **Daemmung**:
+
+| Elementgröße im Dämmring | Elemente | Rechenzeit | Wärmeverlust in W/m | Δ | Wärmestromdichte innen max. in W/m² | Δ |
+|---|---|---|---|---|---|---|
+| 40 mm | | | | | | |
+| 20 mm | | | | | | |
+| 10 mm | | | | | | |
+
+<!-- Tabellen nach dem Klicktest mit den ANSYS-Werten (3D) als Lösung füllen; eigener 2D-Löser (tools/sollwerte/p3_netzstudie.py): Wärmeverlust überall innerhalb 0,2 %, Wärmestromdichte grob 8 % zu hoch, im Dämmring unter 1 % zwischen 20 und 10 mm; 3D-Vergleich (p3_3d_vergleich.py): 61 341 Tetraeder bei 8 mm am Rohr -->
+
+??? info "Kontrolle von Hand"
     Verteilt man den Wärmeverlust gleichmäßig auf den Umfang der Innenfläche,
     ergibt das
 
@@ -45,42 +59,6 @@ Global gilt eine Elementgröße für das ganze Modell, lokal nur für eine Auswa
     - $r_i$: Innenradius der Dämmung, 57,15 mm
 
     Oben, wo der Weg zur Oberfläche kürzer ist, liegt der Höchstwert etwas darüber.
-
-## Die richtige Netzgröße finden
-
-Die Elementgröße halbieren, lösen und vergleichen, bis sich das Ergebnis um
-weniger als 1 % ändert:
-
-<figure style="text-align:center;">
-  <img src="../../../images/p3_netzstudie_ablauf.excalidraw.png" alt="Schleife: Modell mit Startnetz rechnen, Elementgröße halbieren und rechnen, bis sich das Ergebnis um weniger als 1 % ändert, erst überall, dann im Dämmring" class="no-lightbox">
-</figure>
-
-### Schritt 1: überall halbieren
-
-| Elementgröße global | Elemente | Rechenzeit | Wärmeverlust in W/m | Wärmestromdichte innen max. in W/m² | Änderung |
-|---|---|---|---|---|---|
-| 200 mm | | | | | |
-| 100 mm | | | | | |
-| 50 mm | | | | | |
-
-!!! warning "Bei 50 mm aufhören"
-    Halbiert man die Elementgröße, werden die Elemente in 3D etwa **achtmal** so
-    viele, in jede Richtung doppelt so viele. Mit 25 mm würde die Rechnung zu
-    lange dauern.
-
-### Schritt 2: nur im Dämmring verfeinern
-
-Die Temperatur fällt fast ganz im 40 mm dicken Dämmring ab. Dort braucht das
-Netz kleine Elemente, im Erdreich nicht: Global wieder **200 mm**, dazu die
-lokale Elementgröße im Dämmring.
-
-| Elementgröße im Dämmring | Elemente | Rechenzeit | Wärmeverlust in W/m | Wärmestromdichte innen max. in W/m² | Änderung |
-|---|---|---|---|---|---|
-| 40 mm | | | | | |
-| 20 mm | | | | | |
-| 10 mm | | | | | |
-
-<!-- Tabellen nach dem Klicktest mit den ANSYS-Werten (3D) als Lösung füllen; eigener 2D-Löser (tools/sollwerte/p3_netzstudie.py): Wärmeverlust überall innerhalb 0,2 %, Wärmestromdichte grob 8 % zu hoch, im Dämmring unter 1 % zwischen 20 und 10 mm; 3D-Vergleich (p3_3d_vergleich.py): 61 341 Tetraeder bei 8 mm am Rohr -->
 
 ### Zum Nachdenken: Welche Größe braucht das feinere Netz?
 
@@ -105,11 +83,11 @@ lokale Elementgröße im Dämmring.
 
 ### Lösung
 
-- Der **Wärmeverlust** ändert sich schon im groben Netz kaum. Er ist eine Summe über die ganze Innenfläche
-- Die **Wärmestromdichte** ist ein Wert an einer Stelle und kommt aus der Steigung der Temperatur. Sie ändert sich erst in einem feinen Netz kaum noch
-- Wenn das Netz nur im Dämmring verfeinert wird, erreicht die Wärmestromdichte dieselbe Genauigkeit mit einem Bruchteil der Elemente
-- Auch dann hat das 3D-Stück viele Elemente. Teil 2 zeigt, wie es mit viel weniger geht
+<!-- Nach dem Klicktest mit den ANSYS-Werten belegen -->
+- **Wärmeverlust:** ändert sich schon im groben Netz um weniger als 1 %. Er ist eine Summe über die ganze Innenfläche
+- **Wärmestromdichte:** erreicht die 1 % erst mit kleinen Elementen im Dämmring, wo der Gradient am größten ist. Lokal verfeinert braucht sie dafür nur einen Bruchteil der Elemente
 
 </div>
 
-Weiter mit Teil 2: dasselbe Rohr [in 2D](01-modell.md).
+Weiter mit Teil 2: Auch lokal verfeinert hat das 3D-Stück viele Elemente.
+Dasselbe Rohr geht [in 2D](01-modell.md) mit viel weniger.

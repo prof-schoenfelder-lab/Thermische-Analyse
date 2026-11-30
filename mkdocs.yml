@@ -195,23 +195,22 @@ nav:
                       - Zusammenfassung: P2_Randbedingungen/Zusammenfassung.md
       - ABSTRAKTIONEN & VERNETZUNG:
               - P3_Abstraktionen_Vernetzung/index.md
-              - GRUNDLAGEN:
-                      - Abstraktionen: P3_Abstraktionen_Vernetzung/01_Grundlagen/Abstraktionen.md
-                      - Vernetzung: P3_Abstraktionen_Vernetzung/01_Grundlagen/Vernetzung.md
-                      - Wärmebrücken: P3_Abstraktionen_Vernetzung/01_Grundlagen/Waermebruecken.md
-              - 1 · DAS RICHTIGE NETZ:
-                      - Aufgabe Fernwärmerohr: P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/index.md
+              - 1 · VERNETZUNG:
+                      - Netz und Ergebnis: P3_Abstraktionen_Vernetzung/Vernetzung.md
+                      - Aufgabe Fernwärmerohr: P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr.md
                       - 3D-Modell: P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/3d-modell.md
                       - Netzstudie: P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/netzstudie.md
               - 2 · ABSTRAKTION:
+                      - Abstraktionen: P3_Abstraktionen_Vernetzung/01_Grundlagen/Abstraktionen.md
                       - Fernwärmerohr in 2D:
                               - 1 · Modell: P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/01-modell.md
                               - 2 · Randbedingungen: P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/02-randbedingungen.md
                               - 3 · Lösen und Auswerten: P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/03-auswertung.md
-                      - Pufferspeicher rotationssymmetrisch: P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Pufferspeicher/index.md
+                      - Pufferspeicher rotationssymmetrisch: P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Pufferspeicher.md
               - SELBSTTESTS:
                       - Einleitung: P3_Abstraktionen_Vernetzung/03_Selbsttests/Einleitung.md
                       - Übung 1: P3_Abstraktionen_Vernetzung/03_Selbsttests/Uebung-1.md
+                      - Wärmebrücken: P3_Abstraktionen_Vernetzung/01_Grundlagen/Waermebruecken.md
                       - Übung 2: P3_Abstraktionen_Vernetzung/03_Selbsttests/Uebung-2.md
               - ZUSAMMENFASSUNG:
                       - Zusammenfassung: P3_Abstraktionen_Vernetzung/Zusammenfassung.md

@@ -6,28 +6,15 @@
       "extern": "P3_Abstraktionen_Vernetzung/index.md"
     },
     {
-      "gruppe": "GRUNDLAGEN",
+      "gruppe": "1 · VERNETZUNG",
       "kinder": [
         {
-          "titel": "Abstraktionen",
-          "extern": "P3_Abstraktionen_Vernetzung/01_Grundlagen/Abstraktionen.md"
+          "titel": "Netz und Ergebnis",
+          "extern": "P3_Abstraktionen_Vernetzung/Vernetzung.md"
         },
-        {
-          "titel": "Vernetzung",
-          "extern": "P3_Abstraktionen_Vernetzung/01_Grundlagen/Vernetzung.md"
-        },
-        {
-          "titel": "Wärmebrücken",
-          "extern": "P3_Abstraktionen_Vernetzung/01_Grundlagen/Waermebruecken.md"
-        }
-      ]
-    },
-    {
-      "gruppe": "1 · DAS RICHTIGE NETZ",
-      "kinder": [
         {
           "titel": "Aufgabe Fernwärmerohr",
-          "extern": "P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/index.md"
+          "extern": "P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr.md"
         },
         {
           "titel": "3D-Modell",
@@ -42,6 +29,10 @@
     {
       "gruppe": "2 · ABSTRAKTION",
       "kinder": [
+        {
+          "titel": "Abstraktionen",
+          "extern": "P3_Abstraktionen_Vernetzung/01_Grundlagen/Abstraktionen.md"
+        },
         {
           "gruppe": "Fernwärmerohr in 2D",
           "kinder": [
@@ -61,7 +52,7 @@
         },
         {
           "titel": "Pufferspeicher rotationssymmetrisch",
-          "extern": "P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Pufferspeicher/index.md"
+          "extern": "P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Pufferspeicher.md"
         }
       ]
     },
@@ -75,6 +66,10 @@
         {
           "titel": "Übung 1",
           "extern": "P3_Abstraktionen_Vernetzung/03_Selbsttests/Uebung-1.md"
+        },
+        {
+          "titel": "Wärmebrücken",
+          "extern": "P3_Abstraktionen_Vernetzung/01_Grundlagen/Waermebruecken.md"
         },
         {
           "titel": "Übung 2",

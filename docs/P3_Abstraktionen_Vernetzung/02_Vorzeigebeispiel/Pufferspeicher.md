@@ -11,7 +11,7 @@ title: Pufferspeicher rotationssymmetrisch
 Ein Pufferspeicher hält heißes Wasser für die Heizung vor. Über die Dämmung
 verliert er laufend Wärme an den Raum. Der Speicher ist ein Zylinder: Alles,
 was ihn ausmacht, liegt im **Halbschnitt** von der Achse bis zum Rand (siehe
-[Abstraktionen](../../01_Grundlagen/Abstraktionen.md#rotationssymmetrie)).
+[Abstraktionen](../01_Grundlagen/Abstraktionen.md#rotationssymmetrie)).
 
 ## Gegeben
 
@@ -32,7 +32,7 @@ BSH-800). Die Drehachse bekommt keine Randbedingung.
 
 ## Modell
 
-Fast alles geht wie beim [Fernwärmerohr in 2D](../Fernwaermerohr/01-modell.md).
+Fast alles geht wie beim [Fernwärmerohr in 2D](Fernwaermerohr/01-modell.md).
 Neu ist nur, wie ANSYS den Halbschnitt versteht:
 
 !!! danger "Neu: Die Drehachse ist immer die y-Achse"

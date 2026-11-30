@@ -47,7 +47,7 @@ viel, entscheidet über die Dämmdicke und darüber, ob sich ein Wärmenetz lohn
 
     Im Modell steht nur die Dämmung. Stahlrohr und PE-Mantel tragen zusammen
     0,4 % zum Wärmewiderstand bei, siehe
-    [Abstraktionen](../../01_Grundlagen/Abstraktionen.md#schichten-weglassen).
+    [Abstraktionen](../01_Grundlagen/Abstraktionen.md#schichten-weglassen).
 
 ## Gesucht
 
@@ -57,7 +57,7 @@ viel, entscheidet über die Dämmdicke und darüber, ob sich ein Wärmenetz lohn
 ??? info "Zum Nachrechnen: Wärmeverlust von Hand"
     Die Dämmung ist ein Hohlzylinder, das Erdreich ein Zylinder unter einer
     Oberfläche mit fester Temperatur. Beide liegen wie Widerstände in Reihe
-    (siehe [Abstraktionen](../../01_Grundlagen/Abstraktionen.md#schichten-weglassen)):
+    (siehe [Abstraktionen](../01_Grundlagen/Abstraktionen.md#schichten-weglassen)):
 
     $$
     R_\mathrm{PUR} = \frac{\ln(96{,}8/57{,}15)}{2\pi \cdot 0{,}027}\ \mathrm{\tfrac{m\,K}{W}} = 3{,}106\ \mathrm{\tfrac{m\,K}{W}}
