@@ -26,7 +26,7 @@ Termin: **Mi 02.12.2026**
     </span>
   </a>
   <a class="prakt-card" href="01_Grundlagen/Abstraktionen/">
-    <img class="prakt-cimg no-lightbox" src="images/p3_halbmodell.excalidraw.png" alt="">
+    <img class="prakt-cimg no-lightbox" src="images/p3_abstraktion_2d.excalidraw.png" alt="">
     <span class="prakt-cbody">
       <span class="prakt-ctitle">2 · Abstraktion</span>
       <span class="prakt-cdesc">Fernwärmerohr in 2D, Pufferspeicher rotationssymmetrisch</span>
