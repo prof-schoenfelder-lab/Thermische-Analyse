@@ -41,7 +41,7 @@ Das 3D-Stück einmal aufbauen, die Randbedingungen setzen und lösen.
     3. `Rechtsklick Solution (A6) → Insert → Probe → Reaction` an der Temperatur 80 °C
     4. Auswahlfilter `Face`, die **Innenfläche** der Dämmung anklicken, `Rechtsklick Solution (A6) → Insert → Thermal → Total Heat Flux`. Nach dem Lösen steht der größte Wert als **Maximum** im Detailfenster
 
-<!-- ANSYS 2025 R2, Felix 01.12.: global 200 mm Reaktion −19,461 W und Wärmestromdichte max. 54,703 W/m², global 100 mm −19,461 W und 54,355 W/m²; global 50 mm dauert zu lange (Felix). Checkpoints (Felix 01.12.: selbst rechnen, nach jeder Aufgabe gleich die Kontrolle, am Ende den letzten Wert abfragen): Werte aus Felix' Klicktest in ANSYS 2025 R2 (3D) eintragen, Δ jeweils zum Netz davor in Prozent, lokal 25 mm gegen global 50 mm; bis dahin stehen Auslassungspunkte -->
+<!-- ANSYS 2025 R2, Felix 01.12.: global 200 mm Reaktion −19,461 W und Wärmestromdichte max. 54,703 W/m², global 100 mm −19,461 W und 54,355 W/m²; global 50 mm −19,461 W und 54,354 W/m² (dauert lange); global 100 mm mit lokal 20 mm im Dämmring −19,465 W und 54,204 W/m² (quadratische Elemente, alle Werte innerhalb 0,3 %). Checkpoints (Felix 01.12.: selbst rechnen, nach jeder Aufgabe gleich die Kontrolle, am Ende den letzten Wert abfragen): Werte aus Felix' Klicktest in ANSYS 2025 R2 (3D) eintragen, Δ jeweils zum Netz davor in Prozent, lokal 25 mm gegen global 50 mm; bis dahin stehen Auslassungspunkte -->
 
 ## 2 · Global verfeinern: 200, 100, 50 mm
 
@@ -54,7 +54,7 @@ Das 3D-Stück einmal aufbauen, die Randbedingungen setzen und lösen.
     |---|---|---|---|---|
     | global 200 mm | 19,461 | | 54,703 | |
     | global 100 mm | 19,461 | 0,0 % | 54,355 | 0,6 % |
-    | global 50 mm | … | … | … | … |
+    | global 50 mm | 19,461 | 0,0 % | 54,354 | 0,0 % |
 
     Δ ist die Änderung zum Netz davor (siehe [Theorie](../Vernetzung.md#netzstudie-halbieren-bis-sich-nichts-mehr-andert)). ANSYS zeigt die Reaktion je nach Fläche mit Vorzeichen, hier steht der Betrag.
 
