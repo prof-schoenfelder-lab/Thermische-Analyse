@@ -86,6 +86,12 @@ Wärmeströme als Betrag eingeben: An der Temperatur 80 °C zeigt ANSYS die Reak
 
 ### b) Zusätzlicher Wärmeverlust des Flanschpaars in W
 
+Gemeint ist, wie viel mehr Wärme das ungedämmte Flanschpaar verliert als ein durchgehend gedämmtes Rohr:
+
+- Das Modell aus a) enthält **einen** Flansch und 1000 mm Rohr
+- Ohne Flansch hätten dieselben 1000 mm Rohr 12,92 W verloren (Vergleichswert)
+- Die Differenz ist der Zusatz **eines** Flanschs, das Paar hat **zwei**
+
 <div class="numeric-question" data-answer="44.2" data-tolerance="1.0" data-points="5" data-attempts="5" data-hints="Das Modell enthält einen der beiden Flansche und 1000 mm Rohr; ohne Flansch hätte dieselbe Länge 12,92 W/m mal 1 m verloren; die Differenz mal 2 für beide Flansche">
 </div>
 
