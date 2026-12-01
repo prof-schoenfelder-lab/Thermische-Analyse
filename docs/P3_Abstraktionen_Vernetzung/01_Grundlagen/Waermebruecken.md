@@ -68,8 +68,8 @@ mit
 - $\psi$: längenbezogener Wärmedurchgangskoeffizient in W/(m·K)
 - $L_{2D}$: thermischer Leitwert des ebenen 2D-Modells in W/(m·K), der Wärmestrom je
   Meter und je Kelvin Temperaturdifferenz
-- $\dot Q'$: Wärmestrom durch das ebene 2D-Modell in W/m, die Reaktion an den
-  Innenflächen mit der Dicke 1000 mm
+- $\dot Q'$: Wärmestrom durch das ebene 2D-Modell in W/m, die Reaktion an der
+  Konvektion innen mit der Dicke 1000 mm
 - $T_i$, $T_e$: Lufttemperatur innen und außen in °C
 - $U_j$: Wärmedurchgangskoeffizient des ungestörten Bauteils $j$ in W/(m²·K),
   aus der Handrechnung wie in

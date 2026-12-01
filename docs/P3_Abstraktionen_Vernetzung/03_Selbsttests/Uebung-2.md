@@ -60,7 +60,9 @@ thermische Trennung?
 
 Den Wärmestrom als Betrag eingeben: ANSYS zeigt die Reaktion je nach Richtung mit Minus.
 
-### a) Ohne Trennung: Wärmestrom an den Innenflächen in W/m
+### a) Ohne Trennung: Betrag der Reaktion an der Konvektion innen in W/m
+
+Das ist der Wärmestrom, der vom Raum durch Wand und Platte nach außen fließt, je Meter Wand.
 
 <div class="numeric-question" data-answer="35.86" data-tolerance="0.7" data-points="5" data-attempts="5" data-hints="Reaction Probe der Konvektion innen ablesen; Konvektion innen auf vier Kanten, außen auf fünf, die Schnitte ohne Randbedingung?; Dämmkörper in a) aus Stahlbeton?; Thickness 1000 mm bei allen sieben Flächen?">
 </div>
@@ -77,7 +79,7 @@ $$
 mit
 
 - $\psi_e$: längenbezogener Wärmedurchgangskoeffizient, Längen außen gemessen, in W/(m·K)
-- $\dot Q'$: Wärmestrom an den Innenflächen aus a) in W/m
+- $\dot Q'$: Wärmestrom aus a) in W/m, die Reaktion an der Konvektion innen
 - $T_i$, $T_e$: Lufttemperatur innen und außen in °C
 - $U$: Wärmedurchgangskoeffizient der ungestörten Wand in W/(m²·K)
 - $l$: Höhe der Wand im Modell, außen gemessen, in m
@@ -94,7 +96,7 @@ ersetzt. Im Modell wird er ein
 Dämmkörper bekommt $\lambda_{eq} = 0{,}15\ \mathrm{W/(m\,K)}$, alles andere
 bleibt wie in a).
 
-<div class="numeric-question" data-answer="0.234" data-tolerance="0.02" data-points="5" data-attempts="5" data-hints="In der Kopie nur dem Dämmkörper das neue Material zuweisen; Wärmestrom an den Innenflächen neu ablesen; ψ_e wie in b), U und l bleiben gleich">
+<div class="numeric-question" data-answer="0.234" data-tolerance="0.02" data-points="5" data-attempts="5" data-hints="In der Kopie nur dem Dämmkörper das neue Material zuweisen; Reaktion an der Konvektion innen neu ablesen; ψ_e wie in b), U und l bleiben gleich">
 </div>
 
 ### d) Optional: tiefste Temperatur der Innenoberfläche $T_{si}$ ohne Trennung in °C
@@ -126,7 +128,7 @@ mit
 
 ### Lösung
 
-- a) Ohne Trennung fließen **35,9 W/m** durch die Innenflächen. Die ungestörte Wand derselben Höhe verliert 0,230 · 2,2 · 25 = 12,7 W/m: Mit der Platte ist es fast dreimal so viel
+- a) Ohne Trennung fließen **35,9 W/m** vom Raum durch Wand und Platte nach außen. Die ungestörte Wand derselben Höhe verliert 0,230 · 2,2 · 25 = 12,7 W/m: Mit der Platte ist es fast dreimal so viel
 - b) $\psi_e$ = 35,86/25 − 0,230 · 2,2 = 1,434 − 0,506 = **0,93 W/(m·K)**. Ein 5 m breiter Balkon verliert damit zusätzlich 0,93 · 5 · 25 = 116 W, so viel wie rund 20 m² der ungestörten Wand
 - c) Mit Trennung sind es 18,5 W/m und $\psi_e$ = **0,23 W/(m·K)**, 75 % weniger. Der Dämmkörper ist nur 80 mm breit, unterbricht aber den Beton, über den ohne Trennung die meiste Wärme abfließt
 - Wie viel die Trennung bringt, hängt von den Stahlstäben ab: Je nach Tragstufe gibt ein Hersteller für diese Plattendicke $\lambda_{eq}$ = 0,08 bis 0,26 W/(m·K) an, $\psi_e$ liegt dann zwischen 0,12 und 0,36 W/(m·K)
