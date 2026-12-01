@@ -18,13 +18,56 @@ Wärmeverlust und Wärmestromdichte stimmen?
 
 ## Aufgabe
 
-1. Das 3D-Stück aufbauen und lösen
-2. **Global** verfeinern: Element Size **200**, **100** und **50 mm**
-3. **Lokal** verfeinern: global 50 mm, im Körper **Daemmung**: **25**, **10** und **5 mm**
-4. **Längs einteilen:** lokal 5 mm wie in 3., dazu die vier Kanten des Erdreichs in Längsrichtung (je 1000 mm) mit **5** Teilen
-5. Für jedes Netz zwei Ergebnisse ablesen und mit dem Checkpoint vergleichen:
+1. **Einmal:** das 3D-Stück aufbauen, die Randbedingungen setzen und lösen (Hilfen unten)
+2. **Für jedes Netz im Checkpoint, vom groben zum feinen:** das Netz einstellen, neu lösen und zwei Ergebnisse ablesen und vergleichen:
     - **Wärmeverlust** in W/m: die Reaktion an der Temperatur 80 °C
     - **Wärmestromdichte innen** in W/m²: das Maximum an der Innenfläche der Dämmung
+3. **Zum Schluss:** lokal 5 mm, dazu die Kanten längs in 5 Teilen. Diese beiden Werte fragen die Fragen unten ab
+
+??? tip "Hilfe: Geometrie erstellen"
+    ![Zwei Skizzen in SpaceClaim: Skizze 1 Erdreich mit dem Kreis Ø 193,6 um den Ursprung, einer Hilfslinie 600 mm nach unten und dem Rechteck 6000 × 3000 vom Mittelpunkt, die Fläche im Kreis wird gelöscht; Skizze 2 Dämmring mit beiden Kreisen, die Fläche im kleinen Kreis wird gelöscht, der Ring mit Pull und No merge gezogen](../../images/p3_3d_geometrie.excalidraw.png){ .no-lightbox .off-glb }
+
+    1. `Rechtsklick Geometry → New SpaceClaim Geometry...`, dann Skizze 1 und Skizze 2 wie im Bild, beide in derselben Ebene
+    2. Die Körper umbenennen in **Erdreich** und **Daemmung**, `Design1` anklicken, bei **Share Topology** `Share`
+
+??? tip "Hilfe: Material, Randbedingungen und Ergebnisse"
+    1. Material **Erdreich** mit **1** und **Daemmung** mit **0,027** W m⁻¹ C⁻¹ anlegen und den Körpern zuweisen
+    2. Die **Innenfläche** der Dämmung mit **80** °C, die **Oberseite** des Erdreichs mit **10** °C. Alle anderen Flächen bleiben adiabat, auch die Stirnflächen: Längs fließt keine Wärme
+    3. `Rechtsklick Solution (A6) → Insert → Probe → Reaction` an der Temperatur 80 °C
+    4. Auswahlfilter `Face`, die **Innenfläche** der Dämmung anklicken, `Rechtsklick Solution (A6) → Insert → Thermal → Total Heat Flux`. Nach dem Lösen steht der größte Wert als **Maximum** im Detailfenster
+
+## Netz einstellen
+
+<div class="steps" markdown="1" data-anleitung="nein">
+
+  <div class="step">
+    <p class="step-title" role="heading" aria-level="2">Global: 200, 100, 50 mm</p>
+    <ul>
+      <li><code>Strukturbaum Mesh</code> anklicken, im <code>Detailfenster</code> bei <strong>Element Size</strong> 200 mm (0,2 m) eintragen</li>
+      <li><code>Rechtsklick Solution (A6) → Solve</code>: Mechanical vernetzt neu und rechnet</li>
+      <li>Für die nächsten Netze nur den Wert ändern: 100 mm (0,1 m), dann 50 mm (0,05 m)</li>
+    </ul>
+  </div>
+
+  <div class="step">
+    <p class="step-title" role="heading" aria-level="2">Lokal im Dämmring: 25, 10, 5 mm</p>
+    <ul>
+      <li>Global bleibt 50 mm</li>
+      <li>Auswahlfilter <code>Body</code>, den Körper <strong>Daemmung</strong> anklicken, <code>Rechtsklick Mesh → Insert → Sizing</code></li>
+      <li>Im <code>Detailfenster</code> bei <strong>Element Size</strong> 25 mm (0,025 m) eintragen und lösen, dann 10 mm und 5 mm</li>
+    </ul>
+  </div>
+
+  <div class="step">
+    <p class="step-title" role="heading" aria-level="2">Kanten längs: 5 Teile</p>
+    <ul>
+      <li>Lokal 5 mm bleibt</li>
+      <li>Auswahlfilter <code>Edge</code>, die vier Kanten des Erdreichs in Längsrichtung (je 1000 mm) mit <code>Strg</code> anklicken, <code>Rechtsklick Mesh → Insert → Sizing</code></li>
+      <li>Bei <strong>Type</strong> <code>Number of Divisions</code> wählen, 5 Teile, bei <strong>Behavior</strong> <code>Hard</code>, dann lösen</li>
+    </ul>
+  </div>
+
+</div>
 
 <!-- Checkpoint (Felix 01.12.: selbst rechnen, Ergebnis zur Kontrolle anzeigen, am Ende den letzten Wert abfragen): Werte aus Felix' Klicktest in ANSYS 2025 R2 (3D) eintragen, Δ jeweils zum Netz davor in Prozent; bis dahin stehen Auslassungspunkte -->
 !!! check "Checkpoint: Diese Werte sollten herauskommen"
@@ -40,23 +83,6 @@ Wärmeverlust und Wärmestromdichte stimmen?
     | lokal 5 mm | … | … | … | … |
 
     Die Werte mit längs 5 Teilen fragen die Fragen unten ab.
-
-??? tip "Kurzanleitung: 3D-Stück wie in Praktikum 1 und 2"
-    1. Material **Erdreich** mit **1** und **Daemmung** mit **0,027** W m⁻¹ C⁻¹
-    2. In SpaceClaim zwei Kreise um den Ursprung, Ø **193,6** und **114,3** mm. Vom Ursprung eine Hilfslinie **600 mm** nach unten, an ihrem Ende `Rectangle` mit **Define rectangle from center**, **6000 × 3000** mm. Die Hilfslinie löschen
-    3. `End Sketch Editing`, die Fläche im kleinen Kreis löschen: Stahlrohr und Wasser sind nicht im Modell
-    4. Das Erdreich mit `Pull` **1000 mm** ziehen, den Ring mit `Pull` und **No merge** ebenso weit in dieselbe Richtung
-    5. Die Körper umbenennen in **Erdreich** und **Daemmung**, `Design1` anklicken, bei **Share Topology** `Share`
-    6. In Mechanical die Materialien zuweisen, die **Innenfläche** der Dämmung mit **80** °C, die **Oberseite** des Erdreichs mit **10** °C. Alle anderen Flächen bleiben adiabat, auch die Stirnflächen: Längs fließt keine Wärme
-    7. Lösen, dann `Rechtsklick Solution (A6) → Insert → Probe → Reaction` an der Temperatur 80 °C
-
-??? tip "Kurzanleitung: Wärmestromdichte an der Innenfläche"
-    1. Auswahlfilter `Face`, die **Innenfläche** der Dämmung anklicken
-    2. `Rechtsklick Solution (A6) → Insert → Thermal → Total Heat Flux`: Das Ergebnis gilt nur für diese Fläche
-    3. Nach dem Lösen steht der größte Wert als **Maximum** im Detailfenster
-
-Wie man das Netz global, lokal und an Kanten einstellt, steht in der
-[Theorie](../Vernetzung.md#netz-einstellen-global-oder-lokal).
 
 ## Gesucht
 

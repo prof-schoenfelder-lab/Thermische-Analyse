@@ -44,16 +44,8 @@ Elemente. Fein sein muss es nur in der Richtung, in der sich die Temperatur
   <img src="../images/p3_netz_laengs.excalidraw.png" alt="Längsschnitt durch den Dämmring des 1000 mm langen 3D-Stücks: oben mit der Körpergröße 5 mm, die auch längs gilt, also 200 Elemente längs; unten dieselbe Teilung quer, aber die Kanten längs in 5 Teile geteilt, also nur 5 Elemente längs" class="no-lightbox">
 </figure>
 
-??? tip "Kurzanleitung: global"
-    `Strukturbaum Mesh` anklicken, im `Detailfenster` bei **Element Size** den Wert eintragen
-
-??? tip "Kurzanleitung: lokal"
-    1. Auswahlfilter `Body` (für eine Fläche `Face`, für eine Kante `Edge`), die Auswahl anklicken
-    2. `Rechtsklick Mesh → Insert → Sizing`, im `Detailfenster` bei **Element Size** den Wert eintragen
-
-??? tip "Kurzanleitung: Kanten einteilen"
-    1. Auswahlfilter `Edge`, die Kanten mit `Strg` anklicken
-    2. `Rechtsklick Mesh → Insert → Sizing`, bei **Type** `Number of Divisions` wählen und die Zahl der Teile eintragen, bei **Behavior** `Hard`
+Wie man das in ANSYS einstellt, steht im
+[Beispiel](02_Vorzeigebeispiel/Fernwaermerohr.md#netz-einstellen).
 
 ## Netzstudie: halbieren, bis sich nichts mehr ändert
 
