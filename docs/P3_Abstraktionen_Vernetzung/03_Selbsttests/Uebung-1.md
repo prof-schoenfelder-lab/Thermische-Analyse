@@ -67,13 +67,16 @@ Wärmeverluste als Betrag eingeben: Am Vorlauf und am Rücklauf zeigt ANSYS die 
   </div>
 </div>
 
-### b) Um wie viel Prozent verliert das Rohrpaar weniger Wärme als zwei einzeln verlegte Rohre?
+### b) Um wie viel Prozent verliert das Rohrpaar weniger als die beiden Rohre allein?
 
-Ein einzeln verlegtes Rohr verliert bei 80 °C 19,5 W/m (Beispiel eben).
-Sein Wärmeverlust ist proportional zur Differenz zwischen Rohrtemperatur und
-Oberflächentemperatur (10 °C).
+<figure style="text-align:center;">
+  <img src="../../images/p3_u1_vergleich.excalidraw.png" alt="Links dieselben zwei Rohre jedes allein im Erdreich, weit auseinander: Vorlauf 80 °C verliert 19,5 W/m, Rücklauf 50 °C 11,1 W/m, zusammen 30,6 W/m; rechts beide nebeneinander als Rohrpaar wie in a), zusammen die Summe aus a)" class="no-lightbox">
+</figure>
 
-<div class="numeric-question" data-answer="8.5" data-tolerance="1" data-points="5" data-attempts="5" data-hints="Einzelner Rücklauf: 19,5 W/m mal 40 K / 70 K; Summe der Einzelrohre mit der Summe aus a) vergleichen; Ergebnis in Prozent der Einzelrohre">
+- **Jedes Rohr allein:** Der Vorlauf verliert 19,5 W/m wie im Beispiel eben. Der Rücklauf verliert weniger, weil der Verlust mit der Differenz zur Oberflächentemperatur 10 °C wächst: 19,5 W/m · 40 K / 70 K = 11,1 W/m. Zusammen 30,6 W/m
+- **Als Rohrpaar:** Vorlauf und Rücklauf aus a) zusammen
+
+<div class="numeric-question" data-answer="8.5" data-tolerance="1" data-points="5" data-attempts="5" data-hints="Rohrpaar: Vorlauf plus Rücklauf aus a); (30,6 W/m − Rohrpaar) / 30,6 W/m · 100 %">
 </div>
 
 <div class="solution-images" markdown="1">
@@ -83,6 +86,6 @@ Oberflächentemperatur (10 °C).
 - a) Vorlauf **18,6 W/m**, Rücklauf **9,5 W/m**, zusammen 28,0 W/m. Eine Handrechnung für Rohrpaare nach EN 13941 ergibt 28,5 W/m
 - **Kein Halbmodell:** Symmetrie verlangt spiegelbildliche Geometrie, Material **und** Randbedingungen. Hier hat das rechte Rohr 50 statt 80 °C
 - Ein Halbmodell mit dem Vorlauf würde zwei Vorläufe nebeneinander rechnen: 2 · 17,8 = 35,6 W/m, 27 % zu viel
-- b) Einzeln verlegt verliert der Rücklauf 19,5 · 40/70 = 11,1 W/m, beide Rohre zusammen 30,6 W/m. Das Paar verliert **8 % weniger**: Jedes Rohr wärmt das Erdreich um das andere an. Der Vorlauf verliert 18,6 statt 19,5 W/m, der Rücklauf 9,5 statt 11,1 W/m
+- b) Allein verlieren beide Rohre zusammen 19,5 + 11,1 = 30,6 W/m, als Paar 28,0 W/m: **8,5 % weniger**. Jedes Rohr wärmt das Erdreich um das andere an. Der Vorlauf verliert 18,6 statt 19,5 W/m, der Rücklauf 9,5 statt 11,1 W/m
 
 </div>
