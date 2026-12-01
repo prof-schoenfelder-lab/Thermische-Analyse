@@ -111,8 +111,12 @@ im Detailfenster. Bei Wärmestromdichte, Wärmestrom und Wärmeerzeugung ist der
 Wärmestrom vorgegeben: Wert mal Fläche oder Volumen. Eine Reaction Probe
 braucht es dafür nicht, für `Heat Flux` bietet ANSYS auch keine an.
 
-- **Vorzeichen:** positiv heißt, Wärme geht über diese Randbedingung **in** das
-  Modell, negativ heißt, sie verlässt das Modell.
-- **Energiebilanz:** Im stationären Zustand ergeben die vorgegebenen
-  Wärmeströme und alle Reaktionen zusammen null.
-  Das ist die schnellste Kontrolle, ob alle Randbedingungen richtig sitzen.
+- **Vorzeichen bei Konvektion und Strahlung:** positiv heißt, Wärme geht über
+  diese Randbedingung **in** das Modell, negativ heißt, sie verlässt das Modell.
+- **Vorzeichen bei einer festen Temperatur:** umgekehrt. Wo Wärme hineingeht,
+  zeigt ANSYS ein Minus, z. B. an einer warmen Rohrinnenwand mit fester Temperatur.
+- **Energiebilanz:** Im stationären Zustand fließt so viel Wärme hinein, wie
+  hinausgeht. Die Bilanz zeigt, ob alle Wärmeströme mitgezählt sind und eine
+  Wärmestromdichte auf der richtigen Fläche sitzt. Ob eine Konvektion, Strahlung
+  oder Temperatur auf der richtigen Fläche sitzt, zeigt sie nicht: Deren
+  Reaktionen gleichen die Bilanz immer aus.
