@@ -62,7 +62,7 @@ Das 3D-Stück einmal aufbauen, die Randbedingungen setzen und lösen.
     nur um 0,6 %. Global 50 mm rechnet lange und ändert nichts: Feiner geht es
     deshalb nur noch lokal.
 
-## 3 · Lokal im Dämmring verfeinern: 20, 10, 5 mm
+## 3 · Lokal im Dämmring verfeinern: 20 mm
 
 !!! danger "Wichtig: vor jeder lokalen Verfeinerung das Netz löschen"
     `Rechtsklick Mesh → Clear Generated Data`. Sonst baut Mechanical nur das
@@ -72,25 +72,27 @@ Das 3D-Stück einmal aufbauen, die Randbedingungen setzen und lösen.
 - `Rechtsklick Mesh → Clear Generated Data`
 - Auswahlfilter `Body`, den Körper **Daemmung** anklicken, `Rechtsklick Mesh → Insert → Sizing`
 - Im `Detailfenster` bei **Element Size** **20 mm** (0,02 m) eintragen, lösen und ablesen
-- Dasselbe mit **10 mm** und **5 mm**, jedes Mal zuerst wieder `Clear Generated Data`
 
 !!! check "Checkpoint: Diese Werte sollten herauskommen"
     | Netz | Reaktion Innenfläche (80 °C) in W | Δ | Wärmestromdichte Innenfläche max. in W/m² | Δ |
     |---|---|---|---|---|
     | lokal 20 mm | 19,465 | 0,0 % | 54,204 | 0,3 % |
-    | lokal 10 mm | … | … | … | … |
-    | lokal 5 mm | … | … | … | … |
+    | lokal 10 mm, nur zum Vergleich | 19,464 | 0,0 % | 54,44 | 0,4 % |
 
-    Bei lokal 20 mm ist Δ die Änderung gegen global 100 mm.
+    Bei lokal 20 mm ist Δ die Änderung gegen global 100 mm. Lokal 10 mm rechnet
+    sehr lange. Wie es trotzdem schnell geht, zeigt der nächste Schritt.
 
-## 4 · Kanten längs einteilen: 5 Teile
+## 4 · Kanten längs einteilen: lokal 10 mm in 5 Teilen längs
 
-- Lokal **5 mm** bleibt
+Längs ändert sich die Temperatur nicht, dort reichen wenige Elemente. Damit
+rechnet auch lokal 10 mm schnell.
+
 - `Rechtsklick Mesh → Clear Generated Data` wie in 3.
+- Im Sizing des Dämmrings **10 mm** (0,01 m) eintragen
 - Auswahlfilter `Edge`, die vier Kanten des Erdreichs in Längsrichtung (je 1000 mm) mit `Strg` anklicken, `Rechtsklick Mesh → Insert → Sizing`
 - Bei **Type** `Number of Divisions` wählen, **5** Teile, bei **Behavior** `Hard`, dann lösen
 
-<!-- Sollwerte eigener 2D-Löser (Vollmodell, P2-Dreiecke bis 0,5 mm am Rohr): 19,46 W/m, Wärmestromdichte innen max. 54,6 W/m² (oben, Mittel 54,2, unten 53,7); nach dem Klicktest durch die ANSYS-Werte (3D, lokal 5 mm mit längs 5 Teilen) ersetzen. Lokal 5 mm im Klicktest auf Elementzahl und Rechenzeit prüfen -->
+<!-- Sollwerte eigener 2D-Löser (Vollmodell, P2-Dreiecke bis 0,5 mm am Rohr): 19,46 W/m, Wärmestromdichte innen max. 54,6 W/m² (oben, Mittel 54,2, unten 53,7); nach dem Klicktest durch die ANSYS-Werte (3D, lokal 10 mm mit längs 5 Teilen) ersetzen; lokal 10 mm ohne Einteilung (Felix 01.12.): 19,464 W und 54,44 W/m², rechnet sehr lange, lokal 5 mm entfällt. Zu prüfen: rechnet lokal 10 mm mit längs 5 Teilen schnell? -->
 <!-- Klicktest Längs-Einteilung (Felix 30.11.): Edge Sizing, Number of Divisions 5, Behavior Hard auf den vier Längskanten des Erdreichs. Übernehmen beide Körper die 5 Lagen (Sweep)? Wie viele Lagen hat lokal 5 mm ohne Einteilung (Sweep oder Tetraeder)? Laut Hilfe 2025 R2 ist beim Sweepen von Körpern mit gemeinsamer Fläche Number of Divisions eine harte, Element Size eine weiche Vorgabe; klappt es nicht, Method → Sweep auf beiden Körpern mit Number of Divisions 5. Warnungen zum Seitenverhältnis (Elemente 5 × 200 mm)? Lösung und Bild in der Theorie danach mit den ANSYS-Lagen belegen -->
 
 ### Betrag der Reaktion an der Innenfläche (80 °C) in W
@@ -100,7 +102,7 @@ Das 3D-Stück einmal aufbauen, die Randbedingungen setzen und lösen.
 
 ### Wärmestromdichte max. an der Innenfläche in W/m²
 
-<div class="numeric-question" data-answer="54.6" data-tolerance="1.1" data-points="5" data-attempts="5" data-hints="Total Heat Flux nur auf der Innenfläche der Dämmung auswerten; Das Maximum im Detailfenster ablesen; Lokal 5 mm im Körper Daemmung, global 100 mm, die vier Längskanten mit 5 Teilen?">
+<div class="numeric-question" data-answer="54.6" data-tolerance="1.1" data-points="5" data-attempts="5" data-hints="Total Heat Flux nur auf der Innenfläche der Dämmung auswerten; Das Maximum im Detailfenster ablesen; Lokal 10 mm im Körper Daemmung, global 100 mm, die vier Längskanten mit 5 Teilen?">
 </div>
 
 ### Zum Nachdenken: Welche Größe braucht das feinere Netz?
@@ -129,7 +131,7 @@ Das 3D-Stück einmal aufbauen, die Randbedingungen setzen und lösen.
 <!-- Nach dem Klicktest mit den ANSYS-Werten belegen -->
 - **Wärmeverlust 19,5 W/m:** Er ändert sich zwischen den Netzen gar nicht, denn er ist eine Summe über die ganze Innenfläche
 - **Wärmestromdichte innen rund 54 W/m²:** Sie ändert sich von 200 auf 100 mm um 0,6 %, danach kaum noch. Hier reicht also schon das grobe Netz: ANSYS vernetzt den gekrümmten Dämmring von selbst feiner, und die Elemente mit Mittelknoten treffen das Temperaturfeld im Ring gut. Erst die Netzstudie zeigt, dass es reicht
-- **Längs 5 Teile:** Beide Ergebnisse bleiben wie mit lokal 5 mm, das Netz hat aber nur noch 5 statt 200 Lagen (`Mesh → Statistics`). Längs ändert sich die Temperatur nicht, dort reichen wenige Elemente. Und reicht längs ein Element, kann man gleich in 2D rechnen: Teil 2
+- **Längs 5 Teile:** Beide Ergebnisse bleiben wie mit lokal 10 mm, das Netz hat aber nur noch 5 statt 100 Lagen (`Mesh → Statistics`) und rechnet viel schneller. Längs ändert sich die Temperatur nicht, dort reichen wenige Elemente. Und reicht längs ein Element, kann man gleich in 2D rechnen: Teil 2
 - **Kontrolle von Hand:** $\dot q = \dot Q' / (2\pi\,r_i) = 19{,}5 / (2\pi \cdot 0{,}05715) \approx 54\ \mathrm{W/m^2}$, gleichmäßig auf den Umfang verteilt. Oben, wo der Weg zur Oberfläche kürzer ist, liegt der Höchstwert etwas darüber
     - $\dot q$: Wärmestromdichte an der Innenfläche in W/m²
     - $\dot Q'$: Wärmeverlust je Meter Rohr in W/m

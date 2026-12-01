@@ -41,7 +41,7 @@ Elemente. Fein sein muss es nur in der Richtung, in der sich die Temperatur
 ändert. Längs eines Rohrs ändert sie sich nicht, dort reichen wenige Elemente:
 
 <figure style="text-align:center;">
-  <img src="../images/p3_netz_laengs.excalidraw.png" alt="Längsschnitt durch den Dämmring des 1000 mm langen 3D-Stücks: oben mit der Körpergröße 5 mm, die auch längs gilt, also 200 Elemente längs; unten dieselbe Teilung quer, aber die Kanten längs in 5 Teile geteilt, also nur 5 Elemente längs" class="no-lightbox">
+  <img src="../images/p3_netz_laengs.excalidraw.png" alt="Längsschnitt durch den Dämmring des 1000 mm langen 3D-Stücks: oben mit der Körpergröße 10 mm, die auch längs gilt, also 100 Elemente längs; unten dieselbe Teilung quer, aber die Kanten längs in 5 Teile geteilt, also nur 5 Elemente längs" class="no-lightbox">
 </figure>
 
 Wie man das in ANSYS einstellt, steht im
