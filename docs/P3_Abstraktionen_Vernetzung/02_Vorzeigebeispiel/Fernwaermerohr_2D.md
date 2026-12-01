@@ -53,7 +53,7 @@ Rohr je Meter, und stimmt das mit dem 3D-Stück überein?
     5. Die Randbedingungen sitzen auf **Kanten**: Auswahlfilter `Edge`, die **Oberkante** mit **10** °C, die **Innenkante** der Dämmung (Halbkreis) mit **80** °C
     6. Lösen, `Rechtsklick Solution (A6) → Insert → Probe → Reaction` an der Temperatur 80 °C
 
-<!-- ANSYS 2025 R2 (Felix, SANSYS2, 30.11.2026): Netz 50 mm, 3 601 Elemente, 11 046 Knoten, Reaktion ±9,7401 W, ganzes Rohr 19,48 W/m. Eigener Löser (tools/sollwerte/p3_fernwaermerohr.py): 9,73 W, Vollmodell 19,46 W/m. Toleranz 0,1: Die Handrechnung (19,60 W/m) gilt nicht als ANSYS-Ergebnis -->
+<!-- ANSYS 2025 R2 (Felix, SANSYS2, 30.11.2026): Netz 50 mm, 3 601 Elemente, 11 046 Knoten, Reaktion ±9,7401 W, ganzes Rohr 19,48 W/m. Global 50 mm mit lokal 10 mm im Dämmring (Felix, 01.12.2026): Reaktion −9,7318 W (Vollmodell 19,4636 W/m), Wärmestromdichte max. an der Innenfläche 54,386 W/m²; 3D-Stück lokal 10 mm: 19,464 W und 54,44 W/m² (aus bcdcdb1 übernommen). Eigener Löser (tools/sollwerte/p3_fernwaermerohr.py): 9,73 W, Vollmodell 19,46 W/m. Toleranz 0,1: Die Handrechnung (19,60 W/m) gilt nicht als ANSYS-Ergebnis -->
 
 ## 2 · Wärmeverlust bestimmen
 
@@ -93,7 +93,7 @@ zu zeichnen.
 ### Lösung
 
 - **Reaktion an der Innenkante:** 9,74 W für die halbe Scheibe mit 1000 mm Dicke
-- **Wärmeverlust:** 2 · 9,74 = **19,5 W/m**, derselbe Wert wie im 3D-Stück (19,46 W). Das Halbmodell braucht dafür mit 50 mm nur rund 3 600 Elemente
+- **Wärmeverlust:** 2 · 9,74 = **19,5 W/m**, derselbe Wert wie im 3D-Stück (19,46 W). Das Halbmodell braucht dafür mit 50 mm nur rund 3 600 Elemente. Mit lokal 10 mm im Dämmring wie im Beispiel zur Vernetzung kommen 2 · 9,732 = 19,46 W/m und an der Innenfläche höchstens 54,39 W/m² heraus, im 3D-Stück 19,46 W und 54,44 W/m²
 - **Handrechnung:** 19,6 W/m, 0,6 % mehr. Sie nimmt das Erdreich unendlich ausgedehnt an, das Modell ist 6 m × 3 m groß (Rechnung unten)
 - **PE-Mantel:** Er ist dünn und leitet mit λ = 0,4 W/(m·K) fast 15-mal besser als PUR. Als PUR gerechnet, wird aus 3,2 mm gut leitendem Kunststoff 3,2 mm Dämmung: Der Wärmeverlust sinkt auf 18,5 W/m, rund 5 % zu wenig. Den Platz einer weggelassenen Schicht übernimmt deshalb das Nachbarmaterial, das ihr in der Wärmeleitfähigkeit näher kommt, hier das Erdreich
 
