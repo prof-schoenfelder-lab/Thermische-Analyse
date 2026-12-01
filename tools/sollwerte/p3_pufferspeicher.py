@@ -15,13 +15,15 @@ Vorbild Wolf BSH-800 (Montageanleitung 3062690_201702, Technische Daten; Wolf Da
   weil die Kennzeichnung nach (EU) 812/2013 nur für Speicher bis 500 l gilt
 Dämmung Polyestervlies λ = 0,038 W/(m·K) (NEVEON tank.TI.PES/PV; die Ausführung PS hat 0,043).
 Prüfbedingung des Bereitschaftsverlusts: Wasser 65 °C, Raum 20 °C (45 K). Außen α = 8 W/(m²·K) für Konvektion
-und Strahlung zusammen (Annahme). Behälterwand aus Stahl weggelassen, 65 °C direkt an der Innenseite der Dämmung.
+und Strahlung zusammen (Annahme) an Mantel und Deckel; die Unterseite ist adiabat (Felix 01.12.2026: Der Speicher
+steht auf dem Fußboden). Bis dahin mit Konvektion auch unten: 84,9 W, 60 mm überall 146,3 W, Grenze bei 65 mm.
+Behälterwand aus Stahl weggelassen, 65 °C direkt an der Innenseite der Dämmung.
 Grenzen für V in l: Ökodesign (EU) 814/2013 seit 26.09.2017 für Speicher bis 2000 l S < 16,66 + 8,33·V^0,4 W
 (gleich der Obergrenze von Klasse C), Klasse B nach 812/2013 S < 12 + 5,93·V^0,4 W (nur zur Orientierung).
 
 FEM: Halbschnitt in der r-z-Ebene, quadratische Dreiecke (P2), Steifigkeit mit 2πr gewichtet. Der Wärmestrom
-als Reaktion an der Behälterwand und als Integral α(T − T_Raum)·2πr über Mantel, Deckel und Boden gilt für
-den ganzen Speicher (360°).
+als Reaktion an der Behälterwand und als Integral α(T − T_Raum)·2πr über die Flächen mit Konvektion gilt für
+den ganzen Speicher (360°); so gibt ihn auch ANSYS aus (Felix 01.12.2026: 52,475 W gegen 52,474 W hier).
 """
 import math
 
@@ -65,8 +67,9 @@ def netz(hi, ra, z0, z1, h):
 
 
 def fem(d_mantel=D_MANTEL, d_deckel=D_DECKEL, d_boden=D_BODEN, lam=LAM_VLIES, alpha=ALPHA,
-        volumen_l=VOLUMEN_L, h=0.01):
-    """Wärmeverlust in W gesamt und je Außenfläche, dazu Höhe des Wasserzylinders und Zahl der Elemente."""
+        volumen_l=VOLUMEN_L, h=0.01, unten=False):
+    """Wärmeverlust in W gesamt und je Fläche mit Konvektion, dazu Höhe des Wasserzylinders und Zahl der Elemente.
+    unten=False: Unterseite adiabat (Speicher steht auf dem Fußboden), True: Konvektion auch unten."""
     hi = volumen_l / 1000 / (math.pi * RI**2)
     ra, z0, z1 = RI + d_mantel, -d_boden, hi + d_deckel
     m = netz(hi, ra, z0, z1, h)
@@ -76,9 +79,10 @@ def fem(d_mantel=D_MANTEL, d_deckel=D_DECKEL, d_boden=D_BODEN, lam=LAM_VLIES, al
     flaechen = {
         "Mantel": lambda x: np.abs(x[0] - ra) < tol,
         "Deckel": lambda x: np.abs(x[1] - z1) < tol,
-        "Boden": lambda x: np.abs(x[1] - z0) < tol,
     }
-    aussen = m.facets_satisfying(lambda x: flaechen["Mantel"](x) | flaechen["Deckel"](x) | flaechen["Boden"](x),
+    if unten:
+        flaechen["Boden"] = lambda x: np.abs(x[1] - z0) < tol
+    aussen = m.facets_satisfying(lambda x: np.any([auf(x) for auf in flaechen.values()], axis=0),
                                  boundaries_only=True)
     innen = m.facets_satisfying(
         lambda x: ((np.abs(x[0] - RI) < tol) & (x[1] > -tol) & (x[1] < hi + tol))
@@ -120,10 +124,11 @@ if __name__ == "__main__":
     print(f"Hersteller Wolf BSH-800: 2,32 kWh/24 h = {S_HERSTELLER:.1f} W")
     q, je, hi, n = fem()
     teile = ", ".join(f"{k} {v:.1f} W" for k, v in je.items())
-    print(f"\nModell (Mantel 120, Deckel 100, Boden 100 mm; Wasser Ø 790 × {1000 * hi:.0f} mm): q = {q:.1f} W"
+    print(f"\nModell (Mantel 120, Deckel 100, Boden 100 mm, unten adiabat; Wasser Ø 790 × {1000 * hi:.0f} mm): q = {q:.1f} W"
           f" ({q / S_HERSTELLER - 1:+.0%} gegen Hersteller), {n} Elemente")
     print(f"  je Fläche: {teile}; Summe {sum(je.values()):.1f} W")
     print(f"  Netz halb so groß: q = {fem(h=0.005)[0]:.1f} W")
+    print(f"  mit Konvektion auch unten (bis 01.12.2026): q = {fem(unten=True)[0]:.1f} W")
     print("\nVarianten:")
     for name, kw in [("λ 0,043 (Vlies PS)", dict(lam=0.043)), ("Boden 50 mm", dict(d_boden=0.05)),
                      ("Deckel 50 mm", dict(d_deckel=0.05)), ("α 5", dict(alpha=5.0))]:

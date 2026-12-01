@@ -14,7 +14,7 @@ Wärme verliert er, und hält er die Grenze der EU ein?
 ## Gegeben
 
 <figure style="text-align:center;">
-  <img src="../../images/p3_pufferspeicher.excalidraw.png" alt="Halbschnitt eines Pufferspeichers rechts der Drehachse: Wasser 65 °C, Dämmung an Deckel, Mantel und Boden, außen Raumluft" class="no-lightbox">
+  <img src="../../images/p3_pufferspeicher.excalidraw.png" alt="Halbschnitt eines Pufferspeichers rechts der Drehachse: Wasser 65 °C, Dämmung an Deckel, Mantel und Boden, an Deckel und Mantel Raumluft, unten steht der Speicher auf dem Fußboden (adiabat)" class="no-lightbox">
 </figure>
 
 Vorbild ist ein Speicher mit 800 l aus dem Katalog eines Herstellers (Wolf
@@ -23,9 +23,10 @@ BSH-800).
 !!! warning "Annahmen im Modell"
     - **Stahlwand weggelassen:** Sie leitet gut und ist dünn, wie das Stahlrohr beim Fernwärmerohr
     - **65 °C an der Behälterwand:** wie bei der Prüfung des Herstellers
-    - **α = 8 W/(m²·K):** Konvektion und Strahlung zusammen
+    - **α = 8 W/(m²·K) an Deckel und Mantel:** Konvektion und Strahlung zusammen
+    - **Unten adiabat:** Der Speicher steht auf dem Fußboden, dort strömt keine Luft. Was in den Fußboden geht, ist vernachlässigt
     - **Ebene Böden:** Der echte Speicher hat gewölbte Böden. Das Modell hat dasselbe Volumen
-    - **Ohne Anschlüsse und Füße:** Die sitzen an einzelnen Stellen des Umfangs und lassen sich rotationssymmetrisch nicht abbilden
+    - **Ohne Anschlüsse:** Die sitzen an einzelnen Stellen des Umfangs und lassen sich rotationssymmetrisch nicht abbilden
     - **Dämmung am Boden 100 mm:** Der Hersteller nennt keine Dicke, angenommen
 
 - **Drehachse** ohne Randbedingung, **Netz** global 10 mm
@@ -56,14 +57,14 @@ die Skizze in der x-y-Ebene. Neu ist, wie ANSYS den Halbschnitt versteht:
     2. **Neu:** in Mechanical `Geometry` anklicken, bei **2D Behavior** `Axisymmetric` wählen
     3. Fläche **Daemmung** mit **Vlies**, Netz global **10 mm** (0,01 m)
     4. Auswahlfilter `Edge`, mit `Strg` die drei Kanten zum Wasser anklicken (Deckel, Mantel, Boden): `Insert → Temperature` **65** °C
-    5. Die fünf Außenkanten (oben, unten und rechts in drei Teilen): `Insert → Convection`, **Film Coefficient** **8** W/(m²·°C), **Ambient Temperature** **20** °C
+    5. Die vier Außenkanten oben und rechts (rechts in drei Teilen): `Insert → Convection`, **Film Coefficient** **8** W/(m²·°C), **Ambient Temperature** **20** °C. Die Unterkante bleibt frei: Dort steht der Speicher auf dem Fußboden (adiabat)
     6. Lösen, Reaction Probe an der Temperatur 65 °C. **Neu:** Die Reaktion ist der Wärmeverlust des **ganzen** Speichers (360°)
 
-<!-- Wert aus tools/sollwerte/p3_pufferspeicher.py (84,94 W bei 10 und 5 mm), im Klicktest durch den ANSYS-Wert ersetzen. Felix 01.12. versehentlich mit außen 395 × 1632 mm (Wasser 275 × 1432 mm): ANSYS 52,475 W, eigener Löser 52,474 W, ANSYS gibt die Reaktion also für 360° aus. Geometrie nach Felix' Bild vom 01.12.: Rechteck 515 × 1832 mm vom Ursprung, Linien bei y = 100 und y = 1732 mm über die ganze Breite und bei x = 395 mm dazwischen, Wasser entfernt (gleiches Modell wie im Sollwert-Skript, Wasser 395 × 1632 mm) -->
+<!-- Wert aus tools/sollwerte/p3_pufferspeicher.py: unten adiabat (Felix 01.12.) 77,3 W bei 10 und 5 mm, mit Konvektion auch unten wären es 84,94 W; im Klicktest durch den ANSYS-Wert ersetzen. Felix 01.12. versehentlich mit außen 395 × 1632 mm (Wasser 275 × 1432 mm) und Konvektion auch unten: ANSYS 52,475 W, eigener Löser 52,474 W, ANSYS gibt die Reaktion also für 360° aus. Geometrie nach Felix' Bild vom 01.12.: Rechteck 515 × 1832 mm vom Ursprung, Linien bei y = 100 und y = 1732 mm über die ganze Breite und bei x = 395 mm dazwischen, Wasser entfernt (gleiches Modell wie im Sollwert-Skript, Wasser 395 × 1632 mm) -->
 !!! check "Checkpoint: Dieser Wert sollte herauskommen"
     | Größe | Wert |
     |---|---|
-    | Reaktion Wasser (Wärmeverlust) | rund +85 W |
+    | Reaktion Wasser (Wärmeverlust) | rund +77 W |
 
 ## 2 · Mit Hersteller und Ökodesign-Grenze vergleichen
 
@@ -80,9 +81,10 @@ $$
 
 Im Vergleich:
 
-- **Modell gegen Hersteller:** Das Modell liegt rund 12 % unter dem
-  Herstellerwert. Die Anschlüsse und Füße fehlen im Modell, über sie geht
-  zusätzlich Wärme verloren.
+- **Modell gegen Hersteller:** Das Modell liegt rund 20 % unter dem
+  Herstellerwert. Die Anschlüsse fehlen im Modell, und nach unten geht im
+  Modell keine Wärme verloren. Über beides verliert der echte Speicher
+  zusätzlich Wärme.
 - **Gegen die Grenze:** Der Speicher liegt weit darunter.
 
 ### Darf der Speicher mit 60 mm Dämmung verkauft werden?
@@ -91,7 +93,7 @@ Die Dämmung kostet Geld und Platz. Rechnen Sie den Speicher mit **60 mm
 Dämmung überall** (Mantel, Deckel und Boden): Rechteck dann **455 × 1752** mm,
 die drei Linien je **60 mm** von Unterkante, Oberkante und rechter Kante.
 
-<div class="multiple-choice-question" data-correct="B" data-points="5" data-attempts="1">
+<div class="multiple-choice-question" data-correct="A" data-points="5" data-attempts="1">
   <div class="mc-options">
     <div class="mc-option" data-value="A">
       <input type="radio" id="p3psa" name="p3ps">
@@ -108,7 +110,7 @@ die drei Linien je **60 mm** von Unterkante, Oberkante und rechter Kante.
 
 ### Lösung
 
-- Mit 60 mm Dämmung verliert der Speicher rund **146 W**, mehr als die erlaubten 137 W: Er dürfte so nicht verkauft werden
-- Die Grenze erreicht der Speicher bei rund 65 mm Dämmung überall. Der Hersteller nutzt 120 mm am Mantel und liegt damit weit darunter
+- Mit 60 mm Dämmung verliert der Speicher rund **134 W**, knapp weniger als die erlaubten 137 W: Er darf so verkauft werden
+- Die Grenze erreicht der Speicher bei rund 58 mm Dämmung überall. Der Hersteller nutzt 120 mm am Mantel und liegt damit weit darunter
 
 </div>
