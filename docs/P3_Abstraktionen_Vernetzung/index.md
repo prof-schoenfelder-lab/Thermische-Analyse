@@ -29,7 +29,7 @@ Termin: **Mi 02.12.2026**
     <img class="prakt-cimg no-lightbox" src="images/p3_abstraktion_2d.excalidraw.png" alt="">
     <span class="prakt-cbody">
       <span class="prakt-ctitle">2 · Abstraktion</span>
-      <span class="prakt-cdesc">Fernwärmerohr in 2D, Pufferspeicher rotationssymmetrisch</span>
+      <span class="prakt-cdesc">Beispiel eben: Fernwärmerohr, Beispiel rotationssymmetrisch: Pufferspeicher</span>
     </span>
   </a>
   <a class="prakt-card" href="03_Selbsttests/Uebung-1/">

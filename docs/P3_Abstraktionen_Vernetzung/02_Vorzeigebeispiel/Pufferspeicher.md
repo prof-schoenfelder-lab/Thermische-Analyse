@@ -1,9 +1,9 @@
 ---
-title: "Beispiel: Pufferspeicher rotationssymmetrisch"
+title: "Beispiel rotationssymmetrisch: Pufferspeicher"
 icon: material/help-box
 ---
 
-# Beispiel: Pufferspeicher rotationssymmetrisch
+# Beispiel rotationssymmetrisch: Pufferspeicher
 
 Ein Pufferspeicher hält heißes Wasser für die Heizung vor. Über die Dämmung
 verliert er laufend Wärme an den Raum. Der Speicher ist ein Zylinder: Alles,
@@ -33,7 +33,7 @@ BSH-800).
 
 ## 1 · Modell aufbauen
 
-Fast alles geht wie beim [Fernwärmerohr in 2D](Fernwaermerohr_2D.md), auch
+Fast alles geht wie im [Beispiel eben](Fernwaermerohr_2D.md), auch
 die Skizze in der x-y-Ebene. Neu ist, wie ANSYS den Halbschnitt versteht:
 
 !!! danger "Neu: Die Drehachse ist immer die y-Achse"

@@ -34,11 +34,11 @@ thermische Trennung?
   <div class="step">
     <p class="step-title" role="heading" aria-level="2">Sechs Rechtecke, sieben Flächen</p>
     <ul>
-      <li>Neue Analyse wie beim Fernwärmerohr in 2D: vier Materialien (Kalksandstein und EPS wie in Praktikum 1), Skizze in der x-y-Ebene, <strong>Analysis Type</strong> <code>2D</code> vor dem Öffnen von Mechanical</li>
+      <li>Neue Analyse wie im Beispiel eben: vier Materialien (Kalksandstein und EPS wie in Praktikum 1), Skizze in der x-y-Ebene, <strong>Analysis Type</strong> <code>2D</code> vor dem Öffnen von Mechanical</li>
       <li>Der Ursprung liegt an der Außenfläche der Wand am unteren Schnitt, x zeigt in den Raum, y nach oben</li>
       <li>Rechtecke, Breite × Höhe in mm ab der linken unteren Ecke:<ul><li>EPS 140 × 1000 ab (0, 0) und ab (0, 1200)</li><li>Kalksandstein 175 × 1000 ab (140, 0) und ab (140, 1200)</li><li>Platte 2815 × 200 ab (−1500, 1000)</li><li>Dämmkörper 80 × 200 ab (60, 1000)</li></ul></li>
       <li><code>End Sketch Editing</code>: Der Dämmkörper teilt die Platte, es entstehen <strong>sieben</strong> Flächen, aber alle in einem Körper und damit mit einem Material</li>
-      <li>Jede Fläche einzeln abtrennen wie beim Fernwärmerohr in 2D: anklicken, <code>Rechtsklick → Cut</code>, ins Leere <code>Rechtsklick → Paste</code>, bis im Strukturbaum <strong>sieben</strong> Flächen stehen. Dann bei <strong>Share Topology</strong> <code>Share</code></li>
+      <li>Jede Fläche einzeln abtrennen wie im Beispiel eben: anklicken, <code>Rechtsklick → Cut</code>, ins Leere <code>Rechtsklick → Paste</code>, bis im Strukturbaum <strong>sieben</strong> Flächen stehen. Dann bei <strong>Share Topology</strong> <code>Share</code></li>
     </ul>
   </div>
 

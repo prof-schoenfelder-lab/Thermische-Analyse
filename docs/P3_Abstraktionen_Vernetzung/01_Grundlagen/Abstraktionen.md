@@ -19,6 +19,9 @@ Praktikum und wann sie erlaubt sind.
   und die Wärme nur quer zur Länge fließt: Dann ändert sich längs nichts, und
   ein Querschnitt reicht
 - **Beispiele:** Fernwärmerohr, Wand, Balkonplatte im Schnitt
+- **Eben heißt:** Der Querschnitt steht für ein gerades Stück mit fester
+  Dicke, meist 1000 mm: Das Ergebnis gilt je Meter. Bei der
+  Rotationssymmetrie wird der Querschnitt dagegen um eine Achse gedreht
 
 ## Symmetrie
 
@@ -52,7 +55,7 @@ Dann ist auch das Temperaturfeld spiegelbildlich:
 - **Was im Halbschnitt liegt, geht,** z. B. verschiedene Dämmdicken an Mantel,
   Deckel und Boden. Was nur an einer Stelle des Umfangs sitzt, geht nicht
 - **In ANSYS** einstellen: siehe
-  [Pufferspeicher](../02_Vorzeigebeispiel/Pufferspeicher.md)
+  [Beispiel rotationssymmetrisch](../02_Vorzeigebeispiel/Pufferspeicher.md)
 
 ## Schichten weglassen
 
@@ -105,7 +108,7 @@ einzelnen Stab zeigt es nicht. So rechnet
 [Übung 2](../03_Selbsttests/Uebung-2.md) die Balkonplatte mit thermischer
 Trennung.
 
-**Selbst rechnen:** das
-[Fernwärmerohr als 2D-Halbmodell](../02_Vorzeigebeispiel/Fernwaermerohr_2D.md)
-und den [Pufferspeicher](../02_Vorzeigebeispiel/Pufferspeicher.md)
-rotationssymmetrisch.
+**Selbst rechnen:** im [Beispiel eben](../02_Vorzeigebeispiel/Fernwaermerohr_2D.md)
+das Fernwärmerohr als Halbmodell, im
+[Beispiel rotationssymmetrisch](../02_Vorzeigebeispiel/Pufferspeicher.md)
+den Pufferspeicher.

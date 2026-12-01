@@ -7,7 +7,8 @@ hide:
 
 # :material-information-variant-box: Einleitung
 
-Nach dem [Fernwärmerohr in 2D](../02_Vorzeigebeispiel/Fernwaermerohr_2D.md)
+Nach den Beispielen [eben](../02_Vorzeigebeispiel/Fernwaermerohr_2D.md) und
+[rotationssymmetrisch](../02_Vorzeigebeispiel/Pufferspeicher.md)
 wenden Sie die Abstraktionen nun selbst an. Die zweite Übung ist umfangreicher:
 
 <div class="grid cards" markdown>

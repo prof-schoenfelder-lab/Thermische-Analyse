@@ -1,9 +1,9 @@
 ---
-title: "Beispiel: Fernwärmerohr in 2D"
+title: "Beispiel eben: Fernwärmerohr"
 icon: material/help-box
 ---
 
-# Beispiel: Fernwärmerohr in 2D
+# Beispiel eben: Fernwärmerohr
 
 Dasselbe Rohr wie im [Beispiel zur Vernetzung](Fernwaermerohr.md), aber nur
 der Querschnitt und davon nur die rechte Hälfte. Wie viel Wärme verliert das
@@ -124,4 +124,4 @@ zu zeichnen.
     - $\dot Q'$: Wärmeverlust je Meter Rohr
     - $T_V = 80\ \mathrm{°C}$: Vorlauf, $T_O = 10\ \mathrm{°C}$: Oberfläche
 
-Weiter mit dem [Pufferspeicher](Pufferspeicher.md): rotationssymmetrisch.
+Weiter mit dem [Beispiel rotationssymmetrisch: Pufferspeicher](Pufferspeicher.md).

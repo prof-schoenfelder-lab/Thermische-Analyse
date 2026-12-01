@@ -26,11 +26,11 @@
           "extern": "P3_Abstraktionen_Vernetzung/01_Grundlagen/Abstraktionen.md"
         },
         {
-          "titel": "Beispiel: Fernwärmerohr in 2D",
+          "titel": "Beispiel eben: Fernwärmerohr",
           "extern": "P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr_2D.md"
         },
         {
-          "titel": "Beispiel: Pufferspeicher",
+          "titel": "Beispiel rotationssymmetrisch: Pufferspeicher",
           "extern": "P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Pufferspeicher.md"
         }
       ]
