@@ -22,6 +22,7 @@ Praktikum und wann sie erlaubt sind.
 - **Eben heißt:** Der Querschnitt steht für ein gerades Stück mit fester
   Dicke, meist 1000 mm: Das Ergebnis gilt je Meter. Bei der
   Rotationssymmetrie wird der Querschnitt dagegen um eine Achse gedreht
+- **In ANSYS:** siehe [2D in drei Schritten](#2d-in-ansys-drei-schritte)
 
 ## Symmetrie
 
@@ -54,8 +55,23 @@ Dann ist auch das Temperaturfeld spiegelbildlich:
   entsteht und rundum gleich ist: Geometrie, Material und Randbedingungen
 - **Was im Halbschnitt liegt, geht,** z. B. verschiedene Dämmdicken an Mantel,
   Deckel und Boden. Was nur an einer Stelle des Umfangs sitzt, geht nicht
-- **In ANSYS** einstellen: siehe
+- **In ANSYS:** siehe [2D in drei Schritten](#2d-in-ansys-drei-schritte) und das
   [Beispiel rotationssymmetrisch](../02_Vorzeigebeispiel/Pufferspeicher.md)
+
+## 2D in ANSYS: drei Schritte
+
+<figure style="text-align:center;">
+  <img src="../../images/p3_2d_ablauf.excalidraw.png" alt="Drei Schritte für 2D in ANSYS: 1 Skizze in der x-y-Ebene, eben ein Querschnitt, rotationssymmetrisch ein Halbschnitt rechts der y-Achse als Drehachse, SpaceClaim beginnt in der x-z-Ebene; 2 im Projektmenü bei Geometry unter Properties Analysis Type 2D, vor dem ersten Öffnen von Mechanical; 3 in Mechanical bei Geometry 2D Behavior, eben Plane Stress mit Thickness 1000 mm je Fläche, rotationssymmetrisch Axisymmetric ohne Dicke" class="no-lightbox">
+</figure>
+
+Fehlt einer davon, rechnet ANSYS nicht oder ein anderes Modell:
+
+1. **Skizze in der x-y-Ebene:** Nur dort rechnet ANSYS 2D. SpaceClaim beginnt
+   in der x-z-Ebene, also zuerst wechseln. Rotationssymmetrisch ist die
+   **y-Achse die Drehachse**, der Halbschnitt liegt rechts von ihr
+2. **Analysis Type 2D** im Projektmenü, bevor Mechanical zum ersten Mal öffnet
+3. **2D Behavior** in Mechanical bei `Geometry`: eben `Plane Stress` mit der
+   **Thickness** je Fläche, rotationssymmetrisch `Axisymmetric` ohne Dicke
 
 ## Schichten weglassen
 

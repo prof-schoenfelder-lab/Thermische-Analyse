@@ -22,11 +22,12 @@ Rohr je Meter, und stimmt das mit dem 3D-Stück überein?
 
 ## 1 · Modell aufbauen
 
-!!! danger "Wichtig: Die Skizze muss in der x-y-Ebene liegen"
-    ANSYS rechnet 2D nur mit Flächen in der **x-y-Ebene**, SpaceClaim beginnt
-    die Skizze aber in der **x-z-Ebene**. Deshalb vor dem ersten Strich die
-    Ebene wechseln: unter dem Grafikfenster `Select New Sketch Plane`, am
-    Ursprung die blaue **z-Achse** anklicken, dann `Plan View`.
+!!! danger "Wichtig: 2D in drei Schritten"
+    ![Drei Schritte für 2D in ANSYS: 1 Skizze in der x-y-Ebene, eben ein Querschnitt, rotationssymmetrisch ein Halbschnitt rechts der y-Achse als Drehachse, SpaceClaim beginnt in der x-z-Ebene; 2 im Projektmenü bei Geometry unter Properties Analysis Type 2D, vor dem ersten Öffnen von Mechanical; 3 in Mechanical bei Geometry 2D Behavior, eben Plane Stress mit Thickness 1000 mm je Fläche, rotationssymmetrisch Axisymmetric ohne Dicke](../../images/p3_2d_ablauf.excalidraw.png){ .no-lightbox .off-glb }
+
+    1. **Skizze in der x-y-Ebene:** ANSYS rechnet 2D nur mit Flächen in der x-y-Ebene, SpaceClaim beginnt die Skizze aber in der **x-z-Ebene**. Deshalb vor dem ersten Strich wechseln: unter dem Grafikfenster `Select New Sketch Plane`, am Ursprung die blaue **z-Achse** anklicken, dann `Plan View`
+    2. **Analysis Type 2D:** im Projektmenü `Rechtsklick Geometry → Properties`, unter **Advanced Geometry Options** bei **Analysis Type** `2D` wählen, spätestens bevor Mechanical zum ersten Mal öffnet
+    3. **Eben:** in Mechanical bei `Geometry` prüfen, dass **2D Behavior** auf `Plane Stress` steht, und bei jeder Fläche **Thickness** **1000 mm**
 
 ??? tip "Hilfe: Geometrie erstellen"
     ![Skizze in SpaceClaim in der x-y-Ebene: Rechteck 3000 × 3000 vom Ursprung oben links, Linie 900 mm vom Ursprung nach unten auf der linken Kante, an ihrem Ende zwei Kreise; im Ausschnitt um das Rohr den linken Teil des Kreisrings und den Kreis in der Mitte entfernen, dann den halben Kreisring mit Cut und Paste zur eigenen Fläche machen](../../images/p3_2d_geometrie.excalidraw.png){ .no-lightbox .off-glb }
@@ -45,13 +46,11 @@ Rohr je Meter, und stimmt das mit dem 3D-Stück überein?
     halben Kreisring anklicken, `Rechtsklick → Cut` und ins Leere
     `Rechtsklick → Paste`. Danach stehen im Strukturbaum **zwei** Flächen.
 
-??? tip "Hilfe: 2D einstellen, Material, Randbedingungen und Ergebnis"
-    1. **Neu:** im Projektmenü `Rechtsklick Geometry → Properties`, unter **Advanced Geometry Options** bei **Analysis Type** `2D` wählen, spätestens bevor Mechanical zum ersten Mal öffnet
-    2. Material **Erdreich** mit **1** und **Daemmung** mit **0,027** W m⁻¹ C⁻¹ anlegen und den Flächen zuweisen
-    3. In Mechanical nur prüfen: Bei `Geometry` steht **2D Behavior** auf `Plane Stress`, bei jeder Fläche **Thickness** auf **1000 mm**
-    4. Netz global **50 mm** (0,05 m)
-    5. Die Randbedingungen sitzen auf **Kanten**: Auswahlfilter `Edge`, die **Oberkante** mit **10** °C, die **Innenkante** der Dämmung (Halbkreis) mit **80** °C
-    6. Lösen, `Rechtsklick Solution (A6) → Insert → Probe → Reaction` an der Temperatur 80 °C
+??? tip "Hilfe: Material, Randbedingungen und Ergebnis"
+    1. Material **Erdreich** mit **1** und **Daemmung** mit **0,027** W m⁻¹ C⁻¹ anlegen und den Flächen zuweisen
+    2. Netz global **50 mm** (0,05 m)
+    3. Die Randbedingungen sitzen auf **Kanten**: Auswahlfilter `Edge`, die **Oberkante** mit **10** °C, die **Innenkante** der Dämmung (Halbkreis) mit **80** °C
+    4. Lösen, `Rechtsklick Solution (A6) → Insert → Probe → Reaction` an der Temperatur 80 °C
 
 <!-- ANSYS 2025 R2 (Felix, SANSYS2, 30.11.2026): Netz 50 mm, 3 601 Elemente, 11 046 Knoten, Reaktion ±9,7401 W, ganzes Rohr 19,48 W/m. Global 50 mm mit lokal 10 mm im Dämmring (Felix, 01.12.2026): Reaktion −9,7318 W (Vollmodell 19,4636 W/m), Wärmestromdichte max. an der Innenfläche 54,386 W/m²; 3D-Stück lokal 10 mm: 19,464 W und 54,44 W/m² (aus bcdcdb1 übernommen). Eigener Löser (tools/sollwerte/p3_fernwaermerohr.py): 9,73 W, Vollmodell 19,46 W/m. Toleranz 0,1: Die Handrechnung (19,60 W/m) gilt nicht als ANSYS-Ergebnis -->
 

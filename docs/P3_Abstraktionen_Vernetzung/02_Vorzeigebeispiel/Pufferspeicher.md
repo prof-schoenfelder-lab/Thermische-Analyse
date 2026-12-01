@@ -33,13 +33,15 @@ BSH-800).
 
 ## 1 · Modell aufbauen
 
-Fast alles geht wie im [Beispiel eben](Fernwaermerohr_2D.md), auch
-die Skizze in der x-y-Ebene. Neu ist, wie ANSYS den Halbschnitt versteht:
+Fast alles geht wie im [Beispiel eben](Fernwaermerohr_2D.md). Neu sind die
+Drehachse und Schritt 3:
 
-!!! danger "Neu: Die Drehachse ist immer die y-Achse"
-    ANSYS dreht den Halbschnitt um die y-Achse. Der Querschnitt muss deshalb
-    rechts von ihr liegen (x ≥ 0), x ist der Radius. In Mechanical steht bei
-    `Geometry` **2D Behavior** auf `Axisymmetric`, eine Dicke gibt es dann nicht.
+!!! danger "Wichtig: 2D in drei Schritten, rotationssymmetrisch"
+    ![Drei Schritte für 2D in ANSYS: 1 Skizze in der x-y-Ebene, eben ein Querschnitt, rotationssymmetrisch ein Halbschnitt rechts der y-Achse als Drehachse, SpaceClaim beginnt in der x-z-Ebene; 2 im Projektmenü bei Geometry unter Properties Analysis Type 2D, vor dem ersten Öffnen von Mechanical; 3 in Mechanical bei Geometry 2D Behavior, eben Plane Stress mit Thickness 1000 mm je Fläche, rotationssymmetrisch Axisymmetric ohne Dicke](../../images/p3_2d_ablauf.excalidraw.png){ .no-lightbox .off-glb }
+
+    1. **Skizze in der x-y-Ebene** wie im Beispiel eben. **Neu:** ANSYS dreht den Halbschnitt um die **y-Achse**. Er muss deshalb rechts von ihr liegen (x ≥ 0), x ist der Radius
+    2. **Analysis Type 2D** im Projektmenü wie im Beispiel eben
+    3. **Neu:** in Mechanical bei `Geometry` **2D Behavior** auf `Axisymmetric` stellen. Eine Dicke gibt es dann nicht
 
 <!-- Klickanleitung nach dem Klicktest einfügen: <tutorial slug="p3-pufferspeicher"></tutorial> -->
 
@@ -53,12 +55,11 @@ die Skizze in der x-y-Ebene. Neu ist, wie ANSYS den Halbschnitt versteht:
     5. Die Fläche **Wasser** anklicken, `Rechtsklick → Delete`. Deckel, Mantel und Boden bleiben eine Fläche, sie mit `F2` umbenennen in **Daemmung**
 
 ??? tip "Hilfe: Material, Randbedingungen und Ergebnis"
-    1. In **Engineering Data** das Material **Vlies** mit **0,038** W m⁻¹ C⁻¹ anlegen, im Projektmenü **Analysis Type** `2D`
-    2. **Neu:** in Mechanical `Geometry` anklicken, bei **2D Behavior** `Axisymmetric` wählen
-    3. Fläche **Daemmung** mit **Vlies**, Netz global **10 mm** (0,01 m)
-    4. Auswahlfilter `Edge`, mit `Strg` die drei Kanten zum Wasser anklicken (Deckel, Mantel, Boden): `Insert → Temperature` **65** °C
-    5. Die vier Außenkanten oben und rechts (rechts in drei Teilen): `Insert → Convection`, **Film Coefficient** **8** W/(m²·°C), **Ambient Temperature** **20** °C. Die Unterkante bleibt frei: Dort steht der Speicher auf dem Fußboden (adiabat)
-    6. Lösen, Reaction Probe an der Temperatur 65 °C. **Neu:** Die Reaktion ist der Wärmeverlust des **ganzen** Speichers (360°), ANSYS zeigt sie mit Minus
+    1. In **Engineering Data** das Material **Vlies** mit **0,038** W m⁻¹ C⁻¹ anlegen
+    2. Fläche **Daemmung** mit **Vlies**, Netz global **10 mm** (0,01 m)
+    3. Auswahlfilter `Edge`, mit `Strg` die drei Kanten zum Wasser anklicken (Deckel, Mantel, Boden): `Insert → Temperature` **65** °C
+    4. Die vier Außenkanten oben und rechts (rechts in drei Teilen): `Insert → Convection`, **Film Coefficient** **8** W/(m²·°C), **Ambient Temperature** **20** °C. Die Unterkante bleibt frei: Dort steht der Speicher auf dem Fußboden (adiabat)
+    5. Lösen, Reaction Probe an der Temperatur 65 °C. **Neu:** Die Reaktion ist der Wärmeverlust des **ganzen** Speichers (360°), ANSYS zeigt sie mit Minus
 
 <!-- ANSYS 2025 R2 (Felix 01.12., unten adiabat, Netz 10 mm): Reaktion −77,275 W; eigener Löser (tools/sollwerte/p3_pufferspeicher.py) 77,277 W bei 10 mm, mit Konvektion auch unten wären es 84,94 W. Felix 01.12. versehentlich mit außen 395 × 1632 mm (Wasser 275 × 1432 mm) und Konvektion auch unten: ANSYS 52,475 W, eigener Löser 52,474 W, ANSYS gibt die Reaktion also für 360° aus. Geometrie nach Felix' Bild vom 01.12.: Rechteck 515 × 1832 mm vom Ursprung, Linien bei y = 100 und y = 1732 mm über die ganze Breite und bei x = 395 mm dazwischen, Wasser entfernt (gleiches Modell wie im Sollwert-Skript, Wasser 395 × 1632 mm) -->
 !!! check "Checkpoint: Dieser Wert sollte herauskommen"
@@ -106,6 +107,7 @@ die drei Linien je **60 mm** von Unterkante, Oberkante und rechter Kante.
   </div>
 </div>
 
+<!-- ANSYS 2025 R2 (Felix 01.12.): 60 mm überall 133,93 W, eigener Löser 133,9 W -->
 <div class="solution-images" markdown="1">
 
 ### Lösung
