@@ -29,7 +29,7 @@ und was bringt eine Dämmkappe?
 ??? tip "Hilfe: Geometrie erstellen"
     ![Skizze in SpaceClaim in der x-y-Ebene, nicht maßstäblich: Drehachse ist die y-Achse, Ursprung in der Symmetrieebene; 1 Rohrwand, 2 Flansch, 3 Dämmung, die mit 4 Cut und Paste eine eigene Fläche wird; gestrichelt die Kappe für e)](../../images/p3_u3_geometrie.excalidraw.png){ .no-lightbox .off-glb }
 
-    Skizze in der x-y-Ebene, der Ursprung liegt auf der Drehachse in der Symmetrieebene: x ist der Radius, y zeigt längs des Rohrs. Rechtecke als Breite × Höhe in mm ab der linken unteren Ecke:
+    Skizze in der x-y-Ebene, der Ursprung liegt auf der Drehachse in der Symmetrieebene: x ist der Radius, y zeigt längs des Rohrs. Das Rohr Ø 60,3 × 2,9 hat außen den Radius 30,15 mm, die Wand reicht nach innen bis 27,25 mm. Rechtecke als Breite × Höhe in mm ab der linken unteren Ecke:
 
     1. Rohrwand **2,9 × 1000** ab (27,25; 0)
     2. Flansch **52,35 × 20** ab (30,15; 0)
@@ -55,7 +55,9 @@ und was bringt eine Dämmkappe?
 
 Wärmeströme als Betrag eingeben: An der Temperatur 80 °C zeigt ANSYS die Reaktion mit Minus.
 
-### a) Gedämmtes Rohr ohne Flansch: Wärmeverlust je Meter von Hand in W/m
+### a) Zum Vergleich: gedämmtes Rohr ohne Flansch, Wärmeverlust je Meter von Hand in W/m
+
+Weit weg vom Flansch ist das Rohr ungestört, die Wärme fließt nur radial nach außen. Diesen Wert für 1 m Rohr braucht c) zum Vergleich. Gerechnet wird von Hand, kein ANSYS-Modell: Dämmung als Hohlzylinder und außen die Konvektion in Reihe, wie beim Wärmeverlust von Hand im [Beispiel eben](../02_Vorzeigebeispiel/Fernwaermerohr_2D.md).
 
 <div class="numeric-question" data-answer="12.92" data-tolerance="0.2" data-points="5" data-attempts="5" data-hints="Dämmung als Hohlzylinder: ln(r_a/r_i)/(2π λ) mit r_a = 0,08015 m und r_i = 0,03015 m; außen: 1/(α · 2π r_a); 60 K durch die Summe der Widerstände teilen, das Stahlrohr trägt nichts bei">
 </div>
