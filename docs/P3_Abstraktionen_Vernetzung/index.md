@@ -11,7 +11,7 @@ hide:
 
     - [ ] Die Netzgröße **global und lokal** einstellen und mit einer **Netzstudie** die richtige Netzgröße finden (`Teil 1`)
     - [ ] Ein 3D-Modell vereinfachen: **2D** mit Dicke, **Symmetrie** und **Rotationssymmetrie** (`Teil 2`)
-    - [ ] Prüfen, ob eine Vereinfachung erlaubt ist, und eine **Wärmebrücke** nach Norm rechnen (`Übung 1 und 2`)
+    - [ ] Prüfen, ob eine Vereinfachung erlaubt ist, und eine **Wärmebrücke** nach Norm rechnen (`Übung 1 bis 3`)
 
 Termin: **Mi 02.12.2026**
 
@@ -44,6 +44,13 @@ Termin: **Mi 02.12.2026**
     <span class="prakt-cbody">
       <span class="prakt-ctitle">Übung 2</span>
       <span class="prakt-cdesc">Balkonplatte als Wärmebrücke</span>
+    </span>
+  </a>
+  <a class="prakt-card" href="03_Selbsttests/Uebung-3/">
+    <img class="prakt-cimg no-lightbox" src="images/p3_flansch.excalidraw.png" alt="">
+    <span class="prakt-cbody">
+      <span class="prakt-ctitle">Übung 3</span>
+      <span class="prakt-cdesc">Flansch am gedämmten Rohr</span>
     </span>
   </a>
 </div>

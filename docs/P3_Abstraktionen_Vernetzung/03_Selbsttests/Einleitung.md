@@ -24,6 +24,12 @@ wenden Sie die Abstraktionen nun selbst an. Die zweite Übung ist umfangreicher:
     Neu: Wärmebrücke nach DIN EN ISO 10211, Bauteil als Ersatzmaterial
     </a>
 
+-   <a class="card-link" href="../Uebung-3/">
+    <img src="../../images/p3_flansch.excalidraw.png" alt="Flanschpaar an einem gedämmten Heizungsrohr im Längsschnitt" class="no-lightbox" style="width:100%">
+    __Übung 3 · Flansch am gedämmten Rohr__<br>
+    Neu: rotationssymmetrisch selbst rechnen, dazu Symmetrie
+    </a>
+
 </div>
 
 Zahlenfragen dürfen bis zu fünfmal beantwortet werden, Auswahlfragen weniger
