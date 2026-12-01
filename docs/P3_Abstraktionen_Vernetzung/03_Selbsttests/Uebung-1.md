@@ -13,7 +13,7 @@ man es als Halbmodell rechnen?
 ## Gegeben
 
 <figure style="text-align:center;">
-  <img src="../../images/p3_vor_ruecklauf.excalidraw.png" alt="Bodenblock 6 m mal 3 m mit zwei Rohren 0,9 m unter der Oberfläche, rechts vergrößert Vorlauf 80 °C und Rücklauf 50 °C mit 100 mm Abstand" class="no-lightbox">
+  <img src="../../images/p3_vor_ruecklauf.excalidraw.png" alt="Bodenblock 6000 mm mal 3000 mm mit zwei Rohren 900 mm unter der Oberfläche, rechts vergrößert Vorlauf 80 °C und Rücklauf 50 °C mit 300 mm Achsabstand" class="no-lightbox">
 </figure>
 
 - **Eben (2D)** wie im [Beispiel eben](../02_Vorzeigebeispiel/Fernwaermerohr_2D.md), mit den [drei Schritten für 2D](../01_Grundlagen/Abstraktionen.md#2d-in-ansys-drei-schritte): Skizze in der x-y-Ebene, Analysis Type 2D, Plane Stress mit **Thickness 1000 mm**. Das Ergebnis gilt je Meter
@@ -45,7 +45,7 @@ Wärmeverluste als Betrag eingeben: Am Vorlauf und am Rücklauf zeigt ANSYS die 
 
 ### a) Rücklauf: Wärmeverlust in W/m
 
-<div class="numeric-question" data-answer="9.45" data-tolerance="0.25" data-points="5" data-attempts="5" data-hints="Reaction Probe der Temperatur am Rücklauf ablesen; 50 °C an der Innenkante des rechten Rohrs?">
+<div class="numeric-question" data-answer="9.46" data-tolerance="0.25" data-points="5" data-attempts="5" data-hints="Reaction Probe der Temperatur am Rücklauf ablesen; 50 °C an der Innenkante des rechten Rohrs?">
 </div>
 
 ### Darf man das Rohrpaar als Halbmodell rechnen, mit der Symmetrielinie in der Mitte zwischen den Rohren?
@@ -76,7 +76,7 @@ Wärmeverluste als Betrag eingeben: Am Vorlauf und am Rücklauf zeigt ANSYS die 
 - **Jedes Rohr allein:** Der Vorlauf verliert 19,5 W/m wie im Beispiel eben. Der Rücklauf verliert weniger, weil der Verlust mit der Differenz zur Oberflächentemperatur 10 °C wächst: 19,5 W/m · 40 K / 70 K = 11,1 W/m. Zusammen 30,6 W/m
 - **Als Rohrpaar:** Vorlauf und Rücklauf aus a) zusammen
 
-<div class="numeric-question" data-answer="8.5" data-tolerance="1" data-points="5" data-attempts="5" data-hints="Rohrpaar: Vorlauf plus Rücklauf aus a); (30,6 W/m − Rohrpaar) / 30,6 W/m · 100 %">
+<div class="numeric-question" data-answer="8.5" data-tolerance="0.4" data-points="5" data-attempts="5" data-hints="Rohrpaar: Vorlauf plus Rücklauf aus a); (30,6 W/m − Rohrpaar) / 30,6 W/m · 100 %">
 </div>
 
 <div class="solution-images" markdown="1">

@@ -14,13 +14,13 @@ und was bringt eine Dämmkappe?
   <img src="../../images/p3_flansch.excalidraw.png" alt="Längsschnitt durch ein Flanschpaar an einem gedämmten Heizungsrohr: Rohr Ø 60,3 × 2,9 mm aus Stahl, Flansch Ø 165 × 20 mm, Dämmung 50 mm Mineralwolle, die 50 mm vor dem Flansch endet; innen 80 °C, außen Raumluft 20 °C mit α = 10 W/(m²·K); gerechnet wird das Viertel rechts der Drehachse und oberhalb der Symmetrieebene, 1000 mm lang, der Schnitt oben adiabat; gestrichelt die Dämmkappe für b); der Flansch im Modell und der gespiegelte sind je 20 mm hoch, die Symmetrieebene liegt an der Dichtung dazwischen" class="no-lightbox">
 </figure>
 
-- **Rotationssymmetrisch (2D)** wie im [Beispiel rotationssymmetrisch](../02_Vorzeigebeispiel/Pufferspeicher.md), mit den [drei Schritten für 2D](../01_Grundlagen/Abstraktionen.md#2d-in-ansys-drei-schritte): 2D Behavior `Axisymmetric`
+- **Rotationssymmetrisch (2D)** wie im [Beispiel rotationssymmetrisch](../02_Vorzeigebeispiel/Pufferspeicher.md), mit den [drei Schritten für 2D](../01_Grundlagen/Abstraktionen.md#2d-in-ansys-drei-schritte): Skizze in der x-y-Ebene, Analysis Type 2D, 2D Behavior `Axisymmetric`
 - **Symmetrie** zwischen den beiden Flanschen: Das Paar besteht aus zwei Flanschen je 20 mm, die Symmetrieebene liegt dazwischen an der Dichtung. Gerechnet wird also ein **ganzer** Flansch (20 mm) mit 1000 mm Rohr
 - **Vergleichswert ohne Flansch:** Weit weg vom Flansch fließt die Wärme nur radial nach außen. Dort verliert das gedämmte Rohr **12,92 W je Meter**, von Hand gerechnet (siehe unten)
 - **Netz** global 5 mm (in Mechanical 0,005 m)
 
 !!! warning "Annahmen im Modell"
-    - **Flansch als Scheibe:** Schrauben und Dichtung weggelassen, sie sind nicht rundum gleich
+    - **Flansch als Scheibe:** Schrauben weggelassen, sie sind nicht rundum gleich. Die wenige Millimeter dicke Dichtung fehlt ebenfalls
     - **Wasser 80 °C direkt an der Innenwand** des Rohrs, wie beim Fernwärmerohr
     - **α = 10 W/(m²·K) überall:** Konvektion und Strahlung zusammen
     - **Schnitt nach 1000 mm adiabat:** So weit vom Flansch fließt die Wärme nur noch radial
@@ -70,8 +70,9 @@ und was bringt eine Dämmkappe?
     6. Reaction Probe an der Temperatur: Sie gilt für den ganzen Umfang (360°), aber nur für die obere Hälfte des Flanschpaars
 
 ??? tip "Hilfe: b) Dämmkappe"
-    1. Die Analyse duplizieren, in der Kopie zwei Rechtecke ergänzen, in der Skizze gestrichelt: **102,35 × 50** ab (30,15; 20) und **50 × 20** ab (82,5; 0). Beide sind Mineralwolle. Die Kappe ist 50 mm dick: außen Radius 132,5 mm (Ø 265 mm), oben bis zur Dämmung bei y = 70
-    2. Wieder **Share Topology** `Share`, die Konvektion nur auf den Außenkanten von Kappe und Dämmung
+    1. Im Projektmenü die Analyse duplizieren (`Rechtsklick` auf die Kopfzeile → `Duplicate`), in der Kopie zwei Rechtecke ergänzen, in der Skizze gestrichelt: **102,35 × 50** ab (30,15; 20) und **50 × 20** ab (82,5; 0). Beide sind Mineralwolle. Die Kappe ist 50 mm dick: außen Radius 132,5 mm (Ø 265 mm), oben bis zur Dämmung bei y = 70
+    2. Die beiden Rechtecke der Kappe mit Cut und Paste vom Rest lösen wie die Dämmung, dann wieder **Share Topology** `Share`
+    3. Die Konvektion neu auf die vier Außenkanten legen: Kappe außen (zwei Kanten), Kappe oben und Außenseite der Dämmung
 
 <!-- Klicktest Übung 3 (Felix 01.12.): Skizze aus drei Rechtecken (Rohrwand und Flansch eine Fläche?), Cut und Paste der Dämmung, Axisymmetric, Reaktion für 360° wie beim Pufferspeicher, Kappe mit zwei Rechtecken. Sollwerte aus tools/sollwerte/p3_flansch.py (eigener Löser, netzunabhängig ab 10 mm): ohne Flansch 12,92 W/m (= Handrechnung), mit Flansch 35,03 W, Zusatz 44,2 W = 3,42 m Rohr, mit Kappe 1,71 W (96 % weniger); mit Structural Steel (60,5 statt 50) 35,13 W und 3,44 m. ANSYS 2025 R2 (Felix 01.12.2026): a) Reaktion −35,046 W, damit Zusatz des Paars 44,25 W und 3,42 m Rohr; Sollwert mit Kappe 13,773 W (eigener Löser), b) in ANSYS −13,776 W, Zusatz des Paars mit Kappe 1,72 W, 96 % weniger; vorher mit versehentlich 10 mm dickem Flansch 31,947 W (eigener Löser 31,936 W) -->
 
@@ -96,6 +97,6 @@ Wärmeströme als Betrag eingeben: An der Temperatur 80 °C zeigt ANSYS die Reak
 - a) **35,0 W** für einen Flansch mit 1000 mm Rohr, für den ganzen Umfang
 - **Was das heißt:** Ohne Flansch hätten dieselben 1000 mm Rohr 12,92 W verloren. Ein Flansch verliert also 35,03 − 12,92 = 22,1 W zusätzlich, das Flanschpaar **44,2 W**. So viel verlieren **3,4 m** gedämmtes Rohr
 - b) Mit Kappe **13,8 W**: Der Zusatz des Paars sinkt auf 2 · (13,77 − 12,92) = 1,7 W, **96 %** weniger. Mit Kappe verliert der Flansch kaum mehr als das gedämmte Rohr
-- Rotationssymmetrie und Symmetrie zusammen: Gerechnet wird nur ein Viertel des Längsschnitts, das Ergebnis gilt für das ganze Flanschpaar
+- Rotationssymmetrie und Symmetrie zusammen: Gerechnet wird nur ein Viertel des Längsschnitts. Die Reaktion gilt schon für den ganzen Umfang (360°), aber nur für einen Flansch: Für das Flanschpaar mal 2
 
 </div>

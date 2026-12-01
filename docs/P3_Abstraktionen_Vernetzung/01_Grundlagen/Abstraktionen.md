@@ -6,7 +6,7 @@ title: Abstraktionen
 
 Ein FE-Modell braucht nicht das ganze Bauteil, sondern nur so viel, wie die
 gesuchte Größe braucht. Jede Abstraktion spart Elemente und Rechenzeit, gilt
-aber nur unter Bedingungen. Diese Seite zeigt die vier Abstraktionen in diesem
+aber nur unter Bedingungen. Diese Seite zeigt die fünf Abstraktionen in diesem
 Praktikum und wann sie erlaubt sind.
 
 ## Eben: von 3D zu 2D

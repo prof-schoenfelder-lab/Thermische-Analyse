@@ -54,8 +54,8 @@ mit
   <img src="../../images/p3_psi_prinzip.excalidraw.png" alt="Links das 2D-Modell mit Balkonplatte, durch die zusätzlich Wärme fließt, rechts die ungestörte Wand mit derselben Höhe l außen gemessen; psi ist der Leitwert des 2D-Modells minus U mal l" class="no-lightbox">
 </figure>
 
-$\psi$ ist der Zuschlag der Wärmebrücke: der Wärmestrom des Modells minus dem,
-was die ungestörte Wand ohnehin verliert.
+$\psi$ ist der Zuschlag der Wärmebrücke: der Leitwert des Modells minus dem der
+ungestörten Wand, also ein Wärmestrom je Meter und je Kelvin.
 
 $$
 \psi = L_{2D} - \sum_j U_j\,l_j

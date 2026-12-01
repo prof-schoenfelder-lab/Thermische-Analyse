@@ -38,7 +38,7 @@ oft. Danach wird die Lösung angezeigt.
 
 !!! tip "Plausibel prüfen mit der Energiebilanz"
     - Alle Temperaturen und Konvektionen auf **Solution** ziehen (Reaction Probe)
-    - Im stationären Zustand ist die Summe null
-    - Passt sie nicht, sitzt eine Randbedingung auf der falschen Kante
+    - Im stationären Zustand fließt an den warmen Rändern so viel Wärme hinein, wie an den kalten hinausgeht
+    - Dabei die Beträge vergleichen: Die Vorzeichen zeigt ANSYS je nach Randbedingung verschieden
 
 Viel Erfolg!

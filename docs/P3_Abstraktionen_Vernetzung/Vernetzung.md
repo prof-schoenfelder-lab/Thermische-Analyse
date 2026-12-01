@@ -36,8 +36,8 @@ stark ändert (großer Gradient). Beim Fernwärmerohr ist das der Dämmring.
   <img src="../images/p3_netz_global_lokal.excalidraw.png" alt="Links global überall 50 mm, rechts lokal 10 mm im Dämmring und im Boden gröber" class="no-lightbox">
 </figure>
 
-Lokal ist das Netz im Dämmring sogar feiner und hat trotzdem viel weniger
-Elemente. Fein sein muss es nur in der Richtung, in der sich die Temperatur
+Im Querschnitt ist das Netz lokal im Dämmring sogar feiner und hat trotzdem
+viel weniger Elemente. Fein sein muss es nur in der Richtung, in der sich die Temperatur
 ändert. Längs eines Rohrs ändert sie sich nicht, dort reichen wenige Elemente:
 
 <figure style="text-align:center;">
@@ -65,5 +65,10 @@ $$
 - $x_\mathrm{alt}$: Ergebnis mit der Elementgröße davor
 
 Jede Halbierung kostet: in 2D etwa 4-mal, in 3D etwa 8-mal so viele Elemente.
+
+**Ausnahme einspringende Ecke:** Wenn das Bauteil eine einspringende Ecke hat,
+z. B. innen zwischen Wand und Balkonplatte, wächst dort die größte
+Wärmestromdichte mit jedem Halbieren weiter. Einen Grenzwert gibt es dann nicht.
+Wärmestrom und Temperatur konvergieren trotzdem.
 
 **Selbst rechnen:** im [Beispiel](02_Vorzeigebeispiel/Fernwaermerohr.md) am Fernwärmerohr als 3D-Stück.

@@ -18,6 +18,7 @@ Die wichtigsten Kernaussagen:
     </figure>
     <ul>
       <li>Vor allem für die Wärmestromdichte: Sie braucht ein feineres Netz als der Wärmeverlust</li>
+      <li>Ausnahme einspringende Ecke: Dort wächst die Wärmestromdichte mit jedem Halbieren weiter, einen Grenzwert gibt es nicht</li>
     </ul>
   </div>
 

@@ -69,9 +69,10 @@ Drehachse und Schritt 3:
 
 ## 2 · Mit Hersteller und Ökodesign-Grenze vergleichen
 
-Der Hersteller gibt den **Bereitschaftswärmeaufwand** an: 2,32 kWh in 24 h,
-also 97 W. Für Speicher bis 2000 l schreibt die Ökodesign-Verordnung der EU
-(814/2013) eine Grenze vor:
+Der Hersteller gibt den **Bereitschaftswärmeaufwand** an: 2,32 kWh in 24 h.
+Als Leistung ist das der Warmhalteverlust $S$ = 2320 Wh / 24 h = 97 W. Für
+Speicher bis 2000 l schreibt die Ökodesign-Verordnung der EU (814/2013) eine
+Grenze vor:
 
 $$
 S < 16{,}66 + 8{,}33 \cdot V^{0{,}4} = 16{,}66 + 8{,}33 \cdot 800^{0{,}4} = 137\ \mathrm{W}
@@ -88,21 +89,24 @@ Im Vergleich:
   zusätzlich Wärme.
 - **Gegen die Grenze:** Der Speicher liegt weit darunter.
 
-### Darf der Speicher mit 60 mm Dämmung verkauft werden?
+### Bleibt der Speicher mit 60 mm Dämmung im Modell unter der Grenze?
 
 Die Dämmung kostet Geld und Platz. Rechnen Sie den Speicher mit **60 mm
 Dämmung überall** (Mantel, Deckel und Boden): Rechteck dann **455 × 1752** mm,
 die drei Linien je **60 mm** von Unterkante, Oberkante und rechter Kante.
+Dazu im Projektmenü die Analyse duplizieren (`Rechtsklick` auf die Kopfzeile →
+`Duplicate`), in der Kopie die Skizze neu zeichnen und in Mechanical Temperatur
+und Konvektion wieder auf die Kanten legen.
 
 <div class="multiple-choice-question" data-correct="A" data-points="5" data-attempts="1">
   <div class="mc-options">
     <div class="mc-option" data-value="A">
       <input type="radio" id="p3psa" name="p3ps">
-      <label for="p3psa">Ja, der Wärmeverlust bleibt unter 137 W</label>
+      <label for="p3psa">Ja, im Modell bleibt der Wärmeverlust unter 137 W</label>
     </div>
     <div class="mc-option" data-value="B">
       <input type="radio" id="p3psb" name="p3ps">
-      <label for="p3psb">Nein, der Wärmeverlust liegt über 137 W</label>
+      <label for="p3psb">Nein, schon im Modell liegt er über 137 W</label>
     </div>
   </div>
 </div>
@@ -112,7 +116,8 @@ die drei Linien je **60 mm** von Unterkante, Oberkante und rechter Kante.
 
 ### Lösung
 
-- Mit 60 mm Dämmung verliert der Speicher rund **134 W**, knapp weniger als die erlaubten 137 W: Er darf so verkauft werden
-- Die Grenze erreicht der Speicher bei rund 58 mm Dämmung überall. Der Hersteller nutzt 120 mm am Mantel und liegt damit weit darunter
+- Mit 60 mm Dämmung verliert der Speicher im Modell rund **134 W**, nur knapp weniger als die erlaubten 137 W. Im Modell erreicht er die Grenze bei rund 58 mm Dämmung überall
+- **Für den Verkauf reicht das nicht:** Das Modell liegt rund 20 % unter dem Herstellerwert, weil Anschlüsse und Boden fehlen. Grob hochgerechnet verliert der echte Speicher mit 60 mm rund 170 W, mehr als erlaubt
+- Der Hersteller nutzt 120 mm am Mantel und liegt damit weit unter der Grenze
 
 </div>

@@ -36,13 +36,13 @@ Rohr je Meter, und stimmt das mit dem 3D-Stück überein?
     2. `Rectangle` am Ursprung ansetzen und nach rechts unten aufziehen: **3000 × 3000** mm
     3. Mit `Line` vom Ursprung **900 mm** nach unten: Das Ende ist die Rohrachse
     4. Dort zwei Kreise, Ø **193,6** und Ø **114,3** mm, dann `End Sketch Editing`
-    5. Den linken Teil des Kreisrings und den Kreis in der Mitte mit `Strg` anklicken, `Rechtsklick → Delete`
-    6. **Neu:** den halben Kreisring anklicken, `Rechtsklick → Cut`, ins Leere `Rechtsklick → Paste`
+    5. Die Kreisteile links des Rechtecks und die Fläche im kleinen Halbkreis mit `Strg` anklicken, `Rechtsklick → Delete`
+    6. **Neu:** den halben Kreisring mit Cut und Paste zur eigenen Fläche machen (roter Kasten unten)
     7. Die beiden Flächen mit `F2` umbenennen in **Erdreich** und **Daemmung**, `Design1` anklicken, bei **Share Topology** `Share`
 
 !!! danger "Neu: Die Dämmung mit Cut und Paste zur eigenen Fläche machen"
-    Nach `End Sketch Editing` gehören alle Flächen zu **einer** Fläche im
-    Strukturbaum, Erdreich und Dämmung bekämen dasselbe Material. Deshalb den
+    Nach `End Sketch Editing` steht im Strukturbaum nur **eine** Fläche:
+    Erdreich und Dämmung sind Teilflächen davon und bekämen dasselbe Material. Deshalb den
     halben Kreisring anklicken, `Rechtsklick → Cut` und ins Leere
     `Rechtsklick → Paste`. Danach stehen im Strukturbaum **zwei** Flächen.
 
@@ -68,8 +68,8 @@ Betrag eingeben.
 ### Zum Nachdenken: Warum nicht einfach den PE-Mantel zur Dämmung zählen?
 
 Im Modell fehlen Stahlrohr und PE-Mantel. Ein naheliegender Gedanke wäre, den
-3,2 mm dicken PE-Mantel der Dämmung zuzuschlagen, also den Ring bis Ø 200 mm
-zu zeichnen.
+3,2 mm dicken PE-Mantel (λ = 0,4 W/(m·K), PUR 0,027 W/(m·K)) der Dämmung
+zuzuschlagen, also den Ring bis Ø 200 mm zu zeichnen.
 
 <div class="multiple-choice-question" data-correct="A" data-points="5" data-attempts="1">
   <div class="mc-options">
@@ -93,8 +93,8 @@ zu zeichnen.
 ### Lösung
 
 - **Reaktion an der Innenkante:** −9,74 W, der Betrag gilt für die halbe Scheibe mit 1000 mm Dicke
-- **Wärmeverlust:** 2 · 9,74 = **19,5 W/m**, derselbe Wert wie im 3D-Stück (19,46 W). Das Halbmodell braucht dafür mit 50 mm nur rund 3 600 Elemente. Mit lokal 10 mm im Dämmring wie im Beispiel zur Vernetzung kommen 2 · 9,732 = 19,46 W/m und an der Innenfläche höchstens 54,39 W/m² heraus, im 3D-Stück 19,46 W und 54,44 W/m²
-- **Handrechnung:** 19,6 W/m, 0,6 % mehr. Sie nimmt das Erdreich unendlich ausgedehnt an, das Modell ist 6 m × 3 m groß (Rechnung unten)
+- **Wärmeverlust:** 2 · 9,74 = **19,5 W/m**, derselbe Wert wie im 3D-Stück (19,46 W). Das Halbmodell braucht dafür mit 50 mm nur rund 3 600 Elemente. Mit lokal 10 mm im Dämmring wie im Beispiel zur Vernetzung kommen 2 · 9,732 = 19,46 W/m und an der Innenkante höchstens 54,39 W/m² heraus, im 3D-Stück 19,46 W und 54,44 W/m²
+- **Handrechnung:** 19,6 W/m, 0,6 % mehr. Sie nimmt das Erdreich unendlich ausgedehnt an, das Modell ist 6000 × 3000 mm groß (Rechnung unten)
 - **PE-Mantel:** Er ist dünn und leitet mit λ = 0,4 W/(m·K) fast 15-mal besser als PUR. Als PUR gerechnet, wird aus 3,2 mm gut leitendem Kunststoff 3,2 mm Dämmung: Der Wärmeverlust sinkt auf 18,5 W/m, rund 5 % zu wenig. Den Platz einer weggelassenen Schicht übernimmt deshalb das Nachbarmaterial, das ihr in der Wärmeleitfähigkeit näher kommt, hier das Erdreich
 
 </div>

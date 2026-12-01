@@ -12,7 +12,7 @@ erst das Modell, dann drei Arten zu verfeinern, nach jeder die Kontrolle.
 ## Gegeben
 
 <figure style="text-align:center;">
-  <img src="../../images/p3_fernwaermerohr.excalidraw.png" alt="Bodenblock 6 m mal 3 m mit dem Fernwärmerohr 0,9 m unter der Oberfläche, rechts das Rohr im Modell vergrößert" class="no-lightbox">
+  <img src="../../images/p3_fernwaermerohr.excalidraw.png" alt="Bodenblock 6000 mm mal 3000 mm mit dem Fernwärmerohr 900 mm unter der Oberfläche, rechts das Rohr im Modell vergrößert" class="no-lightbox">
 </figure>
 
 - **3D-Stück** 1000 mm lang: Der Wärmestrom in W ist der Wärmeverlust je Meter Rohr
@@ -37,7 +37,7 @@ Das 3D-Stück einmal aufbauen, die Randbedingungen setzen und lösen.
 
 ??? tip "Hilfe: Material, Randbedingungen und Ergebnisse"
     1. Material **Erdreich** mit **1** und **Daemmung** mit **0,027** W m⁻¹ C⁻¹ anlegen und den Körpern zuweisen
-    2. Die **Innenfläche** der Dämmung mit **80** °C, die **Oberseite** des Erdreichs mit **10** °C. Alle anderen Flächen bleiben adiabat, auch die Stirnflächen: Längs fließt keine Wärme
+    2. Die **Innenfläche** der Dämmung mit **80** °C, die **Oberseite** des Erdreichs mit **10** °C: die Fläche 900 mm über der Rohrachse, in der Skizze die Oberkante (in Mechanical liegt sie je nach Ansicht seitlich). Alle anderen Flächen bleiben adiabat, auch die beiden Stirnflächen: Längs fließt keine Wärme
     3. `Rechtsklick Solution (A6) → Insert → Probe → Reaction` an der Temperatur 80 °C
     4. Auswahlfilter `Face`, die **Innenfläche** der Dämmung anklicken, `Rechtsklick Solution (A6) → Insert → Thermal → Total Heat Flux`. Nach dem Lösen steht der größte Wert als **Maximum** im Detailfenster
 
@@ -58,9 +58,10 @@ Das 3D-Stück einmal aufbauen, die Randbedingungen setzen und lösen.
 
     Δ ist die Änderung zum Netz davor (siehe [Theorie](../Vernetzung.md#netzstudie-halbieren-bis-sich-nichts-mehr-andert)). ANSYS zeigt die Reaktion je nach Fläche mit Vorzeichen, hier steht der Betrag.
 
-    Schon mit 200 mm ändert sich der Wärmeverlust nicht mehr, die Wärmestromdichte
-    nur um 0,6 %. Global 50 mm rechnet lange und ändert nichts: Feiner geht es
-    deshalb nur noch lokal.
+    Von 200 auf 100 mm ändert sich der Wärmeverlust nicht und die Wärmestromdichte
+    nur um 0,6 %: Nach dem 1-%-Kriterium reicht das Netz schon. Global 50 mm
+    rechnet lange und ändert nichts. Feiner vernetzt man deshalb nur noch lokal,
+    wie in den nächsten Schritten.
 
 ## 3 · Lokal im Dämmring verfeinern: 20 mm
 
@@ -71,13 +72,12 @@ Das 3D-Stück einmal aufbauen, die Randbedingungen setzen und lösen.
 - Global bleibt **100 mm**
 - `Rechtsklick Mesh → Clear Generated Data`
 - Auswahlfilter `Body`, den Körper **Daemmung** anklicken, `Rechtsklick Mesh → Insert → Sizing`
-- Im `Detailfenster` bei **Element Size** **20 mm** (0,02 m) eintragen, lösen und ablesen
+- Im `Detailfenster` bei **Element Size** **20 mm** (0,02 m) eintragen, lösen und ablesen. Im 40 mm dicken Dämmring vernetzt ANSYS schon von selbst feiner als 100 mm, deshalb gleich 20 mm
 
 !!! check "Checkpoint: Diese Werte sollten herauskommen"
     | Netz | Reaktion Innenfläche (80 °C) in W | Δ | Wärmestromdichte Innenfläche max. in W/m² | Δ |
     |---|---|---|---|---|
     | lokal 20 mm | 19,465 | 0,0 % | 54,204 | 0,3 % |
-    | lokal 10 mm, nur zum Vergleich | 19,464 | 0,0 % | 54,44 | 0,4 % |
 
     Bei lokal 20 mm ist Δ die Änderung gegen global 100 mm. Lokal 10 mm rechnet
     sehr lange. Wie es trotzdem schnell geht, zeigt der nächste Schritt.
@@ -97,7 +97,7 @@ rechnet auch lokal 10 mm schnell.
 
 ### Betrag der Reaktion an der Innenfläche (80 °C) in W
 
-<div class="numeric-question" data-answer="19.46" data-tolerance="0.2" data-points="5" data-attempts="5" data-hints="Reaction Probe an der Temperatur 80 °C ablesen, den Betrag eingeben; Stück 1000 mm lang, beide Körper gleich lang?; Nur Innenfläche 80 °C und Oberseite 10 °C, alle anderen Flächen ohne Randbedingung?">
+<div class="numeric-question" data-answer="19.46" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="Reaction Probe an der Temperatur 80 °C ablesen, den Betrag eingeben; Stück 1000 mm lang, beide Körper gleich lang?; Nur Innenfläche 80 °C und Oberseite 10 °C, alle anderen Flächen ohne Randbedingung?">
 </div>
 
 ### Wärmestromdichte max. an der Innenfläche in W/m²
@@ -130,8 +130,8 @@ rechnet auch lokal 10 mm schnell.
 
 <!-- Nach dem Klicktest mit den ANSYS-Werten belegen -->
 - **Wärmeverlust 19,5 W/m:** Er ändert sich zwischen den Netzen gar nicht, denn er ist eine Summe über die ganze Innenfläche
-- **Wärmestromdichte innen rund 54 W/m²:** Sie ändert sich von 200 auf 100 mm um 0,6 %, danach kaum noch. Hier reicht also schon das grobe Netz: ANSYS vernetzt den gekrümmten Dämmring von selbst feiner, und die Elemente mit Mittelknoten treffen das Temperaturfeld im Ring gut. Erst die Netzstudie zeigt, dass es reicht
-- **Längs 5 Teile:** Beide Ergebnisse bleiben wie mit lokal 10 mm, das Netz hat aber nur noch 5 statt 100 Lagen (`Mesh → Statistics`) und rechnet viel schneller. Längs ändert sich die Temperatur nicht, dort reichen wenige Elemente. Und reicht längs ein Element, kann man gleich eben in 2D rechnen: Teil 2
+- **Wärmestromdichte innen rund 54 W/m²:** Sie ändert sich von 200 auf 100 mm um 0,6 %, danach nur noch um wenige Promille, mal nach oben, mal nach unten. Hier reicht also schon das grobe Netz: ANSYS vernetzt den gekrümmten Dämmring von selbst feiner, und die Elemente mit Mittelknoten (ANSYS setzt von selbst auch in die Mitte jeder Kante einen Knoten) treffen das Temperaturfeld im Ring gut. Erst die Netzstudie zeigt, dass es reicht
+- **Längs 5 Teile:** Beide Ergebnisse bleiben wie mit lokal 10 mm ohne Einteilung (19,464 W und 54,44 W/m²). Das Netz hat aber längs nur noch 5 statt 100 Lagen, also viel weniger Elemente (`Mesh` anklicken, im Detailfenster unter **Statistics**), und rechnet viel schneller. Längs ändert sich die Temperatur nicht, dort reichen wenige Elemente. Und reicht längs ein Element, kann man gleich eben in 2D rechnen: Teil 2
 - **Kontrolle von Hand:** $\dot q = \dot Q' / (2\pi\,r_i) = 19{,}5 / (2\pi \cdot 0{,}05715) \approx 54\ \mathrm{W/m^2}$, gleichmäßig auf den Umfang verteilt. Oben, wo der Weg zur Oberfläche kürzer ist, liegt der Höchstwert etwas darüber
     - $\dot q$: Wärmestromdichte an der Innenfläche in W/m²
     - $\dot Q'$: Wärmeverlust je Meter Rohr in W/m
@@ -139,5 +139,5 @@ rechnet auch lokal 10 mm schnell.
 
 </div>
 
-Weiter mit Teil 2: Dasselbe Rohr geht [eben in 2D](Fernwaermerohr_2D.md) mit
-viel weniger Elementen.
+Weiter mit Teil 2: [Abstraktion](../01_Grundlagen/Abstraktionen.md). Danach geht
+dasselbe Rohr [eben in 2D](Fernwaermerohr_2D.md) mit viel weniger Elementen.
