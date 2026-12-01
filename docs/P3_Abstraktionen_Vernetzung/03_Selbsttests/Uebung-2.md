@@ -106,9 +106,15 @@ bleibt wie in a).
 ### d) Optional: tiefste Temperatur der Innenoberfläche $T_{si}$ ohne Trennung in °C
 
 Wie in [Praktikum 1, Übung 2](../../P1_Einfuehrung/03_Selbsttests/Uebung-2.md)
-prüft DIN 4108-2 den Mindestwärmeschutz an der kältesten Stelle innen, mit
-$R_{si} = 0{,}25\ \mathrm{m^2\,K/W}$, also innen
-$\alpha_i = 4\ \mathrm{W/(m^2\,K)}$:
+prüft DIN 4108-2 den Mindestwärmeschutz an der kältesten Stelle innen.
+
+!!! warning "Neu rechnen: innen 4 statt 7,7 W/(m²·°C)"
+    Für diesen Nachweis gilt innen $R_{si} = 0{,}25\ \mathrm{m^2\,K/W}$ statt 0,13, also
+    $\alpha_i = 4\ \mathrm{W/(m^2\,K)}$. Die Analyse ohne Trennung duplizieren, in der Kopie
+    bei der Konvektion innen **Film Coefficient 4** eintragen, lösen und dann die tiefste
+    Temperatur auf den vier Kanten zum Raum ablesen.
+
+Bewertet wird mit dem Temperaturfaktor:
 
 $$
 f_{Rsi} = \frac{T_{si} - T_e}{T_i - T_e} \ge 0{,}70
