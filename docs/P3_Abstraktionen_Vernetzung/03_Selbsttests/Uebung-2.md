@@ -75,6 +75,8 @@ thermische Trennung?
 
 ## Gesucht
 
+Den Wärmestrom als Betrag eingeben: ANSYS zeigt die Reaktion je nach Richtung mit Minus.
+
 ### a) Ohne Trennung: Wärmestrom an den Innenflächen in W/m
 
 <div class="numeric-question" data-answer="35.86" data-tolerance="0.7" data-points="5" data-attempts="5" data-hints="Reaction Probe der Konvektion innen ablesen; Vier Kanten in innen, fünf Kanten in aussen, die Schnitte ohne Randbedingung?; Dämmkörper in a) aus Stahlbeton?; Dicke 1000 mm bei allen sieben Flächen?">

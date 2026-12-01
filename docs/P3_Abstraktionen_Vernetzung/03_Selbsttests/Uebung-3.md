@@ -62,12 +62,14 @@ und was bringt eine Dämmkappe?
 
 ## Gesucht
 
+Wärmeströme als Betrag eingeben: An der Temperatur 80 °C zeigt ANSYS die Reaktion mit Minus.
+
 ### a) Gedämmtes Rohr ohne Flansch: Wärmeverlust je Meter von Hand in W/m
 
 <div class="numeric-question" data-answer="12.92" data-tolerance="0.2" data-points="5" data-attempts="5" data-hints="Dämmung als Hohlzylinder: ln(r_a/r_i)/(2π λ) mit r_a = 0,08015 m und r_i = 0,03015 m; außen: 1/(α · 2π r_a); 60 K durch die Summe der Widerstände teilen, das Stahlrohr trägt nichts bei">
 </div>
 
-### b) Mit ungedämmtem Flansch: Reaktion an der Temperatur 80 °C in W
+### b) Mit ungedämmtem Flansch: Betrag der Reaktion an der Temperatur 80 °C in W
 
 <div class="numeric-question" data-answer="35.03" data-tolerance="0.5" data-points="5" data-attempts="5" data-hints="Reaction Probe der Temperatur ablesen; 2D Behavior Axisymmetric?; Konvektion auf allen fünf Außenkanten, Symmetrieebene und Schnitt ohne Randbedingung?">
 </div>

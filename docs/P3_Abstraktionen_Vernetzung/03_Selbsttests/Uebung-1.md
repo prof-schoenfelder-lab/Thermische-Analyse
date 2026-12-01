@@ -61,6 +61,8 @@ man es als Halbmodell rechnen?
 
 ## Gesucht
 
+Wärmeverluste als Betrag eingeben: Am Vorlauf und am Rücklauf zeigt ANSYS die Reaktion mit Minus.
+
 ### a) Vorlauf: Wärmeverlust in W/m
 
 <div class="numeric-question" data-answer="18.55" data-tolerance="0.4" data-points="5" data-attempts="5" data-hints="Reaction Probe der Temperatur am Vorlauf ablesen; Dicke 1000 mm bei allen drei Flächen?; Vorlauf links mit 80 °C, Rücklauf rechts mit 50 °C, Oberfläche 10 °C?">
