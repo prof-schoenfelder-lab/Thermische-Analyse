@@ -16,49 +16,23 @@ man es als Halbmodell rechnen?
   <img src="../../images/p3_vor_ruecklauf.excalidraw.png" alt="Bodenblock 6 m mal 3 m mit zwei Rohren 0,9 m unter der Oberfläche, rechts vergrößert Vorlauf 80 °C und Rücklauf 50 °C mit 100 mm Abstand" class="no-lightbox">
 </figure>
 
-- **Dicke** 1000 mm wie im [Beispiel eben](../02_Vorzeigebeispiel/Fernwaermerohr_2D.md): Das Ergebnis gilt je Meter
+- **Eben (2D)** wie im [Beispiel eben](../02_Vorzeigebeispiel/Fernwaermerohr_2D.md), mit den [drei Schritten für 2D](../01_Grundlagen/Abstraktionen.md#2d-in-ansys-drei-schritte): Skizze in der x-y-Ebene, Analysis Type 2D, Plane Stress mit **Thickness 1000 mm**. Das Ergebnis gilt je Meter
 - **Netz** global 50 mm
 
 ## Hinweise
 
-<div class="steps" markdown="1" data-anleitung="nein">
+??? tip "Hilfe: Geometrie erstellen"
+    ![Skizze in SpaceClaim in der x-y-Ebene: Rechteck 6000 × 3000 vom Mittelpunkt am Ursprung, Hilfslinie 900 mm von der Mitte der Oberkante nach unten, von dort je 150 mm nach links und rechts zu den Rohrachsen mit je zwei Kreisen; im Ausschnitt um die Rohre die Hilfslinien löschen, die Kreise in der Mitte entfernen und beide Kreisringe mit Cut und Paste zur eigenen Fläche machen](../../images/p3_u1_geometrie.excalidraw.png){ .no-lightbox .off-glb }
 
-  <div class="step">
-    <p class="step-title" role="heading" aria-level="2">Zwei Rohre zeichnen</p>
-    <ul>
-      <li>Neue Analyse wie im Beispiel eben: Material, Skizze in der x-y-Ebene, <strong>Analysis Type</strong> <code>2D</code>, Dicke 1000 mm</li>
-      <li><code>Rectangle</code> mit Option: <strong>vom Mittelpunkt</strong> (<code>Define rectangle from center</code>) am Ursprung ansetzen: <strong>6000 × 3000</strong> mm</li>
-      <li>Mit <code>Line</code> von der Mitte der Oberkante eine Hilfslinie <strong>900 mm</strong> nach unten: Ihr Ende liegt in der Mitte zwischen den Rohren</li>
-      <li>Von dort je eine Hilfslinie <strong>150 mm</strong> nach links und nach rechts, an ihren Enden je zwei Kreise Ø <strong>114,3</strong> und <strong>193,6</strong> mm</li>
-      <li>Alle Hilfslinien löschen, dann <code>End Sketch Editing</code> und beide Flächen innerhalb Ø 114,3 mm löschen: Es bleiben das Erdreich und zwei Dämmringe</li>
-      <li>Die Dämmringe als eigene Fläche wie im Beispiel eben: beide mit <code>Strg</code> anklicken, <code>Rechtsklick → Cut</code>, ins Leere <code>Rechtsklick → Paste</code>, dann bei <strong>Share Topology</strong> <code>Share</code></li>
-    </ul>
-  </div>
+    1. `Rectangle` mit Option: **vom Mittelpunkt** (`Define rectangle from center`) am Ursprung ansetzen: **6000 × 3000** mm
+    2. Mit `Line` von der Mitte der Oberkante eine Hilfslinie **900 mm** nach unten: Ihr Ende liegt in der Mitte zwischen den Rohren
+    3. Von dort je eine Hilfslinie **150 mm** nach links und nach rechts, an ihren Enden je zwei Kreise Ø **193,6** und Ø **114,3** mm
+    4. Alle Hilfslinien löschen, dann `End Sketch Editing`
+    5. Beide Kreise in der Mitte mit `Strg` anklicken, `Rechtsklick → Delete`
+    6. Beide Kreisringe mit `Strg` anklicken, `Rechtsklick → Cut`, ins Leere `Rechtsklick → Paste`: eigene Fläche wie im Beispiel eben
+    7. `Design1` anklicken, bei **Share Topology** `Share`
 
-  <div class="step">
-    <p class="step-title" role="heading" aria-level="2">Die beiden Innenkanten auseinanderhalten</p>
-    <ul>
-      <li>Beide Innenkanten haben denselben Radius. Die Named Selection braucht deshalb eine zweite Zeile im Worksheet, die nach der Lage filtert</li>
-      <li><strong>Vorlauf innen:</strong> Zeile 1 <code>Add</code>, <code>Edge</code>, <code>Radius</code>, <strong>0,05715</strong> m (57,15 mm); Zeile 2 <code>Filter</code>, <code>Edge</code>, <code>Location X</code>, <code>Less Than</code>, <strong>0</strong></li>
-      <li><strong>Ruecklauf innen:</strong> genauso, in Zeile 2 <code>Greater Than</code></li>
-      <li>Unter <strong>Statistics</strong> steht bei beiden <strong>1</strong> Kante</li>
-    </ul>
-  </div>
-
-  <div class="step">
-    <p class="step-title" role="heading" aria-level="2">b) und d) Halbmodell</p>
-    <ul>
-      <li>Die Analyse duplizieren: <code>Rechtsklick</code> auf die Kopfzeile der Analyse → <code>Duplicate</code></li>
-      <li>In der Kopie in SpaceClaim mit <code>Line</code> eine senkrechte Linie durch den Ursprung ziehen, von der Oberkante bis zur Unterkante, dann <code>End Sketch Editing</code>: Die Linie teilt die Flächen wie im <a href="../../02_Vorzeigebeispiel/Fernwaermerohr_2D/">Beispiel eben</a></li>
-      <li>Die Flächen <strong>rechts</strong> der Linie löschen, also die rechte Hälfte des Erdreichs und den Rücklauf</li>
-      <li>In Mechanical Thickness und Material der Flächen prüfen, <code>Rechtsklick Named Selections → Generate Named Selections</code>, die Temperatur des Rücklaufs unterdrücken (<code>Rechtsklick → Suppress</code>)</li>
-      <li>Die Symmetrielinie bekommt keine Randbedingung</li>
-    </ul>
-  </div>
-
-</div>
-
-<!-- Klicktest: Cut und Paste beider Dämmringe auf einmal (eigene Fläche, Material PUR zuweisbar?); Filter-Zeile mit Location X im Worksheet prüfen; Sollwerte aus tools/sollwerte/p3_vor_ruecklauf.py (Abstand der Mantelrohre 100 mm), durch die ANSYS-Werte ersetzen -->
+<!-- Klicktest: Cut und Paste beider Dämmringe auf einmal (eigene Fläche, Material PUR zuweisbar?); Sollwerte aus tools/sollwerte/p3_vor_ruecklauf.py (Abstand der Mantelrohre 100 mm), durch die ANSYS-Werte ersetzen -->
 
 ## Gesucht
 
@@ -71,7 +45,7 @@ Wärmeverluste als Betrag eingeben: Am Vorlauf und am Rücklauf zeigt ANSYS die 
 
 ### a) Rücklauf: Wärmeverlust in W/m
 
-<div class="numeric-question" data-answer="9.45" data-tolerance="0.25" data-points="5" data-attempts="5" data-hints="Reaction Probe der Temperatur am Rücklauf ablesen; Named Selection Ruecklauf innen mit Location X größer 0?">
+<div class="numeric-question" data-answer="9.45" data-tolerance="0.25" data-points="5" data-attempts="5" data-hints="Reaction Probe der Temperatur am Rücklauf ablesen; 50 °C an der Innenkante des rechten Rohrs?">
 </div>
 
 ### Darf man das Rohrpaar als Halbmodell rechnen, mit der Symmetrielinie in der Mitte zwischen den Rohren?
@@ -93,12 +67,7 @@ Wärmeverluste als Betrag eingeben: Am Vorlauf und am Rücklauf zeigt ANSYS die 
   </div>
 </div>
 
-### b) Zur Probe: Halbmodell mit dem Vorlauf, Wärmeverlust verdoppelt, in W/m
-
-<div class="numeric-question" data-answer="35.64" data-tolerance="0.7" data-points="5" data-attempts="5" data-hints="Linke Hälfte mit dem Vorlauf behalten, Temperatur am Rücklauf unterdrückt; Symmetrielinie ohne Randbedingung; Reaktion am Vorlauf mal 2">
-</div>
-
-### c) Um wie viel Prozent verliert das Rohrpaar weniger Wärme als zwei einzeln verlegte Rohre?
+### b) Um wie viel Prozent verliert das Rohrpaar weniger Wärme als zwei einzeln verlegte Rohre?
 
 Ein einzeln verlegtes Rohr verliert bei 80 °C 19,5 W/m (Beispiel eben).
 Sein Wärmeverlust ist proportional zur Differenz zwischen Rohrtemperatur und
@@ -107,22 +76,13 @@ Oberflächentemperatur (10 °C).
 <div class="numeric-question" data-answer="8.5" data-tolerance="1" data-points="5" data-attempts="5" data-hints="Einzelner Rücklauf: 19,5 W/m mal 40 K / 70 K; Summe der Einzelrohre mit der Summe aus a) vergleichen; Ergebnis in Prozent der Einzelrohre">
 </div>
 
-### d) Optional: Halbmodell mit der Mitteltemperatur 65 °C, Wärmeverlust verdoppelt, in W/m
-
-<div class="numeric-question" data-answer="28.0" data-tolerance="0.5" data-points="5" data-attempts="5" data-hints="Halbmodell aus b), am Vorlauf 65 °C statt 80 °C; Reaktion am Vorlauf mal 2; mit der Summe aus a) vergleichen">
-</div>
-
 <div class="solution-images" markdown="1">
 
 ### Lösung
 
 - a) Vorlauf **18,6 W/m**, Rücklauf **9,5 W/m**, zusammen 28,0 W/m. Eine Handrechnung für Rohrpaare nach EN 13941 ergibt 28,5 W/m
 - **Kein Halbmodell:** Symmetrie verlangt spiegelbildliche Geometrie, Material **und** Randbedingungen. Hier hat das rechte Rohr 50 statt 80 °C
-- b) Das Halbmodell rechnet zwei Vorläufe nebeneinander: 2 · 17,8 = **35,6 W/m**, 27 % zu viel
-- c) Einzeln verlegt verliert der Rücklauf 19,5 · 40/70 = 11,1 W/m, beide Rohre zusammen 30,6 W/m. Das Paar verliert **8 % weniger**: Jedes Rohr wärmt das Erdreich um das andere an. Der Vorlauf verliert 18,6 statt 19,5 W/m, der Rücklauf 9,5 statt 11,1 W/m
-- d) Mit 65 °C trifft das Halbmodell die Summe aus a): 2 · 14,0 = **28,0 W/m**. Wenn die Wärmeleitfähigkeit nicht von der Temperatur abhängt, lassen sich Temperaturfelder addieren. Das Feld mit 80 und 50 °C ist dann die Summe aus zwei Feldern:
-    - beide Rohre 65 °C, Oberfläche 10 °C: symmetrisch, das Halbmodell ist erlaubt
-    - Vorlauf +15 K, Rücklauf −15 K, Oberfläche 0 K: Die Wärme fließt vom Vorlauf zum Rücklauf, an der Oberfläche kommt netto nichts an
-- Für die Summe zählt deshalb nur das erste Feld. Wie sich der Verlust auf Vorlauf und Rücklauf aufteilt, zeigt das Halbmodell aber nicht. Hersteller geben den Verlust eines Rohrpaars deshalb für die Mitteltemperatur an
+- Ein Halbmodell mit dem Vorlauf würde zwei Vorläufe nebeneinander rechnen: 2 · 17,8 = 35,6 W/m, 27 % zu viel
+- b) Einzeln verlegt verliert der Rücklauf 19,5 · 40/70 = 11,1 W/m, beide Rohre zusammen 30,6 W/m. Das Paar verliert **8 % weniger**: Jedes Rohr wärmt das Erdreich um das andere an. Der Vorlauf verliert 18,6 statt 19,5 W/m, der Rücklauf 9,5 statt 11,1 W/m
 
 </div>
