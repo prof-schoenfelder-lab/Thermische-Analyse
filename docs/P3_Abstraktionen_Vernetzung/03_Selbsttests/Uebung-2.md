@@ -72,6 +72,10 @@ Das ist der Wärmestrom, der vom Raum durch Wand und Platte nach außen fließt,
 $\psi_e$ ist der Zuschlag der Wärmebrücke zur ungestörten Wand (siehe
 [Wärmebrücken](../01_Grundlagen/Waermebruecken.md#langenbezogener-warmedurchgangskoeffizient)):
 
+<figure style="text-align:center;">
+  <img src="../../images/p3_psi_prinzip.excalidraw.png" alt="Links das 2D-Modell mit Balkonplatte, durch die zusätzlich Wärme fließt, rechts die ungestörte Wand mit derselben Höhe l außen gemessen; psi ist der Leitwert des 2D-Modells minus U mal l" class="no-lightbox">
+</figure>
+
 $$
 \psi_e = \frac{\dot Q'}{T_i - T_e} - U\,l
 $$
