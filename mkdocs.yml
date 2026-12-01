@@ -200,11 +200,8 @@ nav:
                       - Beispiel: P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr.md
               - 2 · ABSTRAKTION:
                       - Theorie: P3_Abstraktionen_Vernetzung/01_Grundlagen/Abstraktionen.md
-                      - Fernwärmerohr in 2D:
-                              - 1 · Modell: P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/01-modell.md
-                              - 2 · Randbedingungen: P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/02-randbedingungen.md
-                              - 3 · Lösen und Auswerten: P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/03-auswertung.md
-                      - Pufferspeicher rotationssymmetrisch: P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Pufferspeicher.md
+                      - "Beispiel: Fernwärmerohr in 2D": P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr_2D.md
+                      - "Beispiel: Pufferspeicher": P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Pufferspeicher.md
               - SELBSTTESTS:
                       - Einleitung: P3_Abstraktionen_Vernetzung/03_Selbsttests/Einleitung.md
                       - Übung 1: P3_Abstraktionen_Vernetzung/03_Selbsttests/Uebung-1.md

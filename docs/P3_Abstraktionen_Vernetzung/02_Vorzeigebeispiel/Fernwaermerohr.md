@@ -139,5 +139,5 @@ rechnet auch lokal 10 mm schnell.
 
 </div>
 
-Weiter mit Teil 2: Dasselbe Rohr geht [in 2D](Fernwaermerohr/01-modell.md) mit
+Weiter mit Teil 2: Dasselbe Rohr geht [in 2D](Fernwaermerohr_2D.md) mit
 viel weniger Elementen.

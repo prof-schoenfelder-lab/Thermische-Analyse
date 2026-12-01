@@ -106,6 +106,6 @@ einzelnen Stab zeigt es nicht. So rechnet
 Trennung.
 
 **Selbst rechnen:** das
-[Fernwärmerohr als 2D-Halbmodell](../02_Vorzeigebeispiel/Fernwaermerohr/01-modell.md)
+[Fernwärmerohr als 2D-Halbmodell](../02_Vorzeigebeispiel/Fernwaermerohr_2D.md)
 und den [Pufferspeicher](../02_Vorzeigebeispiel/Pufferspeicher.md)
 rotationssymmetrisch.

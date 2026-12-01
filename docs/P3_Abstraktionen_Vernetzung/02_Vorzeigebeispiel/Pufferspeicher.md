@@ -1,17 +1,15 @@
 ---
-title: Pufferspeicher rotationssymmetrisch
+title: "Beispiel: Pufferspeicher rotationssymmetrisch"
+icon: material/help-box
 ---
 
-# Pufferspeicher: rotationssymmetrisch rechnen
-
-<div class="task-banner" markdown>
-🎯 **Jetzt:** einen Pufferspeicher rotationssymmetrisch rechnen und seinen Wärmeverlust mit dem Herstellerwert und der Ökodesign-Grenze vergleichen
-</div>
+# Beispiel: Pufferspeicher rotationssymmetrisch
 
 Ein Pufferspeicher hält heißes Wasser für die Heizung vor. Über die Dämmung
 verliert er laufend Wärme an den Raum. Der Speicher ist ein Zylinder: Alles,
 was ihn ausmacht, liegt im **Halbschnitt** von der Achse bis zum Rand (siehe
-[Theorie](../01_Grundlagen/Abstraktionen.md#rotationssymmetrie)).
+[Theorie](../01_Grundlagen/Abstraktionen.md#rotationssymmetrie)). Wie viel
+Wärme verliert er, und hält er die Grenze der EU ein?
 
 ## Gegeben
 
@@ -20,7 +18,7 @@ was ihn ausmacht, liegt im **Halbschnitt** von der Achse bis zum Rand (siehe
 </figure>
 
 Vorbild ist ein Speicher mit 800 l aus dem Katalog eines Herstellers (Wolf
-BSH-800). Die Drehachse bekommt keine Randbedingung.
+BSH-800).
 
 !!! warning "Annahmen im Modell"
     - **Stahlwand weggelassen:** Sie leitet gut und ist dünn, wie das Stahlrohr beim Fernwärmerohr
@@ -30,10 +28,12 @@ BSH-800). Die Drehachse bekommt keine Randbedingung.
     - **Ohne Anschlüsse und Füße:** Die sitzen an einzelnen Stellen des Umfangs und lassen sich rotationssymmetrisch nicht abbilden
     - **Dämmung am Boden 100 mm:** Der Hersteller nennt keine Dicke, angenommen
 
-## Modell
+- **Drehachse** ohne Randbedingung, **Netz** global 10 mm
 
-Fast alles geht wie beim [Fernwärmerohr in 2D](Fernwaermerohr/01-modell.md).
-Neu ist nur, wie ANSYS den Halbschnitt versteht:
+## 1 · Modell aufbauen
+
+Fast alles geht wie beim [Fernwärmerohr in 2D](Fernwaermerohr_2D.md), auch
+die Skizze in der x-y-Ebene. Neu ist, wie ANSYS den Halbschnitt versteht:
 
 !!! danger "Neu: Die Drehachse ist immer die y-Achse"
     ANSYS dreht den Halbschnitt um die y-Achse. Der Querschnitt muss deshalb
@@ -42,26 +42,30 @@ Neu ist nur, wie ANSYS den Halbschnitt versteht:
 
 <!-- Klickanleitung nach dem Klicktest einfügen: <tutorial slug="p3-pufferspeicher"></tutorial> -->
 
-??? tip "Wie beim Fernwärmerohr in 2D: Material und Geometrie"
-    1. Neue Analyse, in **Engineering Data** das Material **Vlies** mit **0,038** W m⁻¹ C⁻¹ anlegen
-    2. In SpaceClaim die Skizze in die x-y-Ebene legen, zwei Rechtecke mit der linken Kante auf der **y-Achse**: außen von (0, −100) bis (515, 1732) mm, innen von (0, 0) bis (395, 1632) mm
-    3. `End Sketch Editing`, die innere Fläche (Wasser) löschen, die äußere umbenennen in **Daemmung**
-    4. Im Projektmenü **Analysis Type** `2D`, dann Mechanical öffnen
+??? tip "Hilfe: Geometrie erstellen"
+    ![Skizze in SpaceClaim in der x-y-Ebene: Rechteck 515 × 1832 mm vom Ursprung unten links auf der Drehachse, zwei waagerechte Linien über die ganze Breite 100 mm über der Unterkante und 100 mm unter der Oberkante, dazwischen eine senkrechte Linie 120 mm links der rechten Kante; so entstehen vier Flächen: Deckel, Mantel, Boden und das Wasser, das entfernt wird](../../images/p3_puffer_geometrie.excalidraw.png){ .no-lightbox .off-glb }
 
-??? tip "In Mechanical"
-    1. **Neu:** `Geometry` anklicken, bei **2D Behavior** `Axisymmetric` wählen
-    2. Fläche **Daemmung** mit **Vlies**, Netz global **10 mm** (0,01 m)
-    3. Auswahlfilter `Edge`, mit `Strg` die drei Kanten zum Wasser anklicken (Mantel, Deckel, Boden): `Insert → Temperature` **65** °C
-    4. Genauso die drei Außenkanten: `Insert → Convection`, **Film Coefficient** **8** W/(m²·°C), **Ambient Temperature** **20** °C
-    5. Lösen, Reaction Probe an der Temperatur 65 °C. **Neu:** Die Reaktion ist der Wärmeverlust des **ganzen** Speichers (360°)
+    1. Neue Analyse, in SpaceClaim die Skizze in die x-y-Ebene legen
+    2. `Rectangle` am Ursprung ansetzen und nach rechts oben aufziehen: **515 × 1832** mm
+    3. Mit `Line` zwei waagerechte Linien über die ganze Breite: **100 mm** über der Unterkante (Boden) und **100 mm** unter der Oberkante (Deckel)
+    4. Eine senkrechte Linie **120 mm** links der rechten Kante, von Linie zu Linie (Mantel), dann `End Sketch Editing`: vier Flächen
+    5. Die Fläche **Wasser** anklicken, `Rechtsklick → Delete`. Deckel, Mantel und Boden bleiben eine Fläche, sie mit `F2` umbenennen in **Daemmung**
 
-<!-- Wert aus tools/sollwerte/p3_pufferspeicher.py, im Klicktest durch den ANSYS-Wert ersetzen -->
+??? tip "Hilfe: Material, Randbedingungen und Ergebnis"
+    1. In **Engineering Data** das Material **Vlies** mit **0,038** W m⁻¹ C⁻¹ anlegen, im Projektmenü **Analysis Type** `2D`
+    2. **Neu:** in Mechanical `Geometry` anklicken, bei **2D Behavior** `Axisymmetric` wählen
+    3. Fläche **Daemmung** mit **Vlies**, Netz global **10 mm** (0,01 m)
+    4. Auswahlfilter `Edge`, mit `Strg` die drei Kanten zum Wasser anklicken (Deckel, Mantel, Boden): `Insert → Temperature` **65** °C
+    5. Die fünf Außenkanten (oben, unten und rechts in drei Teilen): `Insert → Convection`, **Film Coefficient** **8** W/(m²·°C), **Ambient Temperature** **20** °C
+    6. Lösen, Reaction Probe an der Temperatur 65 °C. **Neu:** Die Reaktion ist der Wärmeverlust des **ganzen** Speichers (360°)
+
+<!-- Wert aus tools/sollwerte/p3_pufferspeicher.py, im Klicktest durch den ANSYS-Wert ersetzen. Geometrie nach Felix' Bild vom 01.12.: Rechteck 515 × 1832 mm vom Ursprung, Linien bei y = 100 und y = 1732 mm über die ganze Breite und bei x = 395 mm dazwischen, Wasser entfernt (gleiches Modell wie im Sollwert-Skript, Wasser 395 × 1632 mm) -->
 !!! check "Checkpoint: Dieser Wert sollte herauskommen"
     | Größe | Wert |
     |---|---|
     | Reaktion Wasser (Wärmeverlust) | rund +85 W |
 
-## Vergleich mit Hersteller und Ökodesign-Grenze
+## 2 · Mit Hersteller und Ökodesign-Grenze vergleichen
 
 Der Hersteller gibt den **Bereitschaftswärmeaufwand** an: 2,32 kWh in 24 h,
 also 97 W. Für Speicher bis 2000 l schreibt die Ökodesign-Verordnung der EU
@@ -84,8 +88,8 @@ Im Vergleich:
 ### Darf der Speicher mit 60 mm Dämmung verkauft werden?
 
 Die Dämmung kostet Geld und Platz. Rechnen Sie den Speicher mit **60 mm
-Dämmung überall** (Mantel, Deckel und Boden): Außenrechteck dann von
-(0, −60) bis (455, 1692) mm.
+Dämmung überall** (Mantel, Deckel und Boden): Rechteck dann **455 × 1752** mm,
+die drei Linien je **60 mm** von Unterkante, Oberkante und rechter Kante.
 
 <div class="multiple-choice-question" data-correct="B" data-points="5" data-attempts="1">
   <div class="mc-options">

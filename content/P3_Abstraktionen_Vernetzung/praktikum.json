@@ -26,24 +26,11 @@
           "extern": "P3_Abstraktionen_Vernetzung/01_Grundlagen/Abstraktionen.md"
         },
         {
-          "gruppe": "Fernwärmerohr in 2D",
-          "kinder": [
-            {
-              "titel": "1 · Modell",
-              "extern": "P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/01-modell.md"
-            },
-            {
-              "titel": "2 · Randbedingungen",
-              "extern": "P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/02-randbedingungen.md"
-            },
-            {
-              "titel": "3 · Lösen und Auswerten",
-              "extern": "P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/03-auswertung.md"
-            }
-          ]
+          "titel": "Beispiel: Fernwärmerohr in 2D",
+          "extern": "P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr_2D.md"
         },
         {
-          "titel": "Pufferspeicher rotationssymmetrisch",
+          "titel": "Beispiel: Pufferspeicher",
           "extern": "P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Pufferspeicher.md"
         }
       ]

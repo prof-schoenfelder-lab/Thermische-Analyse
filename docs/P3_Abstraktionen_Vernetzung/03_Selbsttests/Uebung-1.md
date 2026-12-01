@@ -16,7 +16,7 @@ man es als Halbmodell rechnen?
   <img src="../../images/p3_vor_ruecklauf.excalidraw.png" alt="Bodenblock 6 m mal 3 m mit zwei Rohren 0,9 m unter der Oberfläche, rechts vergrößert Vorlauf 80 °C und Rücklauf 50 °C mit 100 mm Abstand" class="no-lightbox">
 </figure>
 
-- **Dicke** 1000 mm wie beim [Fernwärmerohr in 2D](../02_Vorzeigebeispiel/Fernwaermerohr/01-modell.md): Das Ergebnis gilt je Meter
+- **Dicke** 1000 mm wie beim [Fernwärmerohr in 2D](../02_Vorzeigebeispiel/Fernwaermerohr_2D.md): Das Ergebnis gilt je Meter
 - **Netz** global 50 mm
 
 ## Hinweise
@@ -48,7 +48,7 @@ man es als Halbmodell rechnen?
     <p class="step-title" role="heading" aria-level="2">b) und d) Halbmodell</p>
     <ul>
       <li>Die Analyse duplizieren: <code>Rechtsklick</code> auf die Kopfzeile der Analyse → <code>Duplicate</code></li>
-      <li>In der Kopie in SpaceClaim mit <code>Line</code> eine senkrechte Linie durch den Ursprung ziehen, von der Oberkante bis zur Unterkante, dann <code>End Sketch Editing</code>: Die Linie teilt die Flächen wie beim <a href="../../02_Vorzeigebeispiel/Fernwaermerohr/01-modell/">Fernwärmerohr in 2D</a></li>
+      <li>In der Kopie in SpaceClaim mit <code>Line</code> eine senkrechte Linie durch den Ursprung ziehen, von der Oberkante bis zur Unterkante, dann <code>End Sketch Editing</code>: Die Linie teilt die Flächen wie beim <a href="../../02_Vorzeigebeispiel/Fernwaermerohr_2D/">Fernwärmerohr in 2D</a></li>
       <li>Die Flächen <strong>rechts</strong> der Linie löschen, also die rechte Hälfte des Erdreichs und den Rücklauf</li>
       <li>In Mechanical Thickness und Material der Flächen prüfen, <code>Rechtsklick Named Selections → Generate Named Selections</code>, die Temperatur des Rücklaufs unterdrücken (<code>Rechtsklick → Suppress</code>)</li>
       <li>Die Symmetrielinie bekommt keine Randbedingung</li>
