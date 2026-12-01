@@ -92,8 +92,8 @@ rechnet auch lokal 10 mm schnell.
 - Auswahlfilter `Edge`, die vier Kanten des Erdreichs in Längsrichtung (je 1000 mm) mit `Strg` anklicken, `Rechtsklick Mesh → Insert → Sizing`
 - Bei **Type** `Number of Divisions` wählen, **5** Teile, bei **Behavior** `Hard`, dann lösen
 
-<!-- Sollwerte eigener 2D-Löser (Vollmodell, P2-Dreiecke bis 0,5 mm am Rohr): 19,46 W/m, Wärmestromdichte innen max. 54,6 W/m² (oben, Mittel 54,2, unten 53,7); nach dem Klicktest durch die ANSYS-Werte (3D, lokal 10 mm mit längs 5 Teilen) ersetzen; lokal 10 mm ohne Einteilung (Felix 01.12.): 19,464 W und 54,44 W/m², rechnet sehr lange, lokal 5 mm entfällt. Zu prüfen: rechnet lokal 10 mm mit längs 5 Teilen schnell? -->
-<!-- Klicktest Längs-Einteilung (Felix 30.11.): Edge Sizing, Number of Divisions 5, Behavior Hard auf den vier Längskanten des Erdreichs. Übernehmen beide Körper die 5 Lagen (Sweep)? Wie viele Lagen hat lokal 5 mm ohne Einteilung (Sweep oder Tetraeder)? Laut Hilfe 2025 R2 ist beim Sweepen von Körpern mit gemeinsamer Fläche Number of Divisions eine harte, Element Size eine weiche Vorgabe; klappt es nicht, Method → Sweep auf beiden Körpern mit Number of Divisions 5. Warnungen zum Seitenverhältnis (Elemente 5 × 200 mm)? Lösung und Bild in der Theorie danach mit den ANSYS-Lagen belegen -->
+<!-- Sollwerte der beiden Fragen aus Felix' Klicktest (ANSYS 2025 R2, 3D, quadratisch, 01.12.): lokal 10 mm mit den Kanten längs in 5 Teilen 19,464 W und 54,441 W/m², gleich wie lokal 10 mm ohne Einteilung (19,464 W, 54,44 W/m²); eigener 2D-Löser konvergiert 19,46 W/m und 54,56 W/m² -->
+<!-- Längs-Einteilung (Felix 30.11.): Edge Sizing, Number of Divisions 5, Behavior Hard auf den vier Längskanten des Erdreichs; im Klicktest 01.12. gleiches Ergebnis wie ohne Einteilung -->
 
 ### Betrag der Reaktion an der Innenfläche (80 °C) in W
 
@@ -102,7 +102,7 @@ rechnet auch lokal 10 mm schnell.
 
 ### Wärmestromdichte max. an der Innenfläche in W/m²
 
-<div class="numeric-question" data-answer="54.6" data-tolerance="1.1" data-points="5" data-attempts="5" data-hints="Total Heat Flux nur auf der Innenfläche der Dämmung auswerten; Das Maximum im Detailfenster ablesen; Lokal 10 mm im Körper Daemmung, global 100 mm, die vier Längskanten mit 5 Teilen?">
+<div class="numeric-question" data-answer="54.44" data-tolerance="0.5" data-points="5" data-attempts="5" data-hints="Total Heat Flux nur auf der Innenfläche der Dämmung auswerten; Das Maximum im Detailfenster ablesen; Lokal 10 mm im Körper Daemmung, global 100 mm, die vier Längskanten mit 5 Teilen?">
 </div>
 
 ### Zum Nachdenken: Welche Größe braucht das feinere Netz?
