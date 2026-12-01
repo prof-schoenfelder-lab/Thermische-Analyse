@@ -5,7 +5,7 @@ title: 1 · Modell
 # 1 · Modell aufbauen <small>(Workbench, SpaceClaim, Mechanical)</small>
 
 <div class="task-banner" markdown>
-🎯 **Jetzt:** die rechte Hälfte des Querschnitts als 2D-Modell aufbauen und vernetzen
+🎯 **Jetzt:** die rechte Hälfte des Querschnitts als 2D-Modell aufbauen und vernetzen, die Skizze **in der x-y-Ebene**
 </div>
 
 Das 3D-Stück aus dem [Beispiel](../Fernwaermerohr.md) zur Vernetzung braucht
@@ -42,8 +42,11 @@ SpaceClaim öffnen wie gewohnt: `Rechtsklick Geometry → New SpaceClaim Geometr
 
 ### Neu: Skizze in der x-y-Ebene
 
-Ein 2D-Modell muss in der **x-y-Ebene** liegen. SpaceClaim beginnt die Skizze
-aber in der x-z-Ebene.
+!!! danger "Wichtig: Die Skizze muss in der x-y-Ebene liegen"
+    ANSYS rechnet 2D nur mit Flächen in der **x-y-Ebene**. SpaceClaim beginnt
+    die Skizze aber in der **x-z-Ebene**. Deshalb vor dem ersten Strich die
+    Ebene wechseln, sonst lässt sich das Modell in Mechanical nicht als 2D
+    rechnen.
 
 ??? tip "Kurzanleitung: x-y-Ebene"
     1. Unter dem Grafikfenster `Select New Sketch Plane` anklicken
