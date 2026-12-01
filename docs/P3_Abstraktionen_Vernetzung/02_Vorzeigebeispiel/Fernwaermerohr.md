@@ -22,19 +22,24 @@ Wärmeverlust und Wärmestromdichte stimmen?
 2. **Global** verfeinern: Element Size **200**, **100** und **50 mm**
 3. **Lokal** verfeinern: global 50 mm, im Körper **Daemmung**: **25**, **10** und **5 mm**
 4. **Längs einteilen:** lokal 5 mm wie in 3., dazu die vier Kanten des Erdreichs in Längsrichtung (je 1000 mm) mit **5** Teilen
-5. Für jedes Netz zwei Ergebnisse ablesen und ihre Änderung Δ zum Netz davor berechnen (siehe [Theorie](../Vernetzung.md#netzstudie-halbieren-bis-sich-nichts-mehr-andert)):
+5. Für jedes Netz zwei Ergebnisse ablesen und mit dem Checkpoint vergleichen:
     - **Wärmeverlust** in W/m: die Reaktion an der Temperatur 80 °C
     - **Wärmestromdichte innen** in W/m²: das Maximum an der Innenfläche der Dämmung
 
-| Netz | Wärmeverlust in W/m | Δ | Wärmestromdichte innen max. in W/m² | Δ |
-|---|---|---|---|---|
-| global 200 mm | | | | |
-| global 100 mm | | | | |
-| global 50 mm | | | | |
-| lokal 25 mm | | | | |
-| lokal 10 mm | | | | |
-| lokal 5 mm | | | | |
-| lokal 5 mm, längs 5 Teile | | | | |
+<!-- Checkpoint (Felix 01.12.: selbst rechnen, Ergebnis zur Kontrolle anzeigen, am Ende den letzten Wert abfragen): Werte aus Felix' Klicktest in ANSYS 2025 R2 (3D) eintragen, Δ jeweils zum Netz davor in Prozent; bis dahin stehen Auslassungspunkte -->
+!!! check "Checkpoint: Diese Werte sollten herauskommen"
+    Δ ist die Änderung zum Netz davor (siehe [Theorie](../Vernetzung.md#netzstudie-halbieren-bis-sich-nichts-mehr-andert)).
+
+    | Netz | Wärmeverlust in W/m | Δ | Wärmestromdichte innen max. in W/m² | Δ |
+    |---|---|---|---|---|
+    | global 200 mm | … | | … | |
+    | global 100 mm | … | … | … | … |
+    | global 50 mm | … | … | … | … |
+    | lokal 25 mm | … | … | … | … |
+    | lokal 10 mm | … | … | … | … |
+    | lokal 5 mm | … | … | … | … |
+
+    Die Werte mit längs 5 Teilen fragen die Fragen unten ab.
 
 ??? tip "Kurzanleitung: 3D-Stück wie in Praktikum 1 und 2"
     1. Material **Erdreich** mit **1** und **Daemmung** mit **0,027** W m⁻¹ C⁻¹
@@ -55,17 +60,17 @@ Wie man das Netz global, lokal und an Kanten einstellt, steht in der
 
 ## Gesucht
 
-<!-- Sollwerte eigener 2D-Löser (Vollmodell, P2-Dreiecke bis 0,5 mm am Rohr): 19,46 W/m, Wärmestromdichte innen max. 54,6 W/m² (oben, Mittel 54,2, unten 53,7); nach dem Klicktest durch die ANSYS-Werte (3D, lokal 5 mm) ersetzen. Lokal 5 mm im Klicktest auf Elementzahl und Rechenzeit prüfen -->
+<!-- Sollwerte eigener 2D-Löser (Vollmodell, P2-Dreiecke bis 0,5 mm am Rohr): 19,46 W/m, Wärmestromdichte innen max. 54,6 W/m² (oben, Mittel 54,2, unten 53,7); nach dem Klicktest durch die ANSYS-Werte (3D, lokal 5 mm mit längs 5 Teilen) ersetzen. Lokal 5 mm im Klicktest auf Elementzahl und Rechenzeit prüfen -->
 <!-- Klicktest Längs-Einteilung (Felix 30.11.): Edge Sizing, Number of Divisions 5, Behavior Hard auf den vier Längskanten des Erdreichs. Übernehmen beide Körper die 5 Lagen (Sweep)? Wie viele Lagen hat lokal 5 mm ohne Einteilung (Sweep oder Tetraeder)? Laut Hilfe 2025 R2 ist beim Sweepen von Körpern mit gemeinsamer Fläche Number of Divisions eine harte, Element Size eine weiche Vorgabe; klappt es nicht, Method → Sweep auf beiden Körpern mit Number of Divisions 5. Warnungen zum Seitenverhältnis (Elemente 5 × 200 mm)? Lösung und Bild in der Theorie danach mit den ANSYS-Lagen belegen -->
 
-### Wärmeverlust mit dem feinsten Netz in W/m
+### Lokal 5 mm mit längs 5 Teilen: Wärmeverlust in W/m
 
 <div class="numeric-question" data-answer="19.46" data-tolerance="0.2" data-points="5" data-attempts="5" data-hints="Reaction Probe an der Temperatur 80 °C ablesen; Stück 1000 mm lang, beide Körper gleich lang?; Nur Innenfläche 80 °C und Oberseite 10 °C, alle anderen Flächen ohne Randbedingung?">
 </div>
 
-### Wärmestromdichte innen max. mit dem feinsten Netz in W/m²
+### Lokal 5 mm mit längs 5 Teilen: Wärmestromdichte innen max. in W/m²
 
-<div class="numeric-question" data-answer="54.6" data-tolerance="1.1" data-points="5" data-attempts="5" data-hints="Total Heat Flux nur auf der Innenfläche der Dämmung auswerten; Das Maximum im Detailfenster ablesen; Lokal 5 mm im Körper Daemmung, global 50 mm?">
+<div class="numeric-question" data-answer="54.6" data-tolerance="1.1" data-points="5" data-attempts="5" data-hints="Total Heat Flux nur auf der Innenfläche der Dämmung auswerten; Das Maximum im Detailfenster ablesen; Lokal 5 mm im Körper Daemmung, global 50 mm, die vier Längskanten mit 5 Teilen?">
 </div>
 
 ### Welche Größe braucht das feinere Netz?
