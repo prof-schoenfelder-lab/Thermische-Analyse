@@ -57,7 +57,7 @@ Dann ist auch das Temperaturfeld spiegelbildlich:
 ## Schichten weglassen
 
 <figure style="text-align:center;">
-  <img src="../../images/p3_schichten_weglassen.excalidraw.png" alt="Kunststoffmantelrohr im Schnitt: Stahlrohr, PUR-Dämmung und PE-Mantel im Erdreich; daneben die Anteile am Wärmewiderstand von 80 °C innen bis 10 °C an der Oberfläche: PUR 86,8 %, Erdreich 12,8 %, PE-Mantel 0,4 %, Stahlrohr 0,0 %" class="no-lightbox">
+  <img src="../../images/p3_schichten_weglassen.excalidraw.png" alt="Kunststoffmantelrohr im Schnitt: Stahlrohr, PUR-Dämmung und PE-Mantel im Erdreich; daneben die Anteile am Wärmewiderstand von 80 °C innen bis 10 °C an der Oberfläche: PUR 86,8 %, Erdreich 12,8 %, PE-Mantel 0,4 %, Stahlrohr 0,006 %" class="no-lightbox">
 </figure>
 
 - **Erlaubt, wenn** die Schicht kaum zum Wärmewiderstand beiträgt. Ob das so
