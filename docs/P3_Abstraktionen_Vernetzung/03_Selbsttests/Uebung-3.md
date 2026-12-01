@@ -15,7 +15,7 @@ und was bringt eine Dämmkappe?
 </figure>
 
 - **Rotationssymmetrisch (2D)** wie im [Beispiel rotationssymmetrisch](../02_Vorzeigebeispiel/Pufferspeicher.md), mit den [drei Schritten für 2D](../01_Grundlagen/Abstraktionen.md#2d-in-ansys-drei-schritte): 2D Behavior `Axisymmetric`
-- **Symmetrie** in der Mitte des Flanschpaars: Gerechnet wird ein Flansch mit 1000 mm Rohr
+- **Symmetrie** zwischen den beiden Flanschen: Das Paar besteht aus zwei Flanschen je 20 mm, die Symmetrieebene liegt dazwischen an der Dichtung. Gerechnet wird also ein **ganzer** Flansch (20 mm) mit 1000 mm Rohr
 - **Vergleichswert ohne Flansch:** Weit weg vom Flansch fließt die Wärme nur radial nach außen. Dort verliert das gedämmte Rohr **12,92 W je Meter**, von Hand gerechnet (siehe unten)
 - **Netz** global 5 mm (in Mechanical 0,005 m)
 
@@ -56,7 +56,7 @@ und was bringt eine Dämmkappe?
     Skizze in der x-y-Ebene, der Ursprung liegt auf der Drehachse in der Symmetrieebene: x ist der Radius, y zeigt längs des Rohrs. Das Rohr Ø 60,3 × 2,9 hat außen den Radius 30,15 mm, die Wand reicht nach innen bis 27,25 mm. Rechtecke als Breite × Höhe in mm ab der linken unteren Ecke:
 
     1. Rohrwand **2,9 × 1000** ab (27,25; 0)
-    2. Flansch **52,35 × 20** ab (30,15; 0)
+    2. Flansch **52,35 × 20** ab (30,15; 0): der ganze Flansch, nicht halbiert
     3. Dämmung **50 × 930** ab (30,15; 70)
     4. `End Sketch Editing`, die Dämmung anklicken, `Rechtsklick → Cut`, ins Leere `Rechtsklick → Paste`: eigene Fläche. Rohrwand und Flansch bleiben eine Fläche, beide sind Stahl
     5. `Design1` anklicken, bei **Share Topology** `Share`
