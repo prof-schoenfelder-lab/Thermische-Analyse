@@ -33,7 +33,7 @@ Rohr, allerdings nur für die Hälfte: Der Wärmeverlust des ganzen Rohrs ist de
 - **Bilanz:** Beide Reaktionen zusammen ergeben null. Was das Rohr abgibt,
   kommt an der Oberfläche an.
 
-<!-- ANSYS 2025 R2 (Felix, SANSYS2, 30.11.2026): Netz 50 mm, 3 601 Elemente, 11 046 Knoten, Reaktion ±9,7401 W. Eigener Löser (tools/sollwerte/p3_fernwaermerohr.py): 9,73 W, Vollmodell 19,46 W/m. Bild des Temperaturfelds fehlt noch -->
+<!-- ANSYS 2025 R2 (Felix, SANSYS2, 30.11.2026): Netz 50 mm, 3 601 Elemente, 11 046 Knoten, Reaktion ±9,7401 W. Global 50 mm mit lokal 10 mm im Dämmring (Felix, 01.12.2026): Reaktion −9,7318 W (Vollmodell 19,4636 W/m), Wärmestromdichte max. an der Innenfläche 54,386 W/m²; 3D-Stück lokal 10 mm: 19,464 W und 54,44 W/m². Eigener Löser (tools/sollwerte/p3_fernwaermerohr.py): 9,73 W, Vollmodell 19,46 W/m. Bild des Temperaturfelds fehlt noch -->
 !!! check "Checkpoint: Diese Werte sollten herauskommen"
     | Größe | Wert |
     |---|---|
@@ -49,7 +49,9 @@ Rohr, allerdings nur für die Hälfte: Der Wärmeverlust des ganzen Rohrs ist de
 - **2D gegen 3D:** Vergleichen Sie mit dem 3D-Stück aus dem
   [Beispiel](../Fernwaermerohr.md) zur Vernetzung: derselbe Wärmeverlust, aber
   ein Bruchteil der Elemente. Das Halbmodell hier hat mit 50 mm rund
-  3 600 Elemente, die Symmetrie halbiert sie noch einmal.
+  3 600 Elemente, die Symmetrie halbiert sie noch einmal. Mit lokal 10 mm im
+  Dämmring wie im Beispiel kommen 2 · 9,732 = 19,46 W/m und an der Innenfläche
+  höchstens 54,39 W/m² heraus, im 3D-Stück 19,46 W und 54,44 W/m².
 - **Handrechnung:** 19,6 W/m, 0,6 % mehr. Sie nimmt das Erdreich unendlich
   ausgedehnt an, unser Block ist 6 m × 3 m groß.
 - **Hersteller:** 19,0 W/m, also 0,271 W/(m·K) je Meter mal 70 K, unter etwas
