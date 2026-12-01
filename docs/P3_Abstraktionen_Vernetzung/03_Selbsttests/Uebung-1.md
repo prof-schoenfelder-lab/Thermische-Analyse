@@ -32,7 +32,7 @@ man es als Halbmodell rechnen?
     6. Beide Kreisringe mit `Strg` anklicken, `Rechtsklick → Cut`, ins Leere `Rechtsklick → Paste`: eigene Fläche wie im Beispiel eben
     7. `Design1` anklicken, bei **Share Topology** `Share`
 
-<!-- Klicktest: Cut und Paste beider Dämmringe auf einmal (eigene Fläche, Material PUR zuweisbar?); Sollwerte aus tools/sollwerte/p3_vor_ruecklauf.py (Abstand der Mantelrohre 100 mm), durch die ANSYS-Werte ersetzen -->
+<!-- ANSYS 2025 R2 (Felix, 01.12.2026, Geometrie nach der neuen Hilfe): Vorlauf 18,553 W, Rücklauf 9,4558 W je Meter (Betrag), zusammen 28,01 W/m; eigener Löser (tools/sollwerte/p3_vor_ruecklauf.py, Mantelrohre 100 mm Abstand, Achsabstand 300 mm) 18,55 und 9,45 W/m -->
 
 ## Gesucht
 
