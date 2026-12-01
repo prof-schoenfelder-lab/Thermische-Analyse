@@ -54,7 +54,7 @@ thermische Trennung?
     2. Für c) und d) die Analyse ohne Trennung duplizieren (`Rechtsklick` auf die Kopfzeile der Analyse → `Duplicate`). In der Kopie nur ändern, was die Frage verlangt
     3. Tiefste Temperatur innen: `Rechtsklick Solution → Insert → Thermal → Temperature`, als **Geometry** die vier Kanten zum Raum. Im Detailfenster steht dann das **Minimum**
 
-<!-- Klicktest: Skizze aus sechs Rechtecken (entstehen sieben Flächen?), Cut und Paste je Fläche (sieben eigene Flächen? mehrere auf einmal?), Thickness und Assignment für mehrere Flächen auf einmal, Reaction Probe der Konvektion innen (Vorzeichen), Temperatur auf den vier Kanten zum Raum mit Minimum; Sollwerte aus tools/sollwerte/p3_balkonplatte.py, durch die ANSYS-Werte ersetzen. ANSYS 2025 R2 (Felix 01.12.2026): a) 2 · 17,96 = 35,92 W/m (eigener Löser 35,91 W/m bei 25 mm, 35,86 bei 12,5 mm), damit ψ_e 0,931; c) mit Trennung 2 · 9,2512 = 18,50 W/m, damit ψ_e 0,234 (jeweils Halbmodell mit Symmetrie in der Plattenmitte, mal 2) -->
+<!-- Klicktest: Skizze aus sechs Rechtecken (entstehen sieben Flächen?), Cut und Paste je Fläche (sieben eigene Flächen? mehrere auf einmal?), Thickness und Assignment für mehrere Flächen auf einmal, Reaction Probe der Konvektion innen (Vorzeichen), Temperatur auf den vier Kanten zum Raum mit Minimum; Sollwerte aus tools/sollwerte/p3_balkonplatte.py, durch die ANSYS-Werte ersetzen. ANSYS 2025 R2 (Felix 01.12.2026): a) 2 · 17,96 = 35,92 W/m (eigener Löser 35,91 W/m bei 25 mm, 35,86 bei 12,5 mm), damit ψ_e 0,931; c) mit Trennung 2 · 9,2512 = 18,50 W/m, damit ψ_e 0,234 (jeweils Halbmodell mit Symmetrie in der Plattenmitte, mal 2); d) mit innen 4 W/(m²·°C) T_si 13,656 °C, f_Rsi 0,746 (mit 7,7 wären es 15,298 °C) -->
 
 ## Gesucht
 
