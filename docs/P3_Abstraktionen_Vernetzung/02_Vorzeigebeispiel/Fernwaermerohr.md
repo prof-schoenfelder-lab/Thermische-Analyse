@@ -16,9 +16,9 @@ erst das Modell, dann drei Arten zu verfeinern, nach jeder die Kontrolle.
 </figure>
 
 - **3D-Stück** 1000 mm lang: Der Wärmestrom in W ist der Wärmeverlust je Meter Rohr
-- **Ergebnisse** je Netz:
-    - **Wärmeverlust** in W/m: die Reaktion an der Temperatur 80 °C
-    - **Wärmestromdichte innen** in W/m²: das Maximum an der Innenfläche der Dämmung
+- **Ergebnisse** je Netz, beide an der **Innenfläche der Dämmung** (Temperatur 80 °C):
+    - **Wärmeverlust** in W: Betrag der Reaktion an dieser Temperatur (Reaction Probe)
+    - **Wärmestromdichte** in W/m²: das Maximum auf dieser Fläche (Total Heat Flux)
 
 ## 1 · Modell aufbauen
 
@@ -41,7 +41,7 @@ Das 3D-Stück einmal aufbauen, die Randbedingungen setzen und lösen.
     3. `Rechtsklick Solution (A6) → Insert → Probe → Reaction` an der Temperatur 80 °C
     4. Auswahlfilter `Face`, die **Innenfläche** der Dämmung anklicken, `Rechtsklick Solution (A6) → Insert → Thermal → Total Heat Flux`. Nach dem Lösen steht der größte Wert als **Maximum** im Detailfenster
 
-<!-- Checkpoints (Felix 01.12.: selbst rechnen, nach jeder Aufgabe gleich die Kontrolle, am Ende den letzten Wert abfragen): Werte aus Felix' Klicktest in ANSYS 2025 R2 (3D) eintragen, Δ jeweils zum Netz davor in Prozent, lokal 25 mm gegen global 50 mm; bis dahin stehen Auslassungspunkte -->
+<!-- ANSYS 2025 R2, Felix 01.12.: global 200 mm Reaktion −19,461 W und Wärmestromdichte max. 54,703 W/m², global 100 mm −19,461 W und 54,355 W/m²; global 50 mm dauert zu lange (Felix). Checkpoints (Felix 01.12.: selbst rechnen, nach jeder Aufgabe gleich die Kontrolle, am Ende den letzten Wert abfragen): Werte aus Felix' Klicktest in ANSYS 2025 R2 (3D) eintragen, Δ jeweils zum Netz davor in Prozent, lokal 25 mm gegen global 50 mm; bis dahin stehen Auslassungspunkte -->
 
 ## 2 · Global verfeinern: 200, 100, 50 mm
 
@@ -50,13 +50,13 @@ Das 3D-Stück einmal aufbauen, die Randbedingungen setzen und lösen.
 - Dasselbe mit **100 mm** (0,1 m) und **50 mm** (0,05 m)
 
 !!! check "Checkpoint: Diese Werte sollten herauskommen"
-    | Netz | Wärmeverlust in W/m | Δ | Wärmestromdichte innen max. in W/m² | Δ |
+    | Netz | Reaktion Innenfläche (80 °C) in W | Δ | Wärmestromdichte Innenfläche max. in W/m² | Δ |
     |---|---|---|---|---|
-    | global 200 mm | … | | … | |
-    | global 100 mm | … | … | … | … |
+    | global 200 mm | 19,461 | | 54,703 | |
+    | global 100 mm | 19,461 | 0,0 % | 54,355 | 0,6 % |
     | global 50 mm | … | … | … | … |
 
-    Δ ist die Änderung zum Netz davor (siehe [Theorie](../Vernetzung.md#netzstudie-halbieren-bis-sich-nichts-mehr-andert)).
+    Δ ist die Änderung zum Netz davor (siehe [Theorie](../Vernetzung.md#netzstudie-halbieren-bis-sich-nichts-mehr-andert)). ANSYS zeigt die Reaktion je nach Fläche mit Vorzeichen, hier steht der Betrag.
 
 ## 3 · Lokal im Dämmring verfeinern: 25, 10, 5 mm
 
@@ -65,7 +65,7 @@ Das 3D-Stück einmal aufbauen, die Randbedingungen setzen und lösen.
 - Im `Detailfenster` bei **Element Size** **25 mm** (0,025 m) eintragen, lösen und ablesen, dann **10 mm** und **5 mm**
 
 !!! check "Checkpoint: Diese Werte sollten herauskommen"
-    | Netz | Wärmeverlust in W/m | Δ | Wärmestromdichte innen max. in W/m² | Δ |
+    | Netz | Reaktion Innenfläche (80 °C) in W | Δ | Wärmestromdichte Innenfläche max. in W/m² | Δ |
     |---|---|---|---|---|
     | lokal 25 mm | … | … | … | … |
     | lokal 10 mm | … | … | … | … |
@@ -82,12 +82,12 @@ Das 3D-Stück einmal aufbauen, die Randbedingungen setzen und lösen.
 <!-- Sollwerte eigener 2D-Löser (Vollmodell, P2-Dreiecke bis 0,5 mm am Rohr): 19,46 W/m, Wärmestromdichte innen max. 54,6 W/m² (oben, Mittel 54,2, unten 53,7); nach dem Klicktest durch die ANSYS-Werte (3D, lokal 5 mm mit längs 5 Teilen) ersetzen. Lokal 5 mm im Klicktest auf Elementzahl und Rechenzeit prüfen -->
 <!-- Klicktest Längs-Einteilung (Felix 30.11.): Edge Sizing, Number of Divisions 5, Behavior Hard auf den vier Längskanten des Erdreichs. Übernehmen beide Körper die 5 Lagen (Sweep)? Wie viele Lagen hat lokal 5 mm ohne Einteilung (Sweep oder Tetraeder)? Laut Hilfe 2025 R2 ist beim Sweepen von Körpern mit gemeinsamer Fläche Number of Divisions eine harte, Element Size eine weiche Vorgabe; klappt es nicht, Method → Sweep auf beiden Körpern mit Number of Divisions 5. Warnungen zum Seitenverhältnis (Elemente 5 × 200 mm)? Lösung und Bild in der Theorie danach mit den ANSYS-Lagen belegen -->
 
-### Wärmeverlust in W/m
+### Betrag der Reaktion an der Innenfläche (80 °C) in W
 
-<div class="numeric-question" data-answer="19.46" data-tolerance="0.2" data-points="5" data-attempts="5" data-hints="Reaction Probe an der Temperatur 80 °C ablesen; Stück 1000 mm lang, beide Körper gleich lang?; Nur Innenfläche 80 °C und Oberseite 10 °C, alle anderen Flächen ohne Randbedingung?">
+<div class="numeric-question" data-answer="19.46" data-tolerance="0.2" data-points="5" data-attempts="5" data-hints="Reaction Probe an der Temperatur 80 °C ablesen, den Betrag eingeben; Stück 1000 mm lang, beide Körper gleich lang?; Nur Innenfläche 80 °C und Oberseite 10 °C, alle anderen Flächen ohne Randbedingung?">
 </div>
 
-### Wärmestromdichte innen max. in W/m²
+### Wärmestromdichte max. an der Innenfläche in W/m²
 
 <div class="numeric-question" data-answer="54.6" data-tolerance="1.1" data-points="5" data-attempts="5" data-hints="Total Heat Flux nur auf der Innenfläche der Dämmung auswerten; Das Maximum im Detailfenster ablesen; Lokal 5 mm im Körper Daemmung, global 50 mm, die vier Längskanten mit 5 Teilen?">
 </div>
