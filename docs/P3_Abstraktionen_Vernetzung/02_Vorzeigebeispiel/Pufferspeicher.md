@@ -59,7 +59,7 @@ die Skizze in der x-y-Ebene. Neu ist, wie ANSYS den Halbschnitt versteht:
     5. Die fünf Außenkanten (oben, unten und rechts in drei Teilen): `Insert → Convection`, **Film Coefficient** **8** W/(m²·°C), **Ambient Temperature** **20** °C
     6. Lösen, Reaction Probe an der Temperatur 65 °C. **Neu:** Die Reaktion ist der Wärmeverlust des **ganzen** Speichers (360°)
 
-<!-- Wert aus tools/sollwerte/p3_pufferspeicher.py, im Klicktest durch den ANSYS-Wert ersetzen. Geometrie nach Felix' Bild vom 01.12.: Rechteck 515 × 1832 mm vom Ursprung, Linien bei y = 100 und y = 1732 mm über die ganze Breite und bei x = 395 mm dazwischen, Wasser entfernt (gleiches Modell wie im Sollwert-Skript, Wasser 395 × 1632 mm) -->
+<!-- Wert aus tools/sollwerte/p3_pufferspeicher.py (84,94 W bei 10 und 5 mm), im Klicktest durch den ANSYS-Wert ersetzen. Felix 01.12. versehentlich mit außen 395 × 1632 mm (Wasser 275 × 1432 mm): ANSYS 52,475 W, eigener Löser 52,474 W, ANSYS gibt die Reaktion also für 360° aus. Geometrie nach Felix' Bild vom 01.12.: Rechteck 515 × 1832 mm vom Ursprung, Linien bei y = 100 und y = 1732 mm über die ganze Breite und bei x = 395 mm dazwischen, Wasser entfernt (gleiches Modell wie im Sollwert-Skript, Wasser 395 × 1632 mm) -->
 !!! check "Checkpoint: Dieser Wert sollte herauskommen"
     | Größe | Wert |
     |---|---|
