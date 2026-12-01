@@ -11,7 +11,7 @@ und was bringt eine Dämmkappe?
 ## Gegeben
 
 <figure style="text-align:center;">
-  <img src="../../images/p3_flansch.excalidraw.png" alt="Längsschnitt durch ein Flanschpaar an einem gedämmten Heizungsrohr: Rohr Ø 60,3 × 2,9 mm aus Stahl, Flansch Ø 165 × 20 mm, Dämmung 50 mm Mineralwolle, die 50 mm vor dem Flansch endet; innen 80 °C, außen Raumluft 20 °C mit α = 10 W/(m²·K); gerechnet wird das Viertel rechts der Drehachse und oberhalb der Symmetrieebene, 1000 mm lang, der Schnitt oben adiabat; gestrichelt die Dämmkappe für d); rechts unten das Flanschpaar: zwei Flansche je 20 mm, die Symmetrieebene liegt an der Dichtung dazwischen, im Modell steckt ein ganzer Flansch" class="no-lightbox">
+  <img src="../../images/p3_flansch.excalidraw.png" alt="Längsschnitt durch ein Flanschpaar an einem gedämmten Heizungsrohr: Rohr Ø 60,3 × 2,9 mm aus Stahl, Flansch Ø 165 × 20 mm, Dämmung 50 mm Mineralwolle, die 50 mm vor dem Flansch endet; innen 80 °C, außen Raumluft 20 °C mit α = 10 W/(m²·K); gerechnet wird das Viertel rechts der Drehachse und oberhalb der Symmetrieebene, 1000 mm lang, der Schnitt oben adiabat; gestrichelt die Dämmkappe für b); rechts unten das Flanschpaar: zwei Flansche je 20 mm, die Symmetrieebene liegt an der Dichtung dazwischen, im Modell steckt ein ganzer Flansch" class="no-lightbox">
 </figure>
 
 - **Rotationssymmetrisch (2D)** wie im [Beispiel rotationssymmetrisch](../02_Vorzeigebeispiel/Pufferspeicher.md), mit den [drei Schritten für 2D](../01_Grundlagen/Abstraktionen.md#2d-in-ansys-drei-schritte): 2D Behavior `Axisymmetric`
@@ -51,7 +51,7 @@ und was bringt eine Dämmkappe?
 ## Hinweise
 
 ??? tip "Hilfe: Geometrie erstellen"
-    ![Skizze in SpaceClaim in der x-y-Ebene, nicht maßstäblich: Drehachse ist die y-Achse, Ursprung in der Symmetrieebene; 1 Rohrwand, 2 Flansch, 3 Dämmung, die mit 4 Cut und Paste eine eigene Fläche wird; gestrichelt die Kappe für d)](../../images/p3_u3_geometrie.excalidraw.png){ .no-lightbox .off-glb }
+    ![Skizze in SpaceClaim in der x-y-Ebene, nicht maßstäblich: Drehachse ist die y-Achse, Ursprung in der Symmetrieebene; 1 Rohrwand, 2 Flansch, 3 Dämmung, die mit 4 Cut und Paste eine eigene Fläche wird; gestrichelt die Kappe für b)](../../images/p3_u3_geometrie.excalidraw.png){ .no-lightbox .off-glb }
 
     Skizze in der x-y-Ebene, der Ursprung liegt auf der Drehachse in der Symmetrieebene: x ist der Radius, y zeigt längs des Rohrs. Das Rohr Ø 60,3 × 2,9 hat außen den Radius 30,15 mm, die Wand reicht nach innen bis 27,25 mm. Rechtecke als Breite × Höhe in mm ab der linken unteren Ecke:
 
@@ -69,11 +69,11 @@ und was bringt eine Dämmkappe?
     5. Symmetrieebene (y = 0) und Schnitt (y = 1000 mm) bekommen keine Randbedingung
     6. Reaction Probe an der Temperatur: Sie gilt für den ganzen Umfang (360°), aber nur für die obere Hälfte des Flanschpaars
 
-??? tip "Hilfe: d) Dämmkappe"
-    1. Die Analyse duplizieren, in der Kopie zwei Rechtecke ergänzen, in der Skizze gestrichelt: **102,35 × 50** ab (30,15; 20) und **50 × 20** ab (82,5; 0). Beide sind Mineralwolle
+??? tip "Hilfe: b) Dämmkappe"
+    1. Die Analyse duplizieren, in der Kopie zwei Rechtecke ergänzen, in der Skizze gestrichelt: **102,35 × 50** ab (30,15; 20) und **50 × 20** ab (82,5; 0). Beide sind Mineralwolle. Die Kappe ist 50 mm dick: außen Radius 132,5 mm (Ø 265 mm), oben bis zur Dämmung bei y = 70
     2. Wieder **Share Topology** `Share`, die Konvektion nur auf den Außenkanten von Kappe und Dämmung
 
-<!-- Klicktest Übung 3 (Felix 01.12.): Skizze aus drei Rechtecken (Rohrwand und Flansch eine Fläche?), Cut und Paste der Dämmung, Axisymmetric, Reaktion für 360° wie beim Pufferspeicher, Kappe mit zwei Rechtecken. Sollwerte aus tools/sollwerte/p3_flansch.py (eigener Löser, netzunabhängig ab 10 mm): ohne Flansch 12,92 W/m (= Handrechnung), mit Flansch 35,03 W, Zusatz 44,2 W = 3,42 m Rohr, mit Kappe 1,71 W (96 % weniger); mit Structural Steel (60,5 statt 50) 35,13 W und 3,44 m. ANSYS 2025 R2 (Felix 01.12.2026): a) Reaktion −35,046 W, damit b) 44,25 W und c) 3,42 m; vorher mit versehentlich 10 mm dickem Flansch 31,947 W (eigener Löser 31,936 W) -->
+<!-- Klicktest Übung 3 (Felix 01.12.): Skizze aus drei Rechtecken (Rohrwand und Flansch eine Fläche?), Cut und Paste der Dämmung, Axisymmetric, Reaktion für 360° wie beim Pufferspeicher, Kappe mit zwei Rechtecken. Sollwerte aus tools/sollwerte/p3_flansch.py (eigener Löser, netzunabhängig ab 10 mm): ohne Flansch 12,92 W/m (= Handrechnung), mit Flansch 35,03 W, Zusatz 44,2 W = 3,42 m Rohr, mit Kappe 1,71 W (96 % weniger); mit Structural Steel (60,5 statt 50) 35,13 W und 3,44 m. ANSYS 2025 R2 (Felix 01.12.2026): a) Reaktion −35,046 W, damit Zusatz des Paars 44,25 W und 3,42 m Rohr; Sollwert mit Kappe 13,773 W (eigener Löser); vorher mit versehentlich 10 mm dickem Flansch 31,947 W (eigener Löser 31,936 W) -->
 
 ## Gesucht
 
@@ -84,25 +84,9 @@ Wärmeströme als Betrag eingeben: An der Temperatur 80 °C zeigt ANSYS die Reak
 <div class="numeric-question" data-answer="35.03" data-tolerance="0.5" data-points="5" data-attempts="5" data-hints="Reaction Probe der Temperatur ablesen; 2D Behavior Axisymmetric?; Konvektion auf allen fünf Außenkanten, Symmetrieebene und Schnitt ohne Randbedingung?">
 </div>
 
-### b) Zusätzlicher Wärmeverlust des Flanschpaars in W
+### b) Optional: Mit Dämmkappe: Betrag der Reaktion an der Temperatur 80 °C in W
 
-Gemeint ist, wie viel mehr Wärme das ungedämmte Flanschpaar verliert als ein durchgehend gedämmtes Rohr:
-
-- Das Modell aus a) enthält **einen** Flansch und 1000 mm Rohr
-- Ohne Flansch hätten dieselben 1000 mm Rohr 12,92 W verloren (Vergleichswert)
-- Die Differenz ist der Zusatz **eines** Flanschs, das Paar hat **zwei**
-
-<div class="numeric-question" data-answer="44.2" data-tolerance="1.0" data-points="5" data-attempts="5" data-hints="Das Modell enthält einen der beiden Flansche und 1000 mm Rohr; ohne Flansch hätte dieselbe Länge 12,92 W/m mal 1 m verloren; die Differenz mal 2 für beide Flansche">
-</div>
-
-### c) Wie viele Meter gedämmtes Rohr verlieren so viel Wärme wie das Flanschpaar?
-
-<div class="numeric-question" data-answer="3.42" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="Zusatzverlust aus b) durch den Vergleichswert 12,92 W/m">
-</div>
-
-### d) Optional: Um wie viel Prozent sinkt der Zusatzverlust mit der Dämmkappe?
-
-<div class="numeric-question" data-answer="96" data-tolerance="2" data-points="5" data-attempts="5" data-hints="Mit Kappe neu rechnen, den Zusatzverlust wie in b) bestimmen; mit dem Zusatzverlust ohne Kappe vergleichen">
+<div class="numeric-question" data-answer="13.77" data-tolerance="0.2" data-points="5" data-attempts="5" data-hints="Kopie der Analyse mit den beiden Rechtecken der Kappe, beide Mineralwolle; Konvektion nur auf den Außenkanten von Kappe und Dämmung; Reaction Probe an der Temperatur 80 °C ablesen">
 </div>
 
 <div class="solution-images" markdown="1">
@@ -110,9 +94,8 @@ Gemeint ist, wie viel mehr Wärme das ungedämmte Flanschpaar verliert als ein d
 ### Lösung
 
 - a) **35,0 W** für einen Flansch mit 1000 mm Rohr, für den ganzen Umfang
-- b) 2 · (35,03 − 12,92) = **44,2 W**: Ohne Flansch hätten die 1000 mm Rohr 12,9 W verloren, der Rest kommt vom Flansch, und das Modell enthält nur einen der beiden
-- c) 44,2 / 12,92 = **3,4 m**: Ein ungedämmtes Flanschpaar verliert so viel Wärme wie 3,4 m gedämmtes Rohr
-- d) Mit Kappe sind es 1,7 W statt 44,2 W, **96 %** weniger: Mit Kappe verliert der Flansch kaum mehr als das gedämmte Rohr
+- **Was das heißt:** Ohne Flansch hätten dieselben 1000 mm Rohr 12,92 W verloren. Ein Flansch verliert also 35,03 − 12,92 = 22,1 W zusätzlich, das Flanschpaar **44,2 W**. So viel verlieren **3,4 m** gedämmtes Rohr
+- b) Mit Kappe **13,8 W**: Der Zusatz des Paars sinkt auf 2 · (13,77 − 12,92) = 1,7 W, **96 %** weniger. Mit Kappe verliert der Flansch kaum mehr als das gedämmte Rohr
 - Rotationssymmetrie und Symmetrie zusammen: Gerechnet wird nur ein Viertel des Längsschnitts, das Ergebnis gilt für das ganze Flanschpaar
 
 </div>
