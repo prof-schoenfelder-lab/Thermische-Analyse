@@ -45,7 +45,7 @@ Elemente. Fein sein muss es nur in der Richtung, in der sich die Temperatur
 </figure>
 
 Wie man das in ANSYS einstellt, steht im
-[Beispiel](02_Vorzeigebeispiel/Fernwaermerohr.md#netz-einstellen).
+[Beispiel](02_Vorzeigebeispiel/Fernwaermerohr.md).
 
 ## Netzstudie: halbieren, bis sich nichts mehr ändert
 
