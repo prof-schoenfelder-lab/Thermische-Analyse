@@ -18,7 +18,7 @@ thermische Trennung?
   <img src="../../images/p3_balkonplatte.excalidraw.png" alt="2D-Schnitt: Außenwand aus Kalksandstein 175 mm und EPS 140 mm, 1000 mm über und unter der Platte geschnitten; Stahlbetonplatte 200 mm dick, kragt 1500 mm aus und reicht 1000 mm in den Raum; in der Dämmebene der Dämmkörper 80 mm für Teil c; außen −5 °C, innen 20 °C" class="no-lightbox">
 </figure>
 
-- **Dicke** 1000 mm: Das Ergebnis gilt je Meter Wand
+- **Eben (2D)** wie im [Beispiel eben](../02_Vorzeigebeispiel/Fernwaermerohr_2D.md), mit den [drei Schritten für 2D](../01_Grundlagen/Abstraktionen.md#2d-in-ansys-drei-schritte): Plane Stress mit **Thickness 1000 mm**. Das Ergebnis gilt je Meter Wand
 - **Netz** global 25 mm (in Mechanical 0,025 m)
 - **Dämmkörper** nur in c) mit $\lambda_{eq}$, in a), b) und d) aus Stahlbeton: Die Platte geht dann ungetrennt durch die Wand
 - **Für ψ** (b und c): $U = 0{,}230\ \mathrm{W/(m^2\,K)}$ der ungestörten Wand aus der Handrechnung in [Praktikum 1](../../P1_Einfuehrung/02_Vorzeigebeispiel/Aussenwand/analytische-loesung.md), $l = 2{,}2\ \mathrm{m}$ die Höhe der Wand im Modell, außen gemessen ([Außenmaß](../01_Grundlagen/Waermebruecken.md#langenbezogener-warmedurchgangskoeffizient))
@@ -29,49 +29,32 @@ thermische Trennung?
 
 ## Hinweise
 
-<div class="steps" markdown="1" data-anleitung="nein">
+??? tip "Hilfe: Geometrie erstellen"
+    ![Skizze in SpaceClaim in der x-y-Ebene, nicht maßstäblich: Ursprung an der Außenfläche der Wand am unteren Schnitt; 1 EPS und 2 Kalksandstein je über und unter der Platte, 3 die Platte, 4 der Dämmkörper; Skizze beenden, sieben Flächen, jede mit Cut und Paste als eigener Körper, dann Share Topology](../../images/p3_u2_geometrie.excalidraw.png){ .no-lightbox .off-glb }
 
-  <div class="step">
-    <p class="step-title" role="heading" aria-level="2">Sechs Rechtecke, sieben Flächen</p>
-    <ul>
-      <li>Neue Analyse wie im Beispiel eben: vier Materialien (Kalksandstein und EPS wie in Praktikum 1), Skizze in der x-y-Ebene, <strong>Analysis Type</strong> <code>2D</code> vor dem Öffnen von Mechanical</li>
-      <li>Der Ursprung liegt an der Außenfläche der Wand am unteren Schnitt, x zeigt in den Raum, y nach oben</li>
-      <li>Rechtecke, Breite × Höhe in mm ab der linken unteren Ecke:<ul><li>EPS 140 × 1000 ab (0, 0) und ab (0, 1200)</li><li>Kalksandstein 175 × 1000 ab (140, 0) und ab (140, 1200)</li><li>Platte 2815 × 200 ab (−1500, 1000)</li><li>Dämmkörper 80 × 200 ab (60, 1000)</li></ul></li>
-      <li><code>End Sketch Editing</code>: Der Dämmkörper teilt die Platte, es entstehen <strong>sieben</strong> Flächen, aber alle in einem Körper und damit mit einem Material</li>
-      <li>Jede Fläche einzeln abtrennen wie im Beispiel eben: anklicken, <code>Rechtsklick → Cut</code>, ins Leere <code>Rechtsklick → Paste</code>, bis im Strukturbaum <strong>sieben</strong> Flächen stehen. Dann bei <strong>Share Topology</strong> <code>Share</code></li>
-    </ul>
-  </div>
+    Skizze in der x-y-Ebene, der Ursprung liegt an der Außenfläche der Wand am unteren Schnitt: x zeigt in den Raum, y nach oben. Rechtecke als Breite × Höhe in mm ab der linken unteren Ecke:
 
-  <div class="step">
-    <p class="step-title" role="heading" aria-level="2">Dicke und Material für sieben Flächen</p>
-    <ul>
-      <li>In Mechanical alle sieben Flächen im Strukturbaum markieren (die erste anklicken, die letzte mit <code>Umschalt</code>) und im Detailfenster <strong>Thickness</strong> 1 m eintragen: Das gilt für alle markierten Flächen</li>
-      <li>Das Material je Fläche zuweisen, die angeklickte Fläche leuchtet in der Grafik auf. In a), b) und d) bekommt auch der Dämmkörper <strong>Stahlbeton</strong></li>
-    </ul>
-  </div>
+    1. EPS **140 × 1000** ab (0; 0) und ab (0; 1200)
+    2. Kalksandstein **175 × 1000** ab (140; 0) und ab (140; 1200)
+    3. Platte **2815 × 200** ab (−1500; 1000)
+    4. Dämmkörper **80 × 200** ab (60; 1000)
+    5. `End Sketch Editing`: Es entstehen **sieben** Flächen, aber alle in einem Körper und damit mit einem Material
+    6. Jede Fläche einzeln anklicken, `Rechtsklick → Cut`, ins Leere `Rechtsklick → Paste`, bis im Strukturbaum **sieben** Körper stehen
+    7. `Design1` anklicken, bei **Share Topology** `Share`
 
-  <div class="step">
-    <p class="step-title" role="heading" aria-level="2">Kanten innen und außen</p>
-    <ul>
-      <li>Oben <code>Edge</code> wählen und mit <code>Strg</code> die <strong>vier</strong> Kanten zum Raum anklicken: die Wand über und unter der Platte, Ober- und Unterseite der Platte im Raum</li>
-      <li><code>Rechtsklick → Create Named Selection</code>, Name <strong>innen</strong></li>
-      <li>Genauso die <strong>fünf</strong> Kanten zur Außenluft: die Wand über und unter der Platte, Ober-, Unter- und Stirnseite der Balkonplatte, Name <strong>aussen</strong></li>
-      <li>Auf beide Named Selections je eine <code>Convection</code>, die drei Schnitte bekommen keine Randbedingung</li>
-    </ul>
-  </div>
+??? tip "Hilfe: Dicke, Material und Randbedingungen"
+    1. In Mechanical alle sieben Flächen im Strukturbaum markieren (die erste anklicken, die letzte mit `Umschalt`) und im Detailfenster **Thickness** 1000 mm (1 m) eintragen: Das gilt für alle markierten Flächen
+    2. Das Material je Fläche zuweisen, die angeklickte Fläche leuchtet in der Grafik auf. In a), b) und d) bekommt auch der Dämmkörper **Stahlbeton**
+    3. **Innen:** Auswahlfilter `Edge`, mit `Strg` die **vier** Kanten zum Raum anklicken (die Wand über und unter der Platte, Ober- und Unterseite der Platte im Raum), `Insert → Convection` mit **7,7** W/(m²·°C) und **20** °C
+    4. **Außen:** genauso die **fünf** Kanten zur Außenluft (die Wand über und unter der Platte, Ober-, Unter- und Stirnseite der Balkonplatte), `Convection` mit **25** W/(m²·°C) und **−5** °C
+    5. Die drei Schnitte bekommen keine Randbedingung
 
-  <div class="step">
-    <p class="step-title" role="heading" aria-level="2">Auswerten</p>
-    <ul>
-      <li>Die Konvektion <strong>innen</strong> auf <strong>Solution</strong> ziehen (Reaction Probe): Mit der Dicke 1000 mm ist der Wärmestrom (<strong>Heat</strong>) der Wert je Meter Wand. Die Reaktion an <strong>aussen</strong> ist gleich groß mit umgekehrtem Vorzeichen</li>
-      <li>Für c) und d) die Analyse ohne Trennung duplizieren (<code>Rechtsklick</code> auf die Kopfzeile der Analyse → <code>Duplicate</code>). In der Kopie nur ändern, was die Frage verlangt</li>
-      <li>Tiefste Temperatur innen: <code>Rechtsklick Solution → Insert → Thermal → Temperature</code>, <strong>Scoping Method</strong> <code>Named Selection</code>, <strong>innen</strong>. Im Detailfenster steht dann das <strong>Minimum</strong> der Innenflächen</li>
-    </ul>
-  </div>
+??? tip "Hilfe: Auswerten"
+    1. Die Konvektion **innen** auf **Solution** ziehen (Reaction Probe): Mit der Dicke 1000 mm ist der Wärmestrom (**Heat**) der Wert je Meter Wand
+    2. Für c) und d) die Analyse ohne Trennung duplizieren (`Rechtsklick` auf die Kopfzeile der Analyse → `Duplicate`). In der Kopie nur ändern, was die Frage verlangt
+    3. Tiefste Temperatur innen: `Rechtsklick Solution → Insert → Thermal → Temperature`, als **Geometry** die vier Kanten zum Raum. Im Detailfenster steht dann das **Minimum**
 
-</div>
-
-<!-- Klicktest: Skizze aus sechs Rechtecken (entstehen sieben Flächen?), Cut und Paste je Fläche (sieben eigene Flächen? mehrere auf einmal?), Thickness und Assignment für mehrere Flächen auf einmal, Reaction Probe der Konvektion innen (Vorzeichen), Temperatur auf der Named Selection innen mit Minimum; Sollwerte aus tools/sollwerte/p3_balkonplatte.py, durch die ANSYS-Werte ersetzen -->
+<!-- Klicktest: Skizze aus sechs Rechtecken (entstehen sieben Flächen?), Cut und Paste je Fläche (sieben eigene Flächen? mehrere auf einmal?), Thickness und Assignment für mehrere Flächen auf einmal, Reaction Probe der Konvektion innen (Vorzeichen), Temperatur auf den vier Kanten zum Raum mit Minimum; Sollwerte aus tools/sollwerte/p3_balkonplatte.py, durch die ANSYS-Werte ersetzen -->
 
 ## Gesucht
 
@@ -79,7 +62,7 @@ Den Wärmestrom als Betrag eingeben: ANSYS zeigt die Reaktion je nach Richtung m
 
 ### a) Ohne Trennung: Wärmestrom an den Innenflächen in W/m
 
-<div class="numeric-question" data-answer="35.86" data-tolerance="0.7" data-points="5" data-attempts="5" data-hints="Reaction Probe der Konvektion innen ablesen; Vier Kanten in innen, fünf Kanten in aussen, die Schnitte ohne Randbedingung?; Dämmkörper in a) aus Stahlbeton?; Dicke 1000 mm bei allen sieben Flächen?">
+<div class="numeric-question" data-answer="35.86" data-tolerance="0.7" data-points="5" data-attempts="5" data-hints="Reaction Probe der Konvektion innen ablesen; Konvektion innen auf vier Kanten, außen auf fünf, die Schnitte ohne Randbedingung?; Dämmkörper in a) aus Stahlbeton?; Thickness 1000 mm bei allen sieben Flächen?">
 </div>
 
 ### b) Ohne Trennung: längenbezogener Wärmedurchgangskoeffizient $\psi_e$ in W/(m·K)
@@ -131,7 +114,7 @@ mit
 - $T_{si}$: tiefste Temperatur der Innenoberfläche in °C
 - $T_i$, $T_e$: Lufttemperatur innen und außen in °C
 
-<div class="numeric-question" data-answer="13.67" data-tolerance="0.15" data-points="5" data-attempts="5" data-hints="Kopie der Analyse ohne Trennung, bei der Konvektion innen 4 statt 7,7; Temperatur nur auf der Named Selection innen auswerten, das Minimum ablesen; Die kälteste Stelle liegt in der Ecke zwischen Wand und Platte">
+<div class="numeric-question" data-answer="13.67" data-tolerance="0.15" data-points="5" data-attempts="5" data-hints="Kopie der Analyse ohne Trennung, bei der Konvektion innen 4 statt 7,7; Temperatur nur auf den vier Kanten zum Raum auswerten, das Minimum ablesen; Die kälteste Stelle liegt in der Ecke zwischen Wand und Platte">
 </div>
 
 ### d) Optional: Temperaturfaktor $f_{Rsi}$ ohne Trennung
