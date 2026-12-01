@@ -43,41 +43,45 @@ Das 3D-Stück einmal aufbauen, die Randbedingungen setzen und lösen.
 
 <!-- ANSYS 2025 R2, Felix 01.12.: global 200 mm Reaktion −19,461 W und Wärmestromdichte max. 54,703 W/m², global 100 mm −19,461 W und 54,355 W/m²; global 50 mm −19,461 W und 54,354 W/m² (dauert lange); global 100 mm mit lokal 20 mm im Dämmring −19,465 W und 54,204 W/m² (quadratische Elemente, alle Werte innerhalb 0,3 %). Checkpoints (Felix 01.12.: selbst rechnen, nach jeder Aufgabe gleich die Kontrolle, am Ende den letzten Wert abfragen): Werte aus Felix' Klicktest in ANSYS 2025 R2 (3D) eintragen, Δ jeweils zum Netz davor in Prozent, lokal 25 mm gegen global 50 mm; bis dahin stehen Auslassungspunkte -->
 
-## 2 · Global verfeinern: 200, 100, 50 mm
+## 2 · Global verfeinern: 200 und 100 mm
 
 - `Strukturbaum Mesh` anklicken, im `Detailfenster` bei **Element Size** **200 mm** (0,2 m) eintragen
 - `Rechtsklick Solution (A6) → Solve`: Mechanical vernetzt neu und rechnet. Die beiden Ergebnisse ablesen
-- Dasselbe mit **100 mm** (0,1 m) und **50 mm** (0,05 m)
+- Dasselbe mit **100 mm** (0,1 m)
 
 !!! check "Checkpoint: Diese Werte sollten herauskommen"
     | Netz | Reaktion Innenfläche (80 °C) in W | Δ | Wärmestromdichte Innenfläche max. in W/m² | Δ |
     |---|---|---|---|---|
     | global 200 mm | 19,461 | | 54,703 | |
     | global 100 mm | 19,461 | 0,0 % | 54,355 | 0,6 % |
-    | global 50 mm | 19,461 | 0,0 % | 54,354 | 0,0 % |
+    | global 50 mm, nur zum Vergleich | 19,461 | 0,0 % | 54,354 | 0,0 % |
 
     Δ ist die Änderung zum Netz davor (siehe [Theorie](../Vernetzung.md#netzstudie-halbieren-bis-sich-nichts-mehr-andert)). ANSYS zeigt die Reaktion je nach Fläche mit Vorzeichen, hier steht der Betrag.
 
-## 3 · Lokal im Dämmring verfeinern: 25, 10, 5 mm
+    Schon mit 200 mm ändert sich der Wärmeverlust nicht mehr, die Wärmestromdichte
+    nur um 0,6 %. Global 50 mm rechnet lange und ändert nichts: Feiner geht es
+    deshalb nur noch lokal.
+
+## 3 · Lokal im Dämmring verfeinern: 20, 10, 5 mm
 
 !!! danger "Wichtig: vor jeder lokalen Verfeinerung das Netz löschen"
     `Rechtsklick Mesh → Clear Generated Data`. Sonst baut Mechanical nur das
     Netz im Dämmring neu, und es wird nicht so fein wie eingestellt.
 
-- Global bleibt **50 mm**
+- Global bleibt **100 mm**
 - `Rechtsklick Mesh → Clear Generated Data`
 - Auswahlfilter `Body`, den Körper **Daemmung** anklicken, `Rechtsklick Mesh → Insert → Sizing`
-- Im `Detailfenster` bei **Element Size** **25 mm** (0,025 m) eintragen, lösen und ablesen
+- Im `Detailfenster` bei **Element Size** **20 mm** (0,02 m) eintragen, lösen und ablesen
 - Dasselbe mit **10 mm** und **5 mm**, jedes Mal zuerst wieder `Clear Generated Data`
 
 !!! check "Checkpoint: Diese Werte sollten herauskommen"
     | Netz | Reaktion Innenfläche (80 °C) in W | Δ | Wärmestromdichte Innenfläche max. in W/m² | Δ |
     |---|---|---|---|---|
-    | lokal 25 mm | … | … | … | … |
+    | lokal 20 mm | 19,465 | 0,0 % | 54,204 | 0,3 % |
     | lokal 10 mm | … | … | … | … |
     | lokal 5 mm | … | … | … | … |
 
-    Bei lokal 25 mm ist Δ die Änderung gegen global 50 mm.
+    Bei lokal 20 mm ist Δ die Änderung gegen global 100 mm.
 
 ## 4 · Kanten längs einteilen: 5 Teile
 
@@ -96,7 +100,7 @@ Das 3D-Stück einmal aufbauen, die Randbedingungen setzen und lösen.
 
 ### Wärmestromdichte max. an der Innenfläche in W/m²
 
-<div class="numeric-question" data-answer="54.6" data-tolerance="1.1" data-points="5" data-attempts="5" data-hints="Total Heat Flux nur auf der Innenfläche der Dämmung auswerten; Das Maximum im Detailfenster ablesen; Lokal 5 mm im Körper Daemmung, global 50 mm, die vier Längskanten mit 5 Teilen?">
+<div class="numeric-question" data-answer="54.6" data-tolerance="1.1" data-points="5" data-attempts="5" data-hints="Total Heat Flux nur auf der Innenfläche der Dämmung auswerten; Das Maximum im Detailfenster ablesen; Lokal 5 mm im Körper Daemmung, global 100 mm, die vier Längskanten mit 5 Teilen?">
 </div>
 
 ### Zum Nachdenken: Welche Größe braucht das feinere Netz?
@@ -123,8 +127,8 @@ Das 3D-Stück einmal aufbauen, die Randbedingungen setzen und lösen.
 ### Lösung
 
 <!-- Nach dem Klicktest mit den ANSYS-Werten belegen -->
-- **Wärmeverlust 19,5 W/m:** Er ändert sich schon im groben Netz kaum, denn er ist eine Summe über die ganze Innenfläche
-- **Wärmestromdichte innen 54,6 W/m²:** Sie braucht die kleinen Elemente im Dämmring, wo sich die Temperatur am stärksten ändert. Lokal verfeinert reicht dafür ein Bruchteil der Elemente
+- **Wärmeverlust 19,5 W/m:** Er ändert sich zwischen den Netzen gar nicht, denn er ist eine Summe über die ganze Innenfläche
+- **Wärmestromdichte innen rund 54 W/m²:** Sie ändert sich von 200 auf 100 mm um 0,6 %, danach kaum noch. Hier reicht also schon das grobe Netz: ANSYS vernetzt den gekrümmten Dämmring von selbst feiner, und die Elemente mit Mittelknoten treffen das Temperaturfeld im Ring gut. Erst die Netzstudie zeigt, dass es reicht
 - **Längs 5 Teile:** Beide Ergebnisse bleiben wie mit lokal 5 mm, das Netz hat aber nur noch 5 statt 200 Lagen (`Mesh → Statistics`). Längs ändert sich die Temperatur nicht, dort reichen wenige Elemente. Und reicht längs ein Element, kann man gleich in 2D rechnen: Teil 2
 - **Kontrolle von Hand:** $\dot q = \dot Q' / (2\pi\,r_i) = 19{,}5 / (2\pi \cdot 0{,}05715) \approx 54\ \mathrm{W/m^2}$, gleichmäßig auf den Umfang verteilt. Oben, wo der Weg zur Oberfläche kürzer ist, liegt der Höchstwert etwas darüber
     - $\dot q$: Wärmestromdichte an der Innenfläche in W/m²
