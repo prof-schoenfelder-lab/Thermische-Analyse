@@ -105,6 +105,10 @@ extra_javascript:
       - "assets/js/achsenwahl.js"
       - "assets/js/grenzschicht.js"
       - "assets/js/konvektionsarten.js"
+      - "assets/js/alpha-rechner.js"
+      - "assets/js/wandschnitt-loeser.js"
+      - "assets/js/wandschnitt-daten.js"
+      - "assets/js/wandschnitt.js"
 
 extra_css:
       - "assets/tutorials/player.css"
@@ -116,11 +120,14 @@ extra_css:
       - "assets/styles/anleitung.css"
       - "styles/modern.css"
       - "assets/styles/spickzettel.css"
+      - "assets/styles/fallkarten.css"
+      - "assets/styles/alpha-rechner.css"
       - "assets/styles/anim-scroll.css"
       - "assets/styles/strahlenzaehler.css"
       - "assets/styles/achsenwahl.css"
       - "assets/styles/grenzschicht.css"
       - "assets/styles/konvektionsarten.css"
+      - "assets/styles/wandschnitt.css"
 
 # Die vier Praktika: Startseite (Liste) und Abschluss-Karte am Ende jedes Praktikums
 extra:

@@ -1,0 +1,57 @@
+/* α-Rechner in den Fallkarten (P2 Konvektion), Präfix ar-; Farben aus den Kurs-Tokens wie beim Wand-Rechner */
+.ar-rechner {
+  display: grid; gap: .7rem; margin: .8em 0 1.1em; padding: .8rem 1rem;
+  background: var(--kurs-surface, #fff); border: 1px solid var(--kurs-line, #e2e8ec);
+  border-radius: var(--kurs-radius-md, .6rem);
+}
+.ar-rechner .ar-kopf { font-weight: 600; color: var(--kurs-head, #022541); }
+.ar-rechner .ar-ein { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5em, 1fr)); gap: .6em .9em; align-items: end; }
+.ar-rechner .ar-feld { display: grid; gap: .2em; align-content: start; }
+.ar-rechner label { font-size: .85em; color: var(--kurs-text-2, #566166); }
+.ar-rechner .ar-eingabe { display: flex; align-items: center; gap: .4em; }
+.ar-rechner input {
+  width: 100%; min-width: 0; font: inherit; font-variant-numeric: tabular-nums; padding: .3em .5em;
+  color: var(--kurs-text, #2e3639); background: var(--kurs-panel, #f2f6f9);
+  border: 1px solid var(--kurs-line-2, #cdd6dc); border-radius: .4rem;
+}
+.ar-rechner input:focus-visible { outline: 2px solid var(--kurs-accent, #009ee3); outline-offset: 1px; }
+.ar-rechner input[aria-invalid="true"] { border-color: var(--kurs-c-warn, #e53009); }
+.ar-rechner .ar-einheit { font-size: .85em; color: var(--kurs-text-2, #566166); white-space: nowrap; }
+.ar-rechner .ar-fehler { font-size: .8em; color: var(--kurs-c-warn, #e53009); }
+.ar-rechner .ar-fehler:empty { display: none; }
+.ar-rechner .ar-aus { display: grid; gap: .5em; }
+.ar-rechner .ar-kacheln { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5em, 1fr)); gap: .5em; }
+.ar-rechner .ar-kachel { display: grid; gap: .1em; padding: .4em .7em; background: var(--kurs-panel, #f2f6f9); border-radius: .4rem; }
+.ar-rechner .ar-kachel span { font-size: .8em; color: var(--kurs-text-2, #566166); }
+.ar-rechner .ar-kachel b { font-variant-numeric: tabular-nums; color: var(--kurs-head, #022541); }
+.ar-rechner .ar-haupt { background: var(--kurs-accent-soft, #e3f4fc); border: 1px solid var(--kurs-accent, #009ee3); }
+.ar-rechner .ar-haupt b { font-size: 1.15em; }
+.ar-rechner .ar-ungueltig b { color: var(--kurs-text-3, #87939a); font-weight: 400; }
+.ar-rechner .ar-hinweis { font-size: .85em; color: var(--kurs-c-warn, #e53009); }
+/* Diagramm unter jedem Rechner: α über ΔT, Wind oder Geschwindigkeit */
+.ar-rechner .ar-bild { display: grid; gap: .3em; padding-top: .6em; border-top: 1px solid var(--kurs-line, #e2e8ec); min-width: 0; }
+.ar-rechner .ar-bild[hidden] { display: none; }
+.ar-rechner .ar-k-titel { font-size: .85em; font-weight: 600; color: var(--kurs-head, #022541); }
+.ar-rechner .ar-diagramm { display: block; max-width: 100%; height: auto; overflow: visible; }
+.ar-rechner .ar-k-gitter { stroke: var(--kurs-line, #e2e8ec); stroke-width: 1; }
+.ar-rechner .ar-k-achse { stroke: var(--kurs-line-2, #cdd6dc); stroke-width: 1; }
+.ar-rechner .ar-k-zahl { font-size: 12px; fill: var(--kurs-text-2, #566166); font-variant-numeric: tabular-nums; }
+.ar-rechner .ar-k-haupt, .ar-rechner .ar-k-var, .ar-rechner .ar-k-norm { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.ar-rechner .ar-k-haupt { stroke: var(--kurs-accent, #009ee3); stroke-width: 2.5; }
+.ar-rechner .ar-k-var { stroke: var(--kurs-accent, #009ee3); stroke-width: 1.5; stroke-opacity: .4; }
+.ar-rechner .ar-k-norm { stroke: var(--kurs-text-3, #87939a); stroke-width: 1.5; stroke-dasharray: 6 4; stroke-linecap: butt; }
+.ar-rechner .ar-k-zone { fill: var(--kurs-panel, #f2f6f9); }
+.ar-rechner .ar-k-zonetext { font-size: 11px; fill: var(--kurs-text-3, #87939a); }
+.ar-rechner .ar-k-hilfe { stroke: var(--kurs-accent, #009ee3); stroke-width: 1; stroke-dasharray: 2 3; }
+.ar-rechner .ar-k-punkt { fill: var(--kurs-accent, #009ee3); stroke: var(--kurs-surface, #fff); stroke-width: 2; }
+.ar-rechner .ar-k-wert { font-size: 13px; font-weight: 600; fill: var(--kurs-head, #022541); paint-order: stroke; stroke: var(--kurs-surface, #fff); stroke-width: 3px; }
+.ar-rechner .ar-k-marke { font-size: 12px; paint-order: stroke; stroke: var(--kurs-surface, #fff); stroke-width: 3px; }
+.ar-rechner .ar-k-haupt-t { fill: var(--kurs-accent-dark, #0077ab); font-weight: 600; }
+.ar-rechner .ar-k-var-t { fill: var(--kurs-text-2, #566166); }
+.ar-rechner .ar-k-norm-t { fill: var(--kurs-text-3, #87939a); }
+.ar-rechner .ar-legende { display: flex; flex-wrap: wrap; gap: .2em 1.2em; font-size: .8em; color: var(--kurs-text-2, #566166); }
+.ar-rechner .ar-legende span { display: inline-flex; align-items: flex-start; gap: .4em; }
+.ar-rechner .ar-legende svg { flex: none; margin-top: .55em; }
+@media (max-width: 30em) {
+  .ar-rechner .ar-ein, .ar-rechner .ar-kacheln { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
