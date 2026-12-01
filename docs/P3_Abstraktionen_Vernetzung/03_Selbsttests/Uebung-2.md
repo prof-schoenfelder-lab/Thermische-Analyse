@@ -20,7 +20,7 @@ thermische Trennung?
 
 - **Eben (2D)** wie im [Beispiel eben](../02_Vorzeigebeispiel/Fernwaermerohr_2D.md), mit den [drei Schritten für 2D](../01_Grundlagen/Abstraktionen.md#2d-in-ansys-drei-schritte): Plane Stress mit **Thickness 1000 mm**. Das Ergebnis gilt je Meter Wand
 - **Netz** global 25 mm (in Mechanical 0,025 m)
-- **Dämmkörper** nur in c) mit $\lambda_{eq}$, in a), b) und d) aus Stahlbeton: Die Platte geht dann ungetrennt durch die Wand
+- **Dämmkörper** nur in c) mit $\lambda_{eq}$, in a), b), d) und e) aus Stahlbeton: Die Platte geht dann ungetrennt durch die Wand
 - **Für ψ** (b und c): $U = 0{,}230\ \mathrm{W/(m^2\,K)}$ der ungestörten Wand aus der Handrechnung in [Praktikum 1](../../P1_Einfuehrung/02_Vorzeigebeispiel/Aussenwand/analytische-loesung.md), $l = 2{,}2\ \mathrm{m}$ die Höhe der Wand im Modell, außen gemessen ([Außenmaß](../01_Grundlagen/Waermebruecken.md#langenbezogener-warmedurchgangskoeffizient))
 
 !!! warning "Annahmen im Modell"
@@ -114,7 +114,12 @@ prüft DIN 4108-2 den Mindestwärmeschutz an der kältesten Stelle innen.
     bei der Konvektion innen **Film Coefficient 4** eintragen, lösen und dann die tiefste
     Temperatur auf den vier Kanten zum Raum ablesen.
 
-Bewertet wird mit dem Temperaturfaktor:
+<div class="numeric-question" data-answer="13.67" data-tolerance="0.15" data-points="5" data-attempts="5" data-hints="Kopie der Analyse ohne Trennung, bei der Konvektion innen 4 statt 7,7; Temperatur nur auf den vier Kanten zum Raum auswerten, das Minimum ablesen; Die kälteste Stelle liegt in der Ecke zwischen Wand und Platte">
+</div>
+
+### e) Optional: Temperaturfaktor $f_{Rsi}$ ohne Trennung
+
+Mit $T_{si}$ aus d) wird der Mindestwärmeschutz mit dem Temperaturfaktor bewertet:
 
 $$
 f_{Rsi} = \frac{T_{si} - T_e}{T_i - T_e} \ge 0{,}70
@@ -125,11 +130,6 @@ mit
 - $f_{Rsi}$: Temperaturfaktor (1 = so warm wie die Raumluft, 0 = so kalt wie draußen)
 - $T_{si}$: tiefste Temperatur der Innenoberfläche in °C
 - $T_i$, $T_e$: Lufttemperatur innen und außen in °C
-
-<div class="numeric-question" data-answer="13.67" data-tolerance="0.15" data-points="5" data-attempts="5" data-hints="Kopie der Analyse ohne Trennung, bei der Konvektion innen 4 statt 7,7; Temperatur nur auf den vier Kanten zum Raum auswerten, das Minimum ablesen; Die kälteste Stelle liegt in der Ecke zwischen Wand und Platte">
-</div>
-
-### d) Optional: Temperaturfaktor $f_{Rsi}$ ohne Trennung
 
 <div class="numeric-question" data-answer="0.747" data-tolerance="0.007" data-points="5" data-attempts="5" data-hints="Zähler: T_si − (−5 °C) = T_si + 5 K; Nenner: 20 °C − (−5 °C) = 25 K">
 </div>
@@ -143,8 +143,9 @@ mit
 - c) Mit Trennung sind es 18,5 W/m und $\psi_e$ = **0,23 W/(m·K)**, 75 % weniger. Der Dämmkörper ist nur 80 mm breit, unterbricht aber den Beton, über den ohne Trennung die meiste Wärme abfließt
 - Wie viel die Trennung bringt, hängt von den Stahlstäben ab: Je nach Tragstufe gibt ein Hersteller für diese Plattendicke $\lambda_{eq}$ = 0,08 bis 0,26 W/(m·K) an, $\psi_e$ liegt dann zwischen 0,12 und 0,36 W/(m·K)
 - Das Ersatzmaterial kennt die einzelnen Stäbe nicht, nur ihre Wirkung im Mittel. Wenn der Wärmestrom gesucht ist, reicht das. Die Temperatur direkt an einem Stab zeigt es nicht
-- d) Die kälteste Stelle liegt in der Ecke zwischen Wand und Platte: $T_{si}$ = **13,7 °C**, $f_{Rsi}$ = (13,67 + 5)/25 = **0,75**. Ohne Trennung ist der Mindestwärmeschutz damit nur **knapp** erfüllt, mit Trennung deutlich (17,6 °C, $f_{Rsi}$ = 0,90)
+- d) Die kälteste Stelle liegt in der Ecke zwischen Wand und Platte: $T_{si}$ = **13,7 °C**
 - Mit $R_{si}$ = 0,13 aus a) ist dieselbe Ecke 15,3 °C warm. Der größere Widerstand nach DIN 4108-2 macht die Oberfläche kälter, die Prüfung liegt damit auf der sicheren Seite
+- e) $f_{Rsi}$ = (13,67 + 5)/25 = **0,75**. Ohne Trennung ist der Mindestwärmeschutz damit nur **knapp** erfüllt, mit Trennung deutlich (17,6 °C, $f_{Rsi}$ = 0,90)
 - Mit $R_{si}$ = 0,13 an allen Innenflächen ist das Modell spiegelbildlich zur Mittelebene der Platte, ein Halbmodell wäre also erlaubt. Mit den Normwerten 0,17 am Fußboden und 0,10 an der Decke gilt das nicht mehr
 
 </div>
