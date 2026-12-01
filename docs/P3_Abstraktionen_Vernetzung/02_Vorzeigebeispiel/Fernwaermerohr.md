@@ -60,9 +60,15 @@ Das 3D-Stück einmal aufbauen, die Randbedingungen setzen und lösen.
 
 ## 3 · Lokal im Dämmring verfeinern: 25, 10, 5 mm
 
+!!! danger "Wichtig: vor jeder lokalen Verfeinerung das Netz löschen"
+    `Rechtsklick Mesh → Clear Generated Data`. Sonst baut Mechanical nur das
+    Netz im Dämmring neu, und es wird nicht so fein wie eingestellt.
+
 - Global bleibt **50 mm**
+- `Rechtsklick Mesh → Clear Generated Data`
 - Auswahlfilter `Body`, den Körper **Daemmung** anklicken, `Rechtsklick Mesh → Insert → Sizing`
-- Im `Detailfenster` bei **Element Size** **25 mm** (0,025 m) eintragen, lösen und ablesen, dann **10 mm** und **5 mm**
+- Im `Detailfenster` bei **Element Size** **25 mm** (0,025 m) eintragen, lösen und ablesen
+- Dasselbe mit **10 mm** und **5 mm**, jedes Mal zuerst wieder `Clear Generated Data`
 
 !!! check "Checkpoint: Diese Werte sollten herauskommen"
     | Netz | Reaktion Innenfläche (80 °C) in W | Δ | Wärmestromdichte Innenfläche max. in W/m² | Δ |
@@ -76,6 +82,7 @@ Das 3D-Stück einmal aufbauen, die Randbedingungen setzen und lösen.
 ## 4 · Kanten längs einteilen: 5 Teile
 
 - Lokal **5 mm** bleibt
+- `Rechtsklick Mesh → Clear Generated Data` wie in 3.
 - Auswahlfilter `Edge`, die vier Kanten des Erdreichs in Längsrichtung (je 1000 mm) mit `Strg` anklicken, `Rechtsklick Mesh → Insert → Sizing`
 - Bei **Type** `Number of Divisions` wählen, **5** Teile, bei **Behavior** `Hard`, dann lösen
 
