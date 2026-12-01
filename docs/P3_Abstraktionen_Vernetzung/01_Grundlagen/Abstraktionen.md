@@ -9,10 +9,10 @@ gesuchte Größe braucht. Jede Abstraktion spart Elemente und Rechenzeit, gilt
 aber nur unter Bedingungen. Diese Seite zeigt die vier Abstraktionen in diesem
 Praktikum und wann sie erlaubt sind.
 
-## Von 3D zu 2D
+## Eben: von 3D zu 2D
 
 <figure style="text-align:center;">
-  <img src="../../images/p3_abstraktion_2d.excalidraw.png" alt="Links das 1000 mm lange 3D-Stück des Fernwärmerohrs im Erdreich, die Wärme fließt quer nach oben; rechts derselbe Querschnitt als 2D-Modell mit der Dicke 1000 mm, Ergebnis in W/m" class="no-lightbox">
+  <img src="../../images/p3_abstraktion_2d.excalidraw.png" alt="Links das 1000 mm lange 3D-Stück des Fernwärmerohrs im Erdreich, die Wärme fließt quer nach oben; rechts derselbe Querschnitt als ebenes 2D-Modell mit der Dicke 1000 mm, Ergebnis in W/m" class="no-lightbox">
 </figure>
 
 - **Erlaubt, wenn** das Bauteil lang ist, überall den gleichen Querschnitt hat

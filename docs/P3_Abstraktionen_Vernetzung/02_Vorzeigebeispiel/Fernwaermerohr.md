@@ -131,7 +131,7 @@ rechnet auch lokal 10 mm schnell.
 <!-- Nach dem Klicktest mit den ANSYS-Werten belegen -->
 - **Wärmeverlust 19,5 W/m:** Er ändert sich zwischen den Netzen gar nicht, denn er ist eine Summe über die ganze Innenfläche
 - **Wärmestromdichte innen rund 54 W/m²:** Sie ändert sich von 200 auf 100 mm um 0,6 %, danach kaum noch. Hier reicht also schon das grobe Netz: ANSYS vernetzt den gekrümmten Dämmring von selbst feiner, und die Elemente mit Mittelknoten treffen das Temperaturfeld im Ring gut. Erst die Netzstudie zeigt, dass es reicht
-- **Längs 5 Teile:** Beide Ergebnisse bleiben wie mit lokal 10 mm, das Netz hat aber nur noch 5 statt 100 Lagen (`Mesh → Statistics`) und rechnet viel schneller. Längs ändert sich die Temperatur nicht, dort reichen wenige Elemente. Und reicht längs ein Element, kann man gleich in 2D rechnen: Teil 2
+- **Längs 5 Teile:** Beide Ergebnisse bleiben wie mit lokal 10 mm, das Netz hat aber nur noch 5 statt 100 Lagen (`Mesh → Statistics`) und rechnet viel schneller. Längs ändert sich die Temperatur nicht, dort reichen wenige Elemente. Und reicht längs ein Element, kann man gleich eben in 2D rechnen: Teil 2
 - **Kontrolle von Hand:** $\dot q = \dot Q' / (2\pi\,r_i) = 19{,}5 / (2\pi \cdot 0{,}05715) \approx 54\ \mathrm{W/m^2}$, gleichmäßig auf den Umfang verteilt. Oben, wo der Weg zur Oberfläche kürzer ist, liegt der Höchstwert etwas darüber
     - $\dot q$: Wärmestromdichte an der Innenfläche in W/m²
     - $\dot Q'$: Wärmeverlust je Meter Rohr in W/m
@@ -139,5 +139,5 @@ rechnet auch lokal 10 mm schnell.
 
 </div>
 
-Weiter mit Teil 2: Dasselbe Rohr geht [in 2D](Fernwaermerohr_2D.md) mit
+Weiter mit Teil 2: Dasselbe Rohr geht [eben in 2D](Fernwaermerohr_2D.md) mit
 viel weniger Elementen.

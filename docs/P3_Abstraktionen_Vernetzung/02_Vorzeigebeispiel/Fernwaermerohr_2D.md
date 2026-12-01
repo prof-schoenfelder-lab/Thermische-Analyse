@@ -15,7 +15,7 @@ Rohr je Meter, und stimmt das mit dem 3D-Stück überein?
   <img src="../../images/p3_halbmodell.excalidraw.png" alt="Rechte Hälfte des Bodenblocks mit halbem Rohr, die Symmetrielinie durch die Rohrachse ist adiabat, die linke Hälfte ist weggelassen" class="no-lightbox">
 </figure>
 
-- **Nur 2D:** Das Rohr ist lang und überall gleich, also reicht der Querschnitt (siehe [Theorie](../01_Grundlagen/Abstraktionen.md#von-3d-zu-2d))
+- **Eben:** Das Rohr ist lang und überall gleich, also reicht der Querschnitt (siehe [Theorie](../01_Grundlagen/Abstraktionen.md#eben-von-3d-zu-2d))
 - **Nur die rechte Hälfte:** Alles ist spiegelbildlich zur senkrechten Linie durch die Rohrachse (siehe [Theorie](../01_Grundlagen/Abstraktionen.md#symmetrie)). Die Symmetrielinie bekommt keine Randbedingung, über sie fließt keine Wärme
 - **Dicke 1000 mm:** Der Wärmestrom in W gilt je Meter Rohr, aber nur für die Hälfte
 - **Material und Temperaturen** wie im 3D-Stück, **Netz** global 50 mm

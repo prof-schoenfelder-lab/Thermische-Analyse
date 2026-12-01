@@ -10,7 +10,7 @@ hide:
 !!! abstract "Lernziele"
 
     - [ ] Die Netzgröße **global und lokal** einstellen und mit einer **Netzstudie** die richtige Netzgröße finden (`Teil 1`)
-    - [ ] Ein 3D-Modell vereinfachen: **2D** mit Dicke, **Symmetrie** und **Rotationssymmetrie** (`Teil 2`)
+    - [ ] Ein 3D-Modell vereinfachen: **eben** mit Dicke, mit **Symmetrie** und **rotationssymmetrisch** (`Teil 2`)
     - [ ] Prüfen, ob eine Vereinfachung erlaubt ist, und eine **Wärmebrücke** nach Norm rechnen (`Übung 1 bis 3`)
 
 Termin: **Mi 02.12.2026**

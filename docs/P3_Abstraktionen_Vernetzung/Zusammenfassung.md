@@ -57,7 +57,7 @@ viel vom Bauteil muss überhaupt ins Modell?
 <div class="steps" markdown="1" data-spickzettel="ja">
 
   <div class="step">
-    <p class="step-title" role="heading" aria-level="2">Wenn der Querschnitt überall gleich ist, reicht 2D</p>
+    <p class="step-title" role="heading" aria-level="2">Wenn der Querschnitt überall gleich ist, reicht ein ebenes Modell</p>
     <ul>
       <li>Mit der Dicke 1000 mm gilt der Wärmestrom je Meter</li>
       <li>Derselbe Wärmeverlust wie im 3D-Stück, mit einem Bruchteil der Elemente</li>
@@ -74,11 +74,11 @@ viel vom Bauteil muss überhaupt ins Modell?
   </div>
 
   <div class="step">
-    <p class="step-title" role="heading" aria-level="2">Wenn ein Körper rundum gleich ist, reicht der Halbschnitt</p>
+    <p class="step-title" role="heading" aria-level="2">Wenn ein Körper rundum gleich ist, reicht ein rotationssymmetrisches Modell</p>
     <ul>
-      <li>Die Drehachse ist die y-Achse, x ist der Radius</li>
+      <li>Gerechnet wird der Halbschnitt rechts der Drehachse: Sie ist die y-Achse, x ist der Radius</li>
       <li>Der Wärmestrom gilt für den ganzen Umfang (360°)</li>
-      <li>Was nur an einer Stelle des Umfangs sitzt, wie Stutzen und Füße, fehlt im Modell</li>
+      <li>Was nur an einer Stelle des Umfangs sitzt, wie Anschlüsse, fehlt im Modell</li>
     </ul>
   </div>
 
