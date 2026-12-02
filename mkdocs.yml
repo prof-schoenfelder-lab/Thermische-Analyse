@@ -219,6 +219,18 @@ nav:
                       - Zusammenfassung: P3_Abstraktionen_Vernetzung/Zusammenfassung.md
       - INSTATIONÄRE BERECHNUNG:
               - P4_Instationaer/index.md
+              - 1 · INSTATIONÄR RECHNEN:
+                      - Theorie: P4_Instationaer/Instationaer.md
+                      - Beispiel: P4_Instationaer/02_Vorzeigebeispiel/Betonwand.md
+              - 2 · ZEITSCHRITT UND NETZ:
+                      - Theorie: P4_Instationaer/Zeitschritt.md
+                      - Beispiel: P4_Instationaer/02_Vorzeigebeispiel/Betonwand_Zeitschritt.md
+              - SELBSTTESTS:
+                      - Einleitung: P4_Instationaer/03_Selbsttests/Einleitung.md
+                      - Übung 1: P4_Instationaer/03_Selbsttests/Uebung-1.md
+                      - Übung 2: P4_Instationaer/03_Selbsttests/Uebung-2.md
+              - ZUSAMMENFASSUNG:
+                      - Zusammenfassung: P4_Instationaer/Zusammenfassung.md
       # <<< AUTO-NAV
       - HILFE:
               - Anleitungen: tutorials.md
