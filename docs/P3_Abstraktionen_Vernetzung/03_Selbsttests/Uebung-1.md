@@ -36,7 +36,7 @@ man es als Halbmodell rechnen?
 
 ## Gesucht
 
-Wärmeverluste als Betrag eingeben: Am Vorlauf und am Rücklauf zeigt ANSYS die Reaktion mit Minus.
+Am Vorlauf und am Rücklauf geht die Wärme ins Modell, ANSYS zeigt die Reaktion dort positiv.
 
 ### a) Vorlauf: Wärmeverlust in W/m
 

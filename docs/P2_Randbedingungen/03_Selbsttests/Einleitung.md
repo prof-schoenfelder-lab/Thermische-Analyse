@@ -39,7 +39,7 @@ oft. Danach wird die Lösung angezeigt.
 !!! tip "Plausibel prüfen mit der Energiebilanz"
     - Temperatur, Konvektion und Strahlung auf **Solution** ziehen (Reaction Probe)
     - Die vorgegebenen Wärmeströme dazuzählen
-    - Im stationären Zustand fließt so viel Wärme hinein, wie hinausgeht. Minus heißt bei Konvektion und Strahlung hinaus, bei einer festen Temperatur hinein
+    - Im stationären Zustand ist die Summe null: Plus heißt, Wärme geht hinein, Minus, sie geht hinaus
     - Passt die Bilanz nicht, fehlt ein Wärmestrom, oder eine Wärmestromdichte sitzt auf der falschen Fläche
 
 Viel Erfolg!

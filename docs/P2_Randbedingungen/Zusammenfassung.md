@@ -70,8 +70,8 @@ Die wichtigsten Kernaussagen:
   <div class="step">
     <p class="step-title" role="heading" aria-level="2">Die Energiebilanz ist die schnellste Kontrolle</p>
     <ul>
-      <li>Im stationären Zustand fließt so viel Wärme hinein, wie hinausgeht</li>
-      <li>Minus heißt bei Konvektion und Strahlung hinaus, bei einer festen Temperatur hinein</li>
+      <li>Im stationären Zustand ergeben vorgegebene Wärmeströme und alle Reaktionen zusammen null</li>
+      <li>Plus heißt, Wärme geht über die Randbedingung in das Modell, Minus, sie geht hinaus</li>
       <li>Reaktionen liest die Reaction Probe ab: die Randbedingung auf <strong>Solution</strong> ziehen</li>
     </ul>
   </div>

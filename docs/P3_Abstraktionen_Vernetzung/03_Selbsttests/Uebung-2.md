@@ -58,7 +58,7 @@ thermische Trennung?
 
 ## Gesucht
 
-Den Wärmestrom als Betrag eingeben: ANSYS zeigt die Reaktion je nach Richtung mit Minus.
+An der Konvektion innen geht die Wärme ins Modell, ANSYS zeigt die Reaktion dort positiv.
 
 ### a) Ohne Trennung: Betrag der Reaktion an der Konvektion innen in W/m
 

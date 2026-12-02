@@ -78,7 +78,7 @@ und was bringt eine Dämmkappe?
 
 ## Gesucht
 
-Wärmeströme als Betrag eingeben: An der Temperatur 80 °C zeigt ANSYS die Reaktion mit Minus.
+An der Temperatur 80 °C geht die Wärme ins Modell, ANSYS zeigt die Reaktion dort positiv.
 
 ### a) Mit ungedämmtem Flansch: Betrag der Reaktion an der Temperatur 80 °C in W
 
