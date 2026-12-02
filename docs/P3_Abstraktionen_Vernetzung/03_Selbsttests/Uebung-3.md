@@ -11,9 +11,10 @@ und was bringt eine Dämmkappe?
 ## Gegeben
 
 <figure style="text-align:center;">
-  <img src="../../images/p3_flansch.excalidraw.png" alt="Längsschnitt durch ein Flanschpaar an einem gedämmten Heizungsrohr: Rohr Ø 60,3 × 2,9 mm aus Stahl, Flansch Ø 165 × 20 mm, Dämmung 50 mm Mineralwolle, die 50 mm vor dem Flansch endet; innen 80 °C, außen Raumluft 20 °C mit α = 10 W/(m²·K); gerechnet wird das Viertel rechts der Drehachse und oberhalb der Symmetrieebene, 1000 mm lang, der Schnitt oben adiabat; gestrichelt die Dämmkappe für b); der Flansch im Modell und der gespiegelte sind je 20 mm hoch, die Symmetrieebene liegt an der Dichtung dazwischen" class="no-lightbox">
+  <img src="../../images/p3_flansch.excalidraw.png" alt="Längsschnitt durch ein Flanschpaar an einem gedämmten Heizungsrohr: Rohr außen Ø 60,3 mm mit 2,9 mm Wand aus Stahl, Flansch außen Ø 165 mm und 20 mm dick, Dämmung 50 mm Mineralwolle, die 50 mm vor dem Flansch endet; innen 80 °C, außen Raumluft 20 °C mit α = 10 W/(m²·K); gerechnet wird das Viertel rechts der Drehachse und oberhalb der Symmetrieebene, 1000 mm lang, der Schnitt oben adiabat; gestrichelt die Dämmkappe für b); der Flansch im Modell und der gespiegelte sind je 20 mm hoch, die Symmetrieebene liegt an der Dichtung dazwischen" class="no-lightbox">
 </figure>
 
+- **Durchmesser** sind Außendurchmesser: Rohr außen Ø 60,3 mm mit 2,9 mm Wand (innen Ø 54,5 mm), Flansch außen Ø 165 mm
 - **Rotationssymmetrisch (2D)** wie im [Beispiel rotationssymmetrisch](../02_Vorzeigebeispiel/Pufferspeicher.md), mit den [drei Schritten für 2D](../01_Grundlagen/Abstraktionen.md#2d-in-ansys-drei-schritte): Skizze in der x-y-Ebene, Analysis Type 2D, 2D Behavior `Axisymmetric`
 - **Symmetrie** zwischen den beiden Flanschen: Das Paar besteht aus zwei Flanschen je 20 mm, die Symmetrieebene liegt dazwischen an der Dichtung. Gerechnet wird also ein **ganzer** Flansch (20 mm) mit 1000 mm Rohr
 - **Vergleichswert ohne Flansch:** Weit weg vom Flansch fließt die Wärme nur radial nach außen. Dort verliert das gedämmte Rohr **12,92 W je Meter**, von Hand gerechnet (siehe unten)
