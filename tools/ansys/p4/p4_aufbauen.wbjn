@@ -1,0 +1,133 @@
+# encoding: utf-8
+# Workbench-Journal (ANSYS 2025 R2) fuer Praktikum 4, Instationaer I:
+# baut vier Transient-Thermal-Systeme in 2D auf, loest sie und schreibt die
+# Ergebnisse neben die Sollwerte der Kursseite.
+#
+#   Betonwand        Beispiel 1: Netz 5 mm, Zeitschritt 20 s, 4 h
+#   Betonwand_grob   Beispiel 2: Netz 15 mm, Zeitschritt 0,6 s, 60 s (Unterschwingen)
+#   Uebung1          Aussenwand Kalksandstein + EPS: Netz 5 mm, 15 s, 2 h
+#   Uebung2          Fussbodenheizung Halbmodell: Netz 2 mm, 30 s, 4 h
+#
+# Start: Workbench mit neuem, leerem Projekt, File > Scripting > Run Script
+# File..., diese Datei. Im selben Ordner liegen: p4_betonwand.step,
+# p4_aussenwand.step, p4_fussbodenheizung.step, p4_mechanical.py.
+# Es entstehen dort: P4_Instationaer.wbpj (mit _files), P4_Instationaer.wbpz,
+# p4_ergebnisse_<Zeit>.txt (Werte gegen Soll) und p4_<Zeit>.log (Schritte, Fehler).
+import os
+import time
+
+FOLDER = r"D:\fkaule\FEM_Thermodynamik\P4\r1"
+MECH = "p4_mechanical.py"
+PROJECT = "P4_Instationaer"
+# Name, Geometrie, Kennung fuer p4_mechanical.py
+SYSTEMS = (("Betonwand", "p4_betonwand.step", "wand"),
+           ("Betonwand_grob", None, "wand_grob"),          # teilt die Geometrie der Betonwand
+           ("Uebung1", "p4_aussenwand.step", "u1"),
+           ("Uebung2", "p4_fussbodenheizung.step", "u2"))
+# Name, Waermeleitfaehigkeit W/(m K), Dichte kg/m^3, spezifische Waermekapazitaet J/(kg K)
+MATERIALS = (("Beton", 0.72, 2300.0, 780.0),
+             ("Kalksandstein", 0.99, 1800.0, 1000.0),
+             ("EPS", 0.035, 20.0, 1450.0),
+             ("Zementestrich", 1.4, 2000.0, 1000.0))
+
+try:
+    here = os.path.dirname(os.path.abspath(__file__))
+    if os.path.isfile(os.path.join(here, MECH)):
+        FOLDER = here
+except NameError:
+    pass
+for name in [MECH] + [s[1] for s in SYSTEMS if s[1]]:
+    if not os.path.isfile(os.path.join(FOLDER, name)):
+        raise Exception("%s fehlt in %s: Dateien dorthin kopieren oder oben FOLDER anpassen."
+                        % (name, FOLDER))
+if os.path.exists(os.path.join(FOLDER, PROJECT + ".wbpj")):
+    raise Exception("%s.wbpj gibt es in %s schon: neuen Ordner nehmen (r2, r3, ...)."
+                    % (PROJECT, FOLDER))
+if len(GetAllSystems()) > 0:
+    raise Exception("Das offene Projekt ist nicht leer: mit einem neuen Projekt beginnen (File > New).")
+
+STAMP = time.strftime("%Y-%m-%d_%H%M")
+
+
+def log(msg):
+    f = open(os.path.join(FOLDER, "p4_%s.log" % STAMP), "a")
+    f.write("%s WB    %s\r\n" % (time.strftime("%H:%M:%S"), msg))
+    f.close()
+
+
+def material(engineering_data, name, lam, rho, c):
+    m = engineering_data.CreateMaterial(Name=name)
+    p = m.CreateProperty(Name="Density", Qualifiers={"Definition": "", "Behavior": ""})
+    p.SetData(Index=-1, Variables=["Density"], Values=[["%g [kg m^-3]" % rho]])
+    p = m.CreateProperty(Name="Thermal Conductivity", Behavior="Isotropic",
+                         Qualifiers={"Definition": "", "Behavior": "Isotropic"})
+    p.SetData(Index=-1, Variables=["Thermal Conductivity"], Values=[["%g [W m^-1 C^-1]" % lam]])
+    p = m.CreateProperty(Name="Specific Heat", Definition="Constant Pressure",
+                         Qualifiers={"Definition": "Constant Pressure", "Behavior": ""})
+    p.SetData(Index=-1, Variables=["Specific Heat"], Values=[["%g [J kg^-1 C^-1]" % c]])
+
+
+def geometry_2d(system, step):
+    g = system.GetContainer(ComponentName="Geometry")
+    # 2D muss stehen, bevor Mechanical die Geometrie zum ersten Mal liest
+    g.GetGeometryProperties().GeometryImportAnalysisType = "AnalysisType_2D"
+    g.SetFile(FilePath=os.path.join(FOLDER, step))
+
+
+log("Start in %s" % FOLDER)
+template = GetTemplate(TemplateName="Transient Thermal", Solver="ANSYS")
+systems = []
+first = None
+for title, step, case in SYSTEMS:
+    if first is None:
+        system = template.CreateSystem()
+        first = system
+        ed = system.GetContainer(ComponentName="Engineering Data")
+        for mat in MATERIALS:
+            try:
+                material(ed, *mat)
+                log("Material %s angelegt" % mat[0])
+            except Exception as exc:
+                log("FEHLER Material %s: %s" % (mat[0], exc))
+    else:
+        share = [first.GetComponent(Name="Engineering Data")]
+        if step is None:
+            share.append(first.GetComponent(Name="Geometry"))
+        system = template.CreateSystem(ComponentsToShare=share, Position="Right",
+                                       RelativeTo=systems[-1][0])
+    system.DisplayText = title
+    if step is not None:
+        try:
+            geometry_2d(system, step)
+            log("%s: Geometrie %s, Analysis Type 2D" % (title, step))
+        except Exception as exc:
+            log("FEHLER Geometrie %s: %s" % (title, exc))
+    systems.append((system, title, case))
+
+Save(FilePath=os.path.join(FOLDER, PROJECT + ".wbpj"), Overwrite=True)
+log("Projekt gespeichert, %d Systeme" % len(systems))
+
+for system, title, case in systems:
+    try:
+        system.GetComponent(Name="Model").Refresh()
+    except Exception as exc:
+        log("Refresh %s: %s" % (title, exc))
+    try:
+        model = system.GetContainer(ComponentName="Model")
+        model.Edit()
+        model.SendCommand(
+            Language="Python",
+            Command="P4_FALL = %r\nP4_ORDNER = %r\nP4_STEMPEL = %r\nexecfile(%r)"
+            % (case, FOLDER, STAMP, os.path.join(FOLDER, MECH)))
+        model.Exit()
+    except Exception as exc:
+        log("FEHLER Mechanical %s: %s" % (title, exc))
+    Save(Overwrite=True)
+    log("%s fertig, Projekt gespeichert" % title)
+
+try:
+    Archive(FilePath=os.path.join(FOLDER, PROJECT + ".wbpz"), IncludeExternalImportedFiles=True)
+    log("Archiv %s.wbpz geschrieben" % PROJECT)
+except Exception as exc:
+    log("Archive: %s (File > Archive von Hand)" % exc)
+log("Ende")
