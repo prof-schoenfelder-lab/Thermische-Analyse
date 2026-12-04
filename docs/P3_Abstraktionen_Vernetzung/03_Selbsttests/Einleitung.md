@@ -38,7 +38,7 @@ oft. Danach wird die Lösung angezeigt.
 
 !!! tip "Plausibel prüfen mit der Energiebilanz"
     - Alle Temperaturen und Konvektionen auf **Solution** ziehen (Reaction Probe)
-    - Im stationären Zustand fließt an den warmen Rändern so viel Wärme hinein, wie an den kalten hinausgeht
-    - Minus heißt bei Konvektion hinaus, bei einer festen Temperatur hinein
+    - Im stationären Zustand ist die Summe null
+    - Plus heißt, Wärme geht über die Randbedingung ins Modell, Minus, sie geht hinaus
 
 Viel Erfolg!

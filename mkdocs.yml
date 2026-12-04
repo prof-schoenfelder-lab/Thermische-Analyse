@@ -144,7 +144,8 @@ extra:
               link: P2_Randbedingungen/
             - nr: 3
               titel: "Abstraktionen & Vernetzung"
-              text: "2D, Symmetrie und Rotationssymmetrie, sinnvoll vernetzt, aus Fernwärme und Erdwärme."
+              text: "2D, Symmetrie und Rotationssymmetrie, sinnvoll vernetzt, an Fernwärmerohr, Pufferspeicher und Wärmebrücke."
+              bild: P3_Abstraktionen_Vernetzung/images/p3_karte.excalidraw.png
               link: P3_Abstraktionen_Vernetzung/
             - nr: 4
               titel: Instationäre Temperaturfeldberechnung

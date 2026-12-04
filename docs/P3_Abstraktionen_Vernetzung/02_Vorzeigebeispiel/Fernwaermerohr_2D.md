@@ -57,8 +57,8 @@ Rohr je Meter, und stimmt das mit dem 3D-Stück überein?
 ## 2 · Wärmeverlust bestimmen
 
 Die Reaktion an der Temperatur 80 °C ist der Wärmestrom durch die halbe
-Scheibe mit 1000 mm Dicke. ANSYS zeigt sie mit Minus: den Wärmeverlust als
-Betrag eingeben.
+Scheibe mit 1000 mm Dicke. ANSYS zeigt sie positiv: Plus heißt, die Wärme geht
+dort ins Modell.
 
 ### Wärmeverlust des ganzen Rohrs je Meter in W/m
 
@@ -92,7 +92,7 @@ zuzuschlagen, also den Ring bis Ø 200 mm zu zeichnen.
 
 ### Lösung
 
-- **Reaktion an der Innenkante:** −9,74 W, der Betrag gilt für die halbe Scheibe mit 1000 mm Dicke
+- **Reaktion an der Innenkante:** 9,74 W, sie gilt für die halbe Scheibe mit 1000 mm Dicke
 - **Wärmeverlust:** 2 · 9,74 = **19,5 W/m**, derselbe Wert wie im 3D-Stück (19,46 W). Das Halbmodell braucht dafür mit 50 mm nur rund 3 600 Elemente. Mit lokal 10 mm im Dämmring wie im Beispiel zur Vernetzung kommen 2 · 9,732 = 19,46 W/m und an der Innenkante höchstens 54,39 W/m² heraus, im 3D-Stück 19,46 W und 54,44 W/m²
 - **Handrechnung:** 19,6 W/m, 0,6 % mehr. Sie nimmt das Erdreich unendlich ausgedehnt an, das Modell ist 6000 × 3000 mm groß (Rechnung unten)
 - **PE-Mantel:** Er ist dünn und leitet mit λ = 0,4 W/(m·K) fast 15-mal besser als PUR. Als PUR gerechnet, wird aus 3,2 mm gut leitendem Kunststoff 3,2 mm Dämmung: Der Wärmeverlust sinkt auf 18,5 W/m, rund 5 % zu wenig. Den Platz einer weggelassenen Schicht übernimmt deshalb das Nachbarmaterial, das ihr in der Wärmeleitfähigkeit näher kommt, hier das Erdreich

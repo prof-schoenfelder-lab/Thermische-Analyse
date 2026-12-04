@@ -56,7 +56,7 @@ Das 3D-Stück einmal aufbauen, die Randbedingungen setzen und lösen.
     | global 100 mm | 19,461 | 0,0 % | 54,355 | 0,6 % |
     | global 50 mm, nur zum Vergleich | 19,461 | 0,0 % | 54,354 | 0,0 % |
 
-    Δ ist die Änderung zum Netz davor (siehe [Theorie](../Vernetzung.md#netzstudie-halbieren-bis-sich-nichts-mehr-andert)). ANSYS zeigt die Reaktion je nach Fläche mit Vorzeichen, hier steht der Betrag.
+    Δ ist die Änderung zum Netz davor (siehe [Theorie](../Vernetzung.md#netzstudie-halbieren-bis-sich-nichts-mehr-andert)). An der Innenfläche zeigt ANSYS die Reaktion positiv: Plus heißt, die Wärme geht dort ins Modell.
 
     Von 200 auf 100 mm ändert sich der Wärmeverlust nicht und die Wärmestromdichte
     nur um 0,6 %: Nach dem 1-%-Kriterium reicht das Netz schon. Global 50 mm
