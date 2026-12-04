@@ -8,6 +8,16 @@ Bei einer instationären Rechnung reicht es nicht, Netz und Zeitschritt einzeln
 fein zu wählen. Ein **zu kleiner** Zeitschritt auf einem **zu groben** Netz
 liefert Temperaturen, die es nicht geben kann.
 
+## Das Beispiel: die Außenseite der Betonwand
+
+<figure style="text-align:center;">
+  <img src="../images/p4_ausschnitt.excalidraw.png" alt="Betonwand 300 mm aus dem ersten Beispiel, Start überall 20 °C, außen Sonne 700 W/m²; markiert sind die äußeren 90 mm, die das Diagramm zum Unterschwingen zeigt, und die äußeren 30 mm, die das Bild zur Regel zeigt" class="no-lightbox">
+</figure>
+
+Dieselbe Wand wie in [Teil 1](02_Vorzeigebeispiel/Betonwand.md). Die Bilder
+dieser Seite zeigen nur den Streifen direkt hinter der Außenfläche, in den
+ersten Sekunden nach dem Einschalten der Sonne.
+
 ## Unterschwingen: kälter als die Anfangstemperatur
 
 <figure style="text-align:center;">
