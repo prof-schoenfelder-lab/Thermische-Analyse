@@ -8,6 +8,16 @@ Bisher war jede Rechnung **stationär**: Sie zeigt den Zustand, der sich nach
 langer Zeit einstellt. Eine **instationäre** Rechnung (in ANSYS: transient)
 zeigt den Weg dorthin, also die Temperatur zu jedem Zeitpunkt.
 
+## Das Beispiel: Betonwand in der Sonne
+
+<figure style="text-align:center;">
+  <img src="../images/p4_betonwand.excalidraw.png" alt="Schnitt durch eine 300 mm dicke Betonwand, innen links, außen rechts: Start überall 20 °C; innen Raumluft 20 °C mit α = 8 W/(m²·K); außen Sonne 700 W/m² und Außenluft 20 °C mit α = 30 W/(m²·K)" class="no-lightbox">
+</figure>
+
+Die Wand hat überall 20 °C, dann scheint die Sonne auf die Außenseite. Das
+Diagramm darunter zeigt, wie sich die Temperatur der beiden Oberflächen in den
+ersten 4 Stunden ändert.
+
 ## Der Weg zum stationären Zustand
 
 <figure style="text-align:center;">
