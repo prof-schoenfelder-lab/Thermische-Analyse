@@ -14,21 +14,23 @@ zeigt den Weg dorthin, also die Temperatur zu jedem Zeitpunkt.
   <img src="../images/p4_betonwand.excalidraw.png" alt="Schnitt durch eine 300 mm dicke Betonwand, innen links, außen rechts: Start überall 20 °C; innen Raumluft 20 °C mit α = 8 W/(m²·K); außen Sonne 700 W/m² und Außenluft 20 °C mit α = 30 W/(m²·K)" class="no-lightbox">
 </figure>
 
-Die Wand hat überall 20 °C, dann scheint die Sonne auf die Außenseite. Das
-Diagramm darunter zeigt, wie sich die Temperatur der beiden Oberflächen in den
-ersten 4 Stunden ändert.
+Die Wand hat überall 20 °C, dann scheint die Sonne auf die Außenseite. Die
+Animation darunter zeigt, wie die Wärme in die Wand eindringt: links der
+Schnitt durch die Wand, rechts die beiden Oberflächen über die Zeit.
 
 ## Der Weg zum stationären Zustand
 
-<figure style="text-align:center;">
-  <img src="../images/p4_zeitverlauf.excalidraw.png" alt="Temperatur der Außen- und der Innenoberfläche einer Betonwand über 4 Stunden Sonne: außen steigt sie von 20 auf 39,4 °C, innen bleibt sie bei 20,1 °C; der stationäre Wert außen von 42,0 °C wird erst nach Tagen erreicht; eingezeichnet sind Anfangstemperatur, Zeitschritte und Endzeit" class="no-lightbox">
-</figure>
+<div class="wandverlauf"></div>
 
-- **Die Wand speichert Wärme:** Sie wird erst nach und nach warm, außen schnell, innen fast gar nicht
+- **Die Wand speichert Wärme:** Sie wird von außen nach innen warm. Außen steigt die Temperatur in den ersten Stunden schnell, innen kommt die Wärme erst nach rund 4 Stunden an
 - **Wenn die Randbedingungen lange genug gleich bleiben**, läuft die Temperatur auf den stationären Wert zu. Bei der Betonwand dauert das rund drei Tage
 - **Im Tagesverlauf wird der stationäre Zustand deshalb nie erreicht:** Wer nur stationär rechnet, bekommt für die Innenseite 25,1 °C statt 20,1 °C nach 4 h
 
 ## Was gegenüber der stationären Rechnung neu ist
+
+<figure style="text-align:center;">
+  <img src="../images/p4_zeitverlauf.excalidraw.png" alt="Temperatur der Außen- und der Innenoberfläche einer Betonwand über 4 Stunden Sonne: außen steigt sie von 20 auf 39,4 °C, innen bleibt sie bei 20,1 °C; der stationäre Wert außen von 42,0 °C wird erst nach Tagen erreicht; eingezeichnet sind Anfangstemperatur, Zeitschritte und Endzeit" class="no-lightbox">
+</figure>
 
 | Schritt | Neu |
 |---|---|
