@@ -27,7 +27,7 @@ wird die Oberfläche warm, und was kommt im Mauerwerk an?
     - Zwei Rechtecke nebeneinander, **175 × 50** und **140 × 50** mm. Nach `End Sketch Editing` das zweite Rechteck mit `Cut` und `Paste` zur eigenen Fläche machen wie in [Praktikum 3](../../P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr_2D.md), dann **Share Topology** `Share`
     - Beide Materialien brauchen jetzt Dichte und Wärmekapazität
 
-<!-- Sollwerte aus tools/sollwerte/p4_wand.py (Netz 5 mm, Δt 15 s): außen 600 s 35,527, 7200 s 35,838 °C; Trennfuge 7200 s 20,212 °C; innen 7200 s 20,003 °C; stationär außen 35,853 °C. Δt_min bei 5 mm: Kalksandstein 11,36 s, EPS 5,18 s. Mit Δt 10 s oder 5 s und mit Netz 2,5 mm weichen die Werte bei 600 s höchstens 0,004 K ab. In ANSYS noch nicht geklickt -->
+<!-- Sollwerte aus tools/sollwerte/p4_wand.py (Netz 5 mm, Δt 15 s): außen 600 s 35,527, 7200 s 35,838 °C; Trennfuge 7200 s 20,212 °C; innen 7200 s 20,003 °C; stationär außen 35,853 °C. Δt_min bei 5 mm: Kalksandstein 11,36 s, EPS 5,18 s. Mit Δt 10 s oder 5 s und mit Netz 2,5 mm weichen die Werte bei 600 s höchstens 0,004 K ab. ANSYS (Journal tools/ansys/p4, Felix 04.12.2026, SANSYS3): außen 34,387 / 35,527 / 35,838 °C nach 60 / 600 / 7200 s, Trennfuge 20,212 °C, innen 20,003 °C, alle wie der eigene Löser (dort mit Kontakt statt Share Topology) -->
 
 ## Gesucht
 

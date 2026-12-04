@@ -35,7 +35,7 @@ Jetzt absichtlich falsch: grobes Netz und sehr kleine Zeitschritte, nur für die
     4. Ergebnis `Temperature` für den ganzen Körper einfügen und lösen
     5. In **Tabular Data** die Spalte **Minimum** ansehen
 
-<!-- Sollwert aus tools/sollwerte/p4_wand.py: Netz 15 mm, Δt 0,6 s, 60 s: kleinste Temperatur aller Zeitschritte 19,8833 °C (bei 6 s 19,8928 °C im äußersten Element, Mittelknoten bei x = 292,5 mm); mit diagonaler Wärmekapazitätsmatrix wären es 19,9696 °C. In ANSYS 2025 R2 noch nicht geklickt: prüfen, ob das Unterschwingen so erscheint -->
+<!-- Sollwert aus tools/sollwerte/p4_wand.py: Netz 15 mm, Δt 0,6 s, 60 s: kleinste Temperatur aller Zeitschritte 19,8833 °C (bei 6 s 19,8928 °C im äußersten Element, Mittelknoten bei x = 292,5 mm); mit diagonaler Wärmekapazitätsmatrix wären es 19,9696 °C. ANSYS (Journal tools/ansys/p4, Felix 04.12.2026, SANSYS3): kleinste Temperatur 19,883 °C bei 9 s, außen 21,091 °C nach 6 s und 24,584 °C nach 60 s, wie der eigene Löser -->
 
 ### Kleinste Temperatur im Modell in den ersten 60 s in °C
 

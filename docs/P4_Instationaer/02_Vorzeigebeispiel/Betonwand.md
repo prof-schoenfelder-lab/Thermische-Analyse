@@ -47,7 +47,7 @@ ersten 4 Stunden?
     4. Ergebnis anklicken: Unter dem Grafikfenster zeigt **Graph** den Verlauf und **Tabular Data** für jeden Zeitschritt Minimum und Maximum auf der Kante
     5. Für das Bild zu einem Zeitpunkt: im `Detailfenster` bei **Display Time** die Zeit eintragen, dann `Rechtsklick → Retrieve This Result`
 
-<!-- Sollwerte aus tools/sollwerte/p4_wand.py (1D, quadratische Elemente, konsistente Wärmekapazitätsmatrix, Rückwärts-Euler, Netz 5 mm, Δt 20 s): außen 600 s 30,507, 1800 s 34,053, 3600 s 36,128, 7200 s 37,916, 14400 s 39,358 °C; innen 14400 s 20,107 °C; stationär außen 41,98, innen 25,07 °C. Der Löser trifft die ANSYS-Werte der alten Seite (61 Elemente, Δt 15 s: 22,149 °C nach 15 s, 24,386 nach 60 s, 34,084 nach 1815 s) auf drei Nachkommastellen. In ANSYS 2025 R2 noch nicht geklickt -->
+<!-- Sollwerte aus tools/sollwerte/p4_wand.py (1D, quadratische Elemente, konsistente Wärmekapazitätsmatrix, Rückwärts-Euler, Netz 5 mm, Δt 20 s): außen 600 s 30,507, 1800 s 34,053, 3600 s 36,128, 7200 s 37,916, 14400 s 39,358 °C; innen 14400 s 20,107 °C; stationär außen 41,98, innen 25,07 °C. Der Löser trifft die ANSYS-Werte der alten Seite (61 Elemente, Δt 15 s: 22,149 °C nach 15 s, 24,386 nach 60 s, 34,084 nach 1815 s) auf drei Nachkommastellen. ANSYS (Journal tools/ansys/p4, Felix 04.12.2026, SANSYS3): alle sieben Werte auf drei Nachkommastellen gleich, 1941 Knoten, 600 Elemente -->
 
 ## 2 · Zeitverlauf auswerten
 

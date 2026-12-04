@@ -35,4 +35,7 @@ Zweiter Versuch: neuer Ordner (`r2`), das Journal überschreibt kein vorhandenes
 
 Die Datei `p4_<Zeit>.log` zurückmelden. Das Skript probiert bei Einstellungen, deren Schreibweise in der
 Automatisierung unsicher ist (Analysis Settings, Initial Temperature, Einheiten), mehrere Varianten und schreibt auf,
-welche gegriffen hat. In ANSYS wurde es noch nicht ausgeführt.
+welche gegriffen hat.
+
+Gelaufen am 04.12.2026 auf SANSYS3 in 16 Minuten: alle 24 Werte innerhalb der Toleranz, bei allen Einstellungen griff
+die erste Variante.

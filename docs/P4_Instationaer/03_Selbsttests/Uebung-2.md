@@ -27,7 +27,7 @@ die Rohre. Wie lange dauert es, bis der Boden warm ist?
     - Genauso für B
     - Nach dem Lösen steht der Verlauf in **Graph** und **Tabular Data**
 
-<!-- Sollwerte aus tools/sollwerte/p4_fussbodenheizung.py (quadratische Dreiecke, Netz 2 mm, Δt 30 s): A 3600 s 27,444, 7200 s 29,067, 14400 s 29,778 °C; B 3600 s 24,849, 7200 s 27,476 °C; stationär A 29,865, B 28,774 °C. Mit Netz 1 mm weichen die Werte höchstens 0,008 K ab, mit Δt 10 s höchstens 0,02 K. Δt_min bei 2 mm: 1,43 s. In ANSYS noch nicht geklickt -->
+<!-- Sollwerte aus tools/sollwerte/p4_fussbodenheizung.py (quadratische Dreiecke, Netz 2 mm, Δt 30 s): A 3600 s 27,444, 7200 s 29,067, 14400 s 29,778 °C; B 3600 s 24,849, 7200 s 27,476 °C; stationär A 29,865, B 28,774 °C. Mit Netz 1 mm weichen die Werte höchstens 0,008 K ab, mit Δt 10 s höchstens 0,02 K. Δt_min bei 2 mm: 1,43 s. ANSYS (Journal tools/ansys/p4, Felix 04.12.2026, SANSYS3): A 27,455 / 29,076 / 29,784 °C nach 1 / 2 / 4 h, B 24,857 / 27,484 °C nach 1 / 2 h (3854 Knoten, 1237 Elemente), 0,006 bis 0,011 K über dem eigenen Löser -->
 
 ## Gesucht
 

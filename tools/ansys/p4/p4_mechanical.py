@@ -303,7 +303,9 @@ def main():
     except Exception as e:
         log("2D Behavior lesen: %s" % safe(e))
     try:
-        contacts = list(Model.Connections.GetChildren(DataModelObjectCategory.ContactRegion, True))  # noqa: F821
+        connections = Model.Connections  # noqa: F821
+        contacts = [] if connections is None else list(
+            connections.GetChildren(DataModelObjectCategory.ContactRegion, True))  # noqa: F821
         if contacts:
             out("  Hinweis: %d Kontakt(e) zwischen den Koerpern (STEP ohne Share Topology), "
                 "thermisch wie fest verbunden" % len(contacts))
