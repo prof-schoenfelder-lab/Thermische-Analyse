@@ -37,5 +37,5 @@ Die Datei `p4_<Zeit>.log` zurückmelden. Das Skript probiert bei Einstellungen, 
 Automatisierung unsicher ist (Analysis Settings, Initial Temperature, Einheiten), mehrere Varianten und schreibt auf,
 welche gegriffen hat.
 
-Gelaufen am 04.12.2026 auf SANSYS3 in 16 Minuten: alle 24 Werte innerhalb der Toleranz, bei allen Einstellungen griff
+Gelaufen am 04.12.2026 auf SANSYS3 in 16 Minuten: alle 23 Werte innerhalb der Toleranz, bei allen Einstellungen griff
 die erste Variante.
