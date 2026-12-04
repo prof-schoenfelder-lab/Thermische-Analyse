@@ -18,7 +18,7 @@ Die wichtigsten Kernaussagen:
     </figure>
     <ul>
       <li>Material: zusätzlich Dichte und spezifische Wärmekapazität</li>
-      <li>Initial Temperature: voreingestellt sind 22 °C</li>
+      <li>Initial Temperature: nur eine Temperatur für das ganze Modell, voreingestellt sind 22 °C. Ein Temperaturverlauf als Start geht nur über eine stationäre Rechnung davor</li>
       <li>Analysis Settings: Step End Time, Auto Time Stepping Off, Time Step</li>
     </ul>
   </div>

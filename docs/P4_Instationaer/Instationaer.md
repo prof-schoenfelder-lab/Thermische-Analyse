@@ -34,7 +34,7 @@ ersten 4 Stunden ändert.
 |---|---|
 | Analyse | `Transient Thermal` statt `Steady-State Thermal` |
 | Material | zusätzlich **Dichte** $\rho$ und **spezifische Wärmekapazität** $c$: Sie legen fest, wie viel Wärme das Material speichert |
-| Anfangszustand | **Anfangstemperatur** zur Zeit 0 (`Initial Temperature`), in diesem Praktikum überall gleich |
+| Anfangszustand | **Anfangstemperatur** zur Zeit 0 (`Initial Temperature`): in `Transient Thermal` allein nur eine Temperatur für das ganze Modell |
 | Lösen | **Endzeit** und **Zeitschritt** (`Analysis Settings`) |
 | Auswerten | Ergebnisse zu einem **Zeitpunkt** oder als **Verlauf über die Zeit** |
 
@@ -44,6 +44,16 @@ ist eine eigene Rechnung, deshalb wenn möglich in 2D und mit Symmetrie
 (siehe [Praktikum 3](../P3_Abstraktionen_Vernetzung/01_Grundlagen/Abstraktionen.md)).
 
 ## Welche Anfangstemperatur?
+
+<figure style="text-align:center;">
+  <img src="../images/p4_start_wege.excalidraw.png" alt="Zwei Wege zur Anfangstemperatur in ANSYS: Weg 1, Transient Thermal allein mit Initial Temperature, der Start ist eine Temperatur für die ganze Wand; Weg 2, erst Steady-State Thermal stationär lösen, ihr Ergebnis wird der Start der Transient Thermal, der Start ist ein Temperaturverlauf in der Wand" class="no-lightbox">
+</figure>
+
+- **Weg 1, `Transient Thermal` allein:** Bei `Initial Temperature` lässt sich nur **eine** Temperatur eintragen (`Uniform Temperature`). Sie gilt für das ganze Modell
+- **Weg 2, `Steady-State Thermal` davor:** Einen ungleichmäßigen Start (`Non-Uniform Temperature`) gibt es nur als Ergebnis einer stationären Rechnung desselben Modells, die mit der instationären verknüpft ist. Von Hand eintragen lässt sich ein Temperaturverlauf nicht
+
+Dieses Praktikum bleibt bei Weg 1, Weg 2 folgt im nächsten. Was der Unterschied
+ausmacht, zeigt die Betonwand:
 
 <figure style="text-align:center;">
   <img src="../images/p4_start.excalidraw.png" alt="Temperatur über die Dicke der Betonwand für zwei Anfangszustände, gestrichelt der Start und durchgezogen der Zustand nach 4 Stunden Sonne bei 12 °C Außenluft: Mit Start überall 20 °C ist die Wand nach 4 Stunden innen 20,1 °C und außen 32,7 °C warm, mit dem Start aus einer kalten Nacht innen 18,4 °C und außen 31,8 °C" class="no-lightbox">
@@ -58,10 +68,8 @@ eine gute.
 - **Was das ausmacht** (Bild, tagsüber Sonne und 12 °C Außenluft): Außen nähern sich die beiden Rechnungen an, nach 4 h liegen sie noch 0,9 K auseinander. Innen bleibt der Unterschied stehen: 20,1 °C gegen 18,4 °C. Mit dem einen Start gibt die Wand Wärme an den Raum ab, mit dem anderen nimmt sie ihm 13 W/m² weg
 - **Je kürzer der Vorgang und je träger das Bauteil, desto wichtiger ist der Start.** Erst wenn der stationäre Zustand fast erreicht ist, spielt er keine Rolle mehr
 
-In diesem Praktikum beginnt jede Rechnung mit einer einheitlichen Temperatur.
-Im nächsten kommt der Anfangszustand aus einer stationären Rechnung. Auch das
-bleibt eine Näherung: Eine echte Wand ist nie stationär, sie trägt die
-vergangenen Tage in sich.
+Auch Weg 2 bleibt eine Näherung: Eine echte Wand ist nie stationär, sie trägt
+die vergangenen Tage in sich.
 
 ## Ein Zeitschritt von Hand
 
