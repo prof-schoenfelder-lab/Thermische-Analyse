@@ -43,6 +43,26 @@ Alles, was Rechenzeit spart, zahlt sich jetzt mehrfach aus: Jeder Zeitschritt
 ist eine eigene Rechnung, deshalb wenn möglich in 2D und mit Symmetrie
 (siehe [Praktikum 3](../P3_Abstraktionen_Vernetzung/01_Grundlagen/Abstraktionen.md)).
 
+## Welche Anfangstemperatur?
+
+<figure style="text-align:center;">
+  <img src="../images/p4_start.excalidraw.png" alt="Temperatur über die Dicke der Betonwand für zwei Anfangszustände, gestrichelt der Start und durchgezogen der Zustand nach 4 Stunden Sonne bei 12 °C Außenluft: Mit Start überall 20 °C ist die Wand nach 4 Stunden innen 20,1 °C und außen 32,7 °C warm, mit dem Start aus einer kalten Nacht innen 18,4 °C und außen 31,8 °C" class="no-lightbox">
+</figure>
+
+Die Anfangstemperatur ist eine Annahme wie jede Randbedingung, und das Ergebnis
+hängt von ihr ab. „Überall 20 °C“ ist die einfachste Annahme, aber nicht immer
+eine gute.
+
+- **Wenn das Bauteil lange in einer gleichmäßigen Umgebung stand**, passt eine einheitliche Anfangstemperatur. Beispiel: Estrich in einem Raum mit 20 °C, bevor die Heizung anspringt
+- **Wenn vorher Wärme durch das Bauteil geflossen ist**, hat es zu Beginn ein Temperaturgefälle. Eine Außenwand zwischen warmem Raum und kalter Nacht ist außen kälter als innen
+- **Was das ausmacht** (Bild, tagsüber Sonne und 12 °C Außenluft): Außen nähern sich die beiden Rechnungen an, nach 4 h liegen sie noch 0,9 K auseinander. Innen bleibt der Unterschied stehen: 20,1 °C gegen 18,4 °C. Mit dem einen Start gibt die Wand Wärme an den Raum ab, mit dem anderen nimmt sie ihm 13 W/m² weg
+- **Je kürzer der Vorgang und je träger das Bauteil, desto wichtiger ist der Start.** Erst wenn der stationäre Zustand fast erreicht ist, spielt er keine Rolle mehr
+
+In diesem Praktikum beginnt jede Rechnung mit einer einheitlichen Temperatur.
+Im nächsten kommt der Anfangszustand aus einer stationären Rechnung. Auch das
+bleibt eine Näherung: Eine echte Wand ist nie stationär, sie trägt die
+vergangenen Tage in sich.
+
 ## Ein Zeitschritt von Hand
 
 In jedem Zeitschritt stellt ANSYS für jedes Element eine Energiebilanz auf:

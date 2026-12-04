@@ -78,7 +78,7 @@ class Wand:
         K, f = self.rand(*rb)
         C = csc_matrix(self.C)
         lu = splu(csc_matrix(C / dt + K))
-        T = np.full(self.n, float(t0))
+        T = np.full(self.n, float(t0)) if np.isscalar(t0) else np.array(t0, dtype=float)   # Feld als Start erlaubt
         n = int(round(t_ende / dt))
         assert abs(n * dt - t_ende) < 1e-9
         felder, tmin, tmax = {}, T.min(), T.max()
@@ -214,7 +214,26 @@ def gegen_ansys_2020():
         assert abs(f[t].max() - soll) < 6e-4
 
 
+def startbedingung():
+    """Wie stark haengt das Ergebnis vom Anfangszustand ab? Betonwand, tagsueber Sonne 700 W/m2 und Aussenluft 12 C
+    (innen 20 C), drei Anfangszustaende: ueberall 20 C, ueberall 12 C und der stationaere Zustand einer Nacht ohne
+    Sonne (innen 20 C, aussen 12 C)."""
+    w = Wand([(0.3, *BETON, 0.005)])
+    nacht = w.stationaer(8.0, 20.0, 30.0, 12.0, 0.0)
+    tag = (8.0, 20.0, 30.0, 12.0, 700.0)
+    zeiten = (600, 3600, 14400, 28800)
+    print("Startbedingung (Betonwand, Sonne 700 W/m², Außenluft 12 °C, innen 20 °C)")
+    print(f"  Nacht stationär: innen {nacht[0]:.2f} °C, außen {nacht[-1]:.2f} °C")
+    for name, t0 in (("überall 20 °C", 20.0), ("überall 12 °C", 12.0), ("aus der Nacht (stationär)", nacht)):
+        f, _, _ = w.instationaer(t0, 20.0, 28800.0, *tag, merken=zeiten)
+        print(f"  Start {name}")
+        for t in zeiten:
+            print(f"      t = {t:5d} s: außen {f[t][-1]:6.2f} | innen {f[t][0]:6.2f} °C | "
+                  f"Wärme in den Raum {8.0 * (f[t][0] - 20.0):7.2f} W/m²")
+
+
 if __name__ == "__main__":
     gegen_ansys_2020()
+    startbedingung()
     betonwand()
     uebung1()

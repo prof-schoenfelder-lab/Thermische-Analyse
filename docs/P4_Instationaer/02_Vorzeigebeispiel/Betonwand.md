@@ -20,6 +20,9 @@ ersten 4 Stunden?
 - **Zeit:** 4 h (14 400 s) in Zeitschritten von 20 s. Warum Netz und Zeitschritt zusammenpassen müssen, zeigt [Teil 2](../Zeitschritt.md)
 - **Sonne:** 700 W/m² ist der Teil der Sonnenleistung, den die Wand aufnimmt
 
+!!! warning "Annahme im Modell"
+    **Start überall 20 °C:** Eine Außenwand ist am Morgen außen kälter als innen. Die einheitliche Temperatur hält das erste Beispiel einfach. Was sie ausmacht, steht in der [Theorie](../Instationaer.md#welche-anfangstemperatur)
+
 ## 1 · Modell aufbauen
 
 !!! danger "Neu: vier Dinge für die instationäre Rechnung"
