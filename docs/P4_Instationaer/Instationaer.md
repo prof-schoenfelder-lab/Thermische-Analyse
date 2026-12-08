@@ -88,18 +88,6 @@ Endzeit und Zeitschritt
 <div class="nz-zeile" markdown>
 <div class="nz-nr">5</div>
 <div class="nz-text" markdown>
-Auswerten
-{: .nz-titel }
-
-Ergebnis zu einem Zeitpunkt oder als Verlauf über die Zeit
-</div>
-<div class="nz-bild" markdown>
-![Ergebnis Temperatur außen unter Solution, darunter das Fenster Graph mit dem Verlauf über 14400 s](images/p4_neu_5.png){ .no-lightbox .off-glb }
-</div>
-</div>
-<div class="nz-zeile" markdown>
-<div class="nz-nr">6</div>
-<div class="nz-text" markdown>
 Randbedingungen
 {: .nz-titel }
 
@@ -107,6 +95,18 @@ Sie dürfen sich jetzt mit der Zeit ändern, zum Beispiel die Sonne im Tagesverl
 </div>
 <div class="nz-bild" markdown>
 ![Strukturbaum, die zwei Konvektionen und die Wärmestromdichte sind markiert](images/p4_neu_6.png){ .no-lightbox .off-glb }
+</div>
+</div>
+<div class="nz-zeile" markdown>
+<div class="nz-nr">6</div>
+<div class="nz-text" markdown>
+Auswerten
+{: .nz-titel }
+
+Ergebnis zu einem Zeitpunkt oder als Verlauf über die Zeit
+</div>
+<div class="nz-bild" markdown>
+![Ergebnis Temperatur außen unter Solution, darunter das Fenster Graph mit dem Verlauf über 14400 s](images/p4_neu_5.png){ .no-lightbox .off-glb }
 </div>
 </div>
 </div>
