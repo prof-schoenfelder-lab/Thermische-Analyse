@@ -59,7 +59,7 @@ Zus채tzlich Dichte und spezifische W채rmekapazit채t: Sie legen fest, wie viel W�
 Anfangszustand
 {: .nz-titel }
 
-Die Temperatur zur Zeit 0, voreingestellt sind 22 째C
+Die Temperatur zur Zeit 0, in zwei Varianten: 체berall gleich (`Uniform Temperature`, voreingestellt mit 22 째C) oder ungleichm채횩ig (`Non-Uniform Temperature`). Mehr dazu [weiter unten](#welche-anfangstemperatur)
 </div>
 <div class="nz-bild" markdown>
 ![Strukturbaum mit Initial Temperature, im Detailfenster der Wert 20 째C](images/p4_neu_3.png){ .no-lightbox .off-glb }
