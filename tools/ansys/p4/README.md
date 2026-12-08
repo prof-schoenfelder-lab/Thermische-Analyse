@@ -78,3 +78,31 @@ Stufe 3 (Anfangszustand) bringen vier neue Rechnungen, deren Sollwerte bisher nu
   Systeme sind davon nicht betroffen; Log zurückmelden
 - „WARNUNG … Zeilen gesetzt, … zurückgelesen“: Mechanical hat die Tabelle nicht ganz übernommen; Log zurückmelden
 - Ein System scheitert: Die anderen laufen trotzdem, jede Meldung steht mit Uhrzeit im Log
+
+**Gelaufen am 08.12.2026** (SANSYS3, 33 Minuten, noch ohne das Streifennetz und ohne die Systeme von Stufe 1): Tag_Beton,
+Tag_Aussenwand, Drei_Tage_20 und Drei_Tage_12 treffen alle Sollwerte auf drei Nachkommastellen. Die Verknüpfung
+scheiterte: `DataTransferFrom` kennt `ToComponentName` nicht, die Transient Thermal startete mit 22 °C überall.
+
+# Lauf 3: was nach Lauf 2 offen ist
+
+**Anlass:** die Verknüpfung Steady-State Thermal → Transient Thermal (Stufe 3, Beispiel) und das Netz der Kursseite
+(Elementgröße nur in Richtung des Wärmestroms, ein Element über die Höhe).
+
+**Ungetestet in diesem Lauf**
+- Verknüpfung über `Solution.TransferData(TargetComponent=Setup)` im Journal; scheitert sie, versucht das
+  Mechanical-Skript, `Initial Temperature` selbst auf `Non-Uniform Temperature` mit der stationären Analyse zu stellen
+- `Sizing` auf Kanten (`Element Size` und `Number of Divisions`, `Hard`) und `Face Meshing`
+
+**Was gemessen wird**
+
+| System | Kennung | Worauf es ankommt | Sollwerte |
+|---|---|---|---|
+| Betonwand | wand | 60 Elemente, Werte wie Lauf 1 | außen 4 h 39,358 °C, innen 4 h 20,107 °C |
+| Betonwand_grob | wand_grob | 20 Elemente, Unterschwingen | kleinste Temperatur 19,883 °C |
+| Tag_Aussenwand | tag_wdvs | 63 Elemente in zwei Körpern | außen 6 h 43,078 °C |
+| Nacht und Tag_nach_Nacht | start_nacht | Start ungleichmäßig | innen 6 h 18,399 °C, 24 h 19,543 °C; außen 6 h 36,475 °C |
+
+**So starten:** neuer Ordner mit `p4_lauf3.wbjn`, der **neuen** `p4_mechanical.py`, `p4_betonwand.step`,
+`p4_aussenwand.step`; Workbench leer, `Run Script File…`, `p4_lauf3.wbjn`. Dauer geschätzt 15 Minuten.
+
+**Was zurückkommt:** `p4_ergebnisse_<Zeit>.txt` und `p4_<Zeit>.log`.

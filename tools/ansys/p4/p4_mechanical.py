@@ -545,7 +545,26 @@ def instationaer(analysis, geo, ns_for, cfg):
                 log("InitialTemperature lesen: %s" % safe(e))
             out("  Initial Temperature steht auf: %s (erwartet Non-Uniform Temperature aus der stationaeren Analyse)" % art)
             if "Non" not in art:
-                out("  WARNUNG: Start ist nicht ungleichmaessig, die Verknuepfung Solution -> Setup fehlt vermutlich")
+                # Lauf 2: ohne Verknuepfung im Projektmenue stand hier Uniform Temperature mit 22 C.
+                # Versuch, den Start im Modell selbst auf die stationaere Analyse zu stellen.
+                out("  Start ist nicht ungleichmaessig: Versuch, ihn im Modell zu setzen")
+                log("Initial Temperature bietet an: %s" % attribute(ic, ""))
+                attribute_setzen(ic, "Initial Temperature Non-Uniform", "InitialTemperature",
+                                 "InitialTemperatureType", "NonUniform")
+                stat = [a for a in Model.Analyses if "Transient" not in ("%s" % a.Name)]  # noqa: F821
+                attempt("Initial Temperature Environment = stationaere Analyse",
+                        lambda: setattr(ic, "InitialEnvironment", stat[0]),
+                        lambda: setattr(ic, "InitialTemperatureEnvironment", stat[0]),
+                        lambda: setattr(ic, "Environment", stat[0]))
+                eigenschaften(ic, "Initial Temperature danach")
+                try:
+                    art = "%s" % ic.InitialTemperature
+                except Exception as e:
+                    log("InitialTemperature lesen: %s" % safe(e))
+                if "Non" not in art:
+                    out("  WARNUNG: Start bleibt %s, die Werte unten gelten nicht fuer den Start aus der Nacht" % art)
+                else:
+                    out("  Initial Temperature steht jetzt auf: %s" % art)
     else:
         initial_temperature(analysis, start)
     randbedingungen(analysis, geo, ns_for, cfg["rb"], cfg["ende"])

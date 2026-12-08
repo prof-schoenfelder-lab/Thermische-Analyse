@@ -38,7 +38,7 @@ wann innen?
     4. Konvektion außen anklicken, bei **Ambient Temperature** auf `Tabular` stellen und die vier Zeilen für die Außenluft eintragen
     5. Die Konvektion innen bleibt bei 20 °C
 
-<!-- Sollwerte aus tools/sollwerte/p4_wand.py, Funktion stufen_2_und_3 (Netz 5 mm, Δt 60 s): außen 3 h 24,459, 6 h 37,140, 9 h 28,803, 12 h 16,440, 18 h 13,502, 24 h 13,012 °C; innen 6 h 19,976, 12 h 20,863, 18 h 20,818, 24 h 19,907 °C; außen max 37,282 °C bei 6,13 h, innen max 21,101 °C bei 14,7 h. Mit Netz 2,5 mm und Δt 5 s höchstens 0,006 K anders. In ANSYS noch nicht gerechnet -->
+<!-- Sollwerte aus tools/sollwerte/p4_wand.py, Funktion stufen_2_und_3 (Netz 5 mm, Δt 60 s): außen 3 h 24,459, 6 h 37,140, 9 h 28,803, 12 h 16,440, 18 h 13,502, 24 h 13,012 °C; innen 6 h 19,976, 12 h 20,863, 18 h 20,818, 24 h 19,907 °C; außen max 37,282 °C bei 6,13 h, innen max 21,101 °C bei 14,7 h. Mit Netz 2,5 mm und Δt 5 s höchstens 0,006 K anders. ANSYS (Journal p4_stufen23.wbjn, Felix 08.12.2026, SANSYS3, noch mit 600 Elementen): alle neun Werte auf drei Nachkommastellen gleich, höchster Wert außen 37,282 °C, innen 21,101 °C -->
 
 ## 2 · Verlauf auswerten
 

@@ -28,7 +28,7 @@ Betonwand?
     - Beide Materialien brauchen Dichte und Wärmekapazität
     - Netz: `Sizing` mit 5 mm auf den vier langen Kanten, `Number of Divisions` 1 auf den drei kurzen Kanten (innen, Trennfuge, außen), `Face Meshing` auf beiden Flächen
 
-<!-- Sollwerte aus tools/sollwerte/p4_wand.py, Funktion stufen_2_und_3 (Netz 5 mm, Δt 60 s): außen 3 h 27,539, 6 h 43,078, 9 h 27,671, 12 h 12,133 °C; innen 12 h 20,134 °C (max 20,135 bei 12,5 h); Trennfuge 6 h 20,290, 9 h 20,438, 12 h 20,258 °C. Δt_min bei 5 mm: Kalksandstein 11,36 s, EPS 5,18 s. In ANSYS noch nicht gerechnet -->
+<!-- Sollwerte aus tools/sollwerte/p4_wand.py, Funktion stufen_2_und_3 (Netz 5 mm, Δt 60 s): außen 3 h 27,539, 6 h 43,078, 9 h 27,671, 12 h 12,133 °C; innen 12 h 20,134 °C (max 20,135 bei 12,5 h); Trennfuge 6 h 20,290, 9 h 20,438, 12 h 20,258 °C. Δt_min bei 5 mm: Kalksandstein 11,36 s, EPS 5,18 s. ANSYS (Journal p4_stufen23.wbjn, Felix 08.12.2026, SANSYS3, noch mit 600 Elementen): alle acht Werte auf drei Nachkommastellen gleich (dort mit Kontakt statt Share Topology), Trennfuge höchstens 20,446 °C -->
 
 ## Gesucht
 

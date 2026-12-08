@@ -39,7 +39,7 @@ Hier kommt der Anfangszustand deshalb aus einer stationären Rechnung der Nacht
     3. `Initial Temperature` anklicken: Dort steht jetzt `Non-Uniform Temperature` mit der stationären Analyse als Quelle
     4. Randbedingungen und `Analysis Settings` wie im Beispiel zum Tagesverlauf: beide Tabellen, **Step End Time** **86400** s, **Time Step** **60** s
 
-<!-- Sollwerte aus tools/sollwerte/p4_wand.py, Funktion stufen_2_und_3: stationäre Nacht innen 18,261, außen 12,464 °C; danach Tagesverlauf (Netz 5 mm, Δt 60 s): außen 6 h 36,475, 12 h 16,095, 24 h 12,895 °C; innen 6 h 18,399, 12 h 19,834, 18 h 20,202, 24 h 19,543 °C; innen max 20,316 °C bei 15,75 h. In ANSYS noch nicht gerechnet, Klickweg aus der alten Kursseite -->
+<!-- Sollwerte aus tools/sollwerte/p4_wand.py, Funktion stufen_2_und_3: stationäre Nacht innen 18,261, außen 12,464 °C; danach Tagesverlauf (Netz 5 mm, Δt 60 s): außen 6 h 36,475, 12 h 16,095, 24 h 12,895 °C; innen 6 h 18,399, 12 h 19,834, 18 h 20,202, 24 h 19,543 °C; innen max 20,316 °C bei 15,75 h. ANSYS 08.12.2026: stationäre Nacht 18,261 und 12,464 °C bestätigt; die instationäre Rechnung lief in Lauf 2 ohne Verknüpfung (Start 22 °C überall), ihre Sollwerte sind deshalb noch offen (Lauf 3) -->
 
 ### Temperatur der Außenoberfläche nach 6 h (21 600 s) in °C
 
