@@ -34,4 +34,15 @@ if __name__ == "__main__":
                  "// Betonwand 300 mm, Start 20 °C, außen Sonne 700 W/m² und Luft 20 °C (α = 30), innen Luft 20 °C (α = 8):\n"
                  "// x in mm ab der Innenoberfläche, t in s, T in °C je Zeitpunkt, stat = stationärer Zustand.\n"
                  "window.WANDVERLAUF = " + json.dumps(daten, separators=(",", ":")) + ";\n")
+        # Vergleich zweier Anfangszustände: tagsüber Sonne 700 W/m² und Außenluft 12 °C, innen 20 °C.
+        # a = Start überall 20 °C, b = Start aus dem stationären Zustand einer Nacht ohne Sonne.
+        tag = (8.0, 20.0, 30.0, 12.0, 700.0)
+        nacht = w.stationaer(8.0, 20.0, 30.0, 12.0, 0.0)
+        start = {"x": daten["x"], "t": daten["t"], "stat": [round(float(v), 2) for v in w.stationaer(*tag)[sel]]}
+        for name, t0 in (("a", np.full(w.n, 20.0)), ("b", nacht)):
+            g, _, _ = w.instationaer(t0, 20.0, float(ENDE), *tag, merken=zeiten)
+            start[name] = [[round(float(v), 2) for v in t0[sel]]] + [[round(float(v), 2) for v in g[t][sel]] for t in zeiten]
+        fh.write("// Zwei Anfangszustände derselben Wand, tagsüber Außenluft 12 °C: a = überall 20 °C, b = aus einer Nacht\n"
+                 "// ohne Sonne (stationär, innen 20 °C, außen 12 °C).\n"
+                 "window.WANDSTART = " + json.dumps(start, separators=(",", ":")) + ";\n")
     print(len(daten["t"]), "Zeitpunkte,", len(daten["x"]), "Orte ->", os.path.normpath(ZIEL))

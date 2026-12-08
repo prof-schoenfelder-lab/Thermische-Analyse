@@ -26,6 +26,10 @@ body[data-md-color-scheme="slate"] .wandverlauf {
 .wandverlauf .wv-innen { stroke: var(--wv-innen); }
 .wandverlauf .wv-blass { stroke-width: 1.2; opacity: .3; }
 .wandverlauf .wv-kurve { stroke-width: 3; }
+.wandverlauf .wv-start { stroke-width: 1.6; stroke-dasharray: 5 5; }
+.wandverlauf .wv-profil.wv-innen { stroke: var(--wv-innen); }
+.wandverlauf .wv-raum { stroke: var(--wv-linie); stroke-width: 1; stroke-dasharray: 2 4; opacity: .7; }
+.wandverlauf .wv-raum-t { opacity: .8; }
 .wandverlauf .wv-jetzt { stroke: var(--wv-linie); stroke-width: 1; stroke-dasharray: 2 4; opacity: .6; }
 .wandverlauf circle.wv-pa { fill: var(--wv-aussen); stroke: var(--kurs-surface, #fff); stroke-width: 1.5; }
 .wandverlauf circle.wv-pi { fill: var(--wv-innen); stroke: var(--kurs-surface, #fff); stroke-width: 1.5; }
