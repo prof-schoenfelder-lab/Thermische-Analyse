@@ -9,11 +9,11 @@ hide:
 
 !!! abstract "Lernziele"
 
-    - [ ] Eine **instationäre** Analyse (in ANSYS: Transient Thermal) aufbauen: Dichte und Wärmekapazität, Anfangstemperatur, Endzeit und Zeitschritt (`Teil 1`)
-    - [ ] **Zeitschritt und Netz** aufeinander abstimmen und Unterschwingen erkennen (`Teil 2`)
-    - [ ] Den Zeitverlauf auswerten und mit dem stationären Zustand vergleichen (`Übung 1 und 2`)
+    - [ ] Eine **instationäre** Analyse (in ANSYS: Transient Thermal) aufbauen und **Zeitschritt und Netz** aufeinander abstimmen (`Stufe 1`)
+    - [ ] Randbedingungen vorgeben, die sich **mit der Zeit ändern** (`Stufe 2`)
+    - [ ] Einschätzen, wie stark das Ergebnis vom **Anfangszustand** abhängt, und ihn aus einer stationären Rechnung übernehmen (`Stufe 3`)
 
-Termin: **Mi 16.12.2026**. Teil II (zeitabhängige Randbedingungen, Anfangszustand aus einer stationären Rechnung) folgt am Mi 13.01.2027.
+Termin: **Mi 16.12.2026**
 
 ## Inhalte
 
@@ -22,28 +22,21 @@ Termin: **Mi 16.12.2026**. Teil II (zeitabhängige Randbedingungen, Anfangszusta
     <img class="prakt-cimg no-lightbox" src="images/p4_zeitverlauf.excalidraw.png" alt="">
     <span class="prakt-cbody">
       <span class="prakt-ctitle">1 · Instationär rechnen</span>
-      <span class="prakt-cdesc">Was neu ist, Beispiel: Betonwand in der Sonne</span>
+      <span class="prakt-cdesc">Betonwand in der Sonne, Zeitschritt und Netz, Übung Fußbodenheizung</span>
     </span>
   </a>
-  <a class="prakt-card" href="Zeitschritt/">
-    <img class="prakt-cimg no-lightbox" src="images/p4_unterschwingen.excalidraw.png" alt="">
+  <a class="prakt-card" href="Tagesverlauf/">
+    <img class="prakt-cimg no-lightbox" src="images/p4_tagesverlauf.excalidraw.png" alt="">
     <span class="prakt-cbody">
-      <span class="prakt-ctitle">2 · Zeitschritt und Netz</span>
-      <span class="prakt-cdesc">Unterschwingen erkennen und vermeiden</span>
+      <span class="prakt-ctitle">2 · Zeitabhängige Randbedingungen</span>
+      <span class="prakt-cdesc">Betonwand im Tagesverlauf, Übung gedämmte Außenwand</span>
     </span>
   </a>
-  <a class="prakt-card" href="03_Selbsttests/Uebung-1/">
-    <img class="prakt-cimg no-lightbox" src="images/p4_fussbodenheizung.excalidraw.png" alt="">
+  <a class="prakt-card" href="Anfangszustand/">
+    <img class="prakt-cimg no-lightbox" src="images/p4_start_wege.excalidraw.png" alt="">
     <span class="prakt-cbody">
-      <span class="prakt-ctitle">Übung 1</span>
-      <span class="prakt-cdesc">Fußbodenheizung heizt auf</span>
-    </span>
-  </a>
-  <a class="prakt-card" href="03_Selbsttests/Uebung-2/">
-    <img class="prakt-cimg no-lightbox" src="images/p4_aussenwand.excalidraw.png" alt="">
-    <span class="prakt-cbody">
-      <span class="prakt-ctitle">Übung 2</span>
-      <span class="prakt-cdesc">Gedämmte Außenwand in der Sonne</span>
+      <span class="prakt-ctitle">3 · Anfangszustand</span>
+      <span class="prakt-cdesc">Start aus einer stationären Nacht, Übung: Wie lange zählt der Start?</span>
     </span>
   </a>
 </div>

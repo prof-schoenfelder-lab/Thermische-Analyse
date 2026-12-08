@@ -21,24 +21,8 @@
     return punkte.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('');
   }
 
-  // Zwei Fassungen mit Schalter: „Sonne bleibt stehen“ (Gedankenversuch, läuft in den stationären Zustand) und
-  // „Sonne im Tagesverlauf“ (drei Tage, der stationäre Zustand wird nie erreicht).
-  function aufbauen(box) {
-    box.innerHTML = '<div class="wv-schalter" role="group" aria-label="Verlauf der Sonne">' +
-      '<button type="button" data-art="fest" class="wv-an">Gedankenversuch: Sonne bleibt stehen</button>' +
-      '<button type="button" data-art="tag">Wirklichkeit: Sonne im Tagesverlauf</button></div><div class="wv-inhalt"></div>';
-    var inhalt = box.querySelector('.wv-inhalt'), knoepfe = box.querySelectorAll('.wv-schalter button'), stopp = null;
-    function wahl(art) {
-      if (stopp) stopp();
-      for (var i = 0; i < knoepfe.length; i++) knoepfe[i].className = knoepfe[i].getAttribute('data-art') === art ? 'wv-an' : '';
-      stopp = zeichnen(inhalt, art);
-    }
-    for (var i = 0; i < knoepfe.length; i++) {
-      knoepfe[i].addEventListener('click', function () { wahl(this.getAttribute('data-art')); });
-    }
-    wahl('fest');
-  }
-
+  // Zwei Fassungen: data-art="fest" (Sonne bleibt stehen, läuft in den stationären Zustand, Stufe 1) und
+  // data-art="tag" (Sonne und Außenluft im Tagesverlauf über drei Tage, Stufe 2).
   function zeichnen(box, art) {
     var tag = art === 'tag', D = tag ? window.WANDTAG : window.WANDVERLAUF;
     if (!D) { box.textContent = 'Die Daten der Animation fehlen.'; return null; }
@@ -270,7 +254,8 @@
     var boxen = document.querySelectorAll('.wandverlauf');
     for (var i = 0; i < boxen.length; i++) {
       if (boxen[i].firstChild) continue;
-      if (boxen[i].getAttribute('data-art') === 'start') aufbauenStart(boxen[i]); else aufbauen(boxen[i]);
+      var art = boxen[i].getAttribute('data-art') || 'fest';
+      if (art === 'start') aufbauenStart(boxen[i]); else zeichnen(boxen[i], art);
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

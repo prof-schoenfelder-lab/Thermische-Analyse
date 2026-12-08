@@ -34,8 +34,8 @@ if __name__ == "__main__":
                  "// Betonwand 300 mm, Start 20 °C, außen Sonne 700 W/m² und Luft 20 °C (α = 30), innen Luft 20 °C (α = 8):\n"
                  "// x in mm ab der Innenoberfläche, t in s, T in °C je Zeitpunkt, stat = stationärer Zustand.\n"
                  "window.WANDVERLAUF = " + json.dumps(daten, separators=(",", ":")) + ";\n")
-        # Tagesverlauf über drei Tage: tagsüber 12 h eine halbe Sinuswelle, Sonne bis 700 W/m² und Außenluft von
-        # 12 bis 20 °C, nachts keine Sonne und 12 °C (Felix 08.12.2026: mit gleichbleibend 20 °C sah die Wand jeden
+        # Tagesverlauf über drei Tage wie in den Beispielen von Stufe 2 und 3: tagsüber 6 h linear hoch und 6 h
+        # linear herunter, Sonne bis 700 W/m² und Außenluft von 12 bis 20 °C, nachts keine Sonne und 12 °C (Felix 08.12.2026: mit gleichbleibend 20 °C sah die Wand jeden
         # Morgen aus wie am Start). Raumluft 20 °C, Start überall 20 °C. Zeitschritt 60 s, gespeichert alle 20 min.
         from scipy.sparse import csc_matrix
         from scipy.sparse.linalg import splu
@@ -44,9 +44,9 @@ if __name__ == "__main__":
         dt = 60.0
         lu = splu(csc_matrix(C / dt + K))
 
-        def welle(t):
+        def welle(t):   # 6 h linear hoch, 6 h linear herunter, nachts null: so lässt es sich in ANSYS als Tabelle eingeben
             h = (t / 3600.0) % 24.0
-            return np.sin(np.pi * h / 12.0) if h < 12.0 else 0.0
+            return h / 6.0 if h < 6.0 else ((12.0 - h) / 6.0 if h < 12.0 else 0.0)
 
         def sonne(t):
             return 700.0 * welle(t)

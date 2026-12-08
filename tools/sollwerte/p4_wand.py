@@ -92,6 +92,30 @@ class Wand:
         return felder, tmin, tmax
 
 
+    def instationaer_tab(self, t0, dt, t_ende, alpha_i, t_i, alpha_a, luft, sonne, merken=()):
+        """Wie instationaer, aber Außenluft und Sonne als Tabellen [(Zeit in s, Wert)], dazwischen linear (wie
+        Tabular Data in ANSYS); je Zeitschritt gilt der Wert am Ende des Schritts (Rückwärts-Euler). t0 darf ein
+        Feld sein. Gibt die Felder zu den Zeiten in `merken` zurück, dazu den Verlauf (Zeit, innen, außen)."""
+        K, f0 = self.rand(alpha_i, t_i, alpha_a, 0.0, 0.0)
+        C = csc_matrix(self.C)
+        lu = splu(csc_matrix(C / dt + K))
+        T = np.full(self.n, float(t0)) if np.isscalar(t0) else np.array(t0, dtype=float)
+        lt, lv = np.array(luft, dtype=float).T
+        st, sv = np.array(sonne, dtype=float).T
+        schritte = {int(round(t / dt)): t for t in merken}
+        felder, verlauf = {}, [(0.0, T[0], T[-1])]
+        for k in range(1, int(round(t_ende / dt)) + 1):
+            t = k * dt
+            f = f0.copy()
+            f[-1] += alpha_a * np.interp(t, lt, lv) + np.interp(t, st, sv)
+            T = lu.solve(C @ T / dt + f)
+            verlauf.append((t, T[0], T[-1]))
+            if k in schritte:
+                felder[schritte[k]] = T.copy()
+        felder["ende"] = T
+        return felder, np.array(verlauf)
+
+
 BETON = (0.72, 2300.0, 780.0)                                         # λ, ρ, c (ANSYS Engineering Data, Concrete)
 RB_BETON = (8.0, 20.0, 30.0, 20.0, 700.0)                             # α_i, T_i, α_a, T_a, q_Sonne
 ZEITEN = (600, 1800, 3600, 7200, 14400)
@@ -232,8 +256,66 @@ def startbedingung():
                   f"Wärme in den Raum {8.0 * (f[t][0] - 20.0):7.2f} W/m²")
 
 
+# Tagesverlauf für Stufe 2 und 3 (08.12.2026): Sonne steigt in 6 h linear von 0 auf 700 W/m² und fällt in 6 h wieder
+# auf 0, nachts 0; Außenluft genauso von 12 auf 20 °C und zurück, nachts 12 °C. Raumluft 20 °C, α innen 8, außen 30.
+H = 3600.0
+
+
+def tag_tabellen(tage=1):
+    sonne, luft = [(0.0, 0.0)], [(0.0, 12.0)]
+    for d in range(tage):
+        for h, q, t in ((6, 700.0, 20.0), (12, 0.0, 12.0), (24, 0.0, 12.0)):
+            sonne.append(((24 * d + h) * H, q))
+            luft.append(((24 * d + h) * H, t))
+    return luft, sonne
+
+
+def hoechstwert(verlauf, spalte):
+    i = int(np.argmax(verlauf[:, spalte]))
+    return verlauf[i, spalte], verlauf[i, 0] / H
+
+
+def stufen_2_und_3():
+    luft, sonne = tag_tabellen(1)
+    zeiten = [h * H for h in (3, 6, 9, 12, 18, 24)]
+    print("Stufe 2, Beispiel: Betonwand im Tagesverlauf (Start 20 °C, Netz 5 mm, Δt 60 s, 24 h)")
+    for name, h, dt in (("Netz 5 mm, Δt 60 s", 0.005, 60.0), ("Netz 5 mm, Δt 20 s", 0.005, 20.0), ("Netz 2,5 mm, Δt 5 s", 0.0025, 5.0)):
+        w = Wand([(0.3, *BETON, h)])
+        f, v = w.instationaer_tab(20.0, dt, 24 * H, 8.0, 20.0, 30.0, luft, sonne, merken=zeiten)
+        print(f"  {name}: außen max {hoechstwert(v, 2)[0]:.3f} °C bei {hoechstwert(v, 2)[1]:.3f} h, "
+              f"innen max {hoechstwert(v, 1)[0]:.3f} °C bei {hoechstwert(v, 1)[1]:.2f} h, kleinste T {v[:, 1:].min():.3f}")
+        print("     " + " | ".join(f"{t / H:.0f} h: außen {f[t][-1]:.3f} innen {f[t][0]:.3f}" for t in zeiten))
+    print("Stufe 2, Übung: gedämmte Außenwand im selben Tagesverlauf (Start 20 °C, Netz 5 mm, Δt 60 s, 24 h)")
+    for name, h, dt in (("Netz 5 mm, Δt 60 s", 0.005, 60.0), ("Netz 2,5 mm, Δt 10 s", 0.0025, 10.0)):
+        w = Wand([(0.175, *KS, h), (0.14, *EPS, h)])
+        f, v = w.instationaer_tab(20.0, dt, 24 * H, 8.0, 20.0, 30.0, luft, sonne, merken=zeiten)
+        print(f"  {name}: außen max {hoechstwert(v, 2)[0]:.3f} °C bei {hoechstwert(v, 2)[1]:.3f} h, "
+              f"innen max {hoechstwert(v, 1)[0]:.3f} °C bei {hoechstwert(v, 1)[1]:.2f} h")
+        print("     " + " | ".join(f"{t / H:.0f} h: außen {f[t][-1]:.3f} innen {f[t][0]:.4f} Fuge "
+                                   f"{np.interp(0.175, w.x, f[t]):.3f}" for t in zeiten))
+    print("Stufe 3, Beispiel: Betonwand, Start aus der stationären Nacht (innen 20 °C, außen 12 °C, keine Sonne)")
+    w = Wand([(0.3, *BETON, 0.005)])
+    nacht = w.stationaer(8.0, 20.0, 30.0, 12.0, 0.0)
+    print(f"  stationäre Nacht: innen {nacht[0]:.3f} °C, außen {nacht[-1]:.3f} °C")
+    f, v = w.instationaer_tab(nacht, 60.0, 24 * H, 8.0, 20.0, 30.0, luft, sonne, merken=zeiten)
+    print(f"  außen max {hoechstwert(v, 2)[0]:.3f} °C bei {hoechstwert(v, 2)[1]:.3f} h, innen min {v[:, 1].min():.3f}, "
+          f"innen max {hoechstwert(v, 1)[0]:.3f} °C bei {hoechstwert(v, 1)[1]:.2f} h")
+    print("     " + " | ".join(f"{t / H:.0f} h: außen {f[t][-1]:.3f} innen {f[t][0]:.3f}" for t in zeiten))
+    print("Stufe 3, Übung: Betonwand drei Tage im Tagesverlauf, Start überall 20 °C und überall 12 °C (Δt 60 s)")
+    luft3, sonne3 = tag_tabellen(3)
+    z3 = [h * H for h in (6, 24, 30, 48, 54, 72)]
+    erg = {}
+    for t0 in (20.0, 12.0):
+        erg[t0], _ = w.instationaer_tab(t0, 60.0, 72 * H, 8.0, 20.0, 30.0, luft3, sonne3, merken=z3)
+    for t in z3:
+        a, b = erg[20.0][t], erg[12.0][t]
+        print(f"     {t / H:.0f} h: Start 20 innen {a[0]:.3f} außen {a[-1]:.3f} | Start 12 innen {b[0]:.3f} außen {b[-1]:.3f} "
+              f"| Unterschied innen {a[0] - b[0]:.3f}")
+
+
 if __name__ == "__main__":
     gegen_ansys_2020()
+    stufen_2_und_3()
     startbedingung()
     betonwand()
     uebung1()

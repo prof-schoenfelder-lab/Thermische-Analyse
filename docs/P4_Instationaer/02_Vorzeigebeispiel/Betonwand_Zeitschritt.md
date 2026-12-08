@@ -82,4 +82,4 @@ Für 4 h Sonne soll der Zeitschritt 20 s betragen.
 
 </div>
 
-Weiter mit den [Selbsttests](../03_Selbsttests/Einleitung.md).
+Weiter mit [Übung 1](../03_Selbsttests/Uebung-1.md).

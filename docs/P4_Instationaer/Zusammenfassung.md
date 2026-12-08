@@ -12,25 +12,14 @@ Die wichtigsten Kernaussagen:
 <div class="steps" markdown="1" data-spickzettel="ja">
 
   <div class="step">
-    <p class="step-title" role="heading" aria-level="2">Instationär heißt: Anfangstemperatur, Speicherwerte und Zeit kommen dazu</p>
+    <p class="step-title" role="heading" aria-level="2">Instationär heißt: Speicherwerte, Anfangstemperatur und Zeit kommen dazu</p>
     <figure>
       <img src="../images/p4_zeitverlauf.excalidraw.png" alt="Temperatur der Außen- und der Innenoberfläche einer Betonwand über 4 Stunden Sonne mit Anfangstemperatur, Zeitschritten, Endzeit und stationärem Wert" class="no-lightbox">
     </figure>
     <ul>
       <li>Material: zusätzlich Dichte und spezifische Wärmekapazität</li>
-      <li>Initial Temperature: nur eine Temperatur für das ganze Modell, voreingestellt sind 22 °C. Ein Temperaturverlauf als Start geht nur über eine stationäre Rechnung davor</li>
       <li>Analysis Settings: Step End Time, Auto Time Stepping Off, Time Step</li>
-    </ul>
-  </div>
-
-  <div class="step">
-    <p class="step-title" role="heading" aria-level="2">Wenn der Vorgang kürzer dauert als der Weg zum stationären Zustand, reicht stationär nicht</p>
-    <figure>
-      <img src="../images/p4_profile.excalidraw.png" alt="Temperatur über die Dicke der Betonwand nach 10 Minuten, 1 Stunde, 4 Stunden und 24 Stunden sowie stationär" class="no-lightbox">
-    </figure>
-    <ul>
-      <li>Betonwand 300 mm: stationär erst nach rund drei Tagen</li>
-      <li>Dämmung außen: Oberfläche nach Minuten so warm wie stationär</li>
+      <li>Wenn der Vorgang kürzer dauert als der Weg zum stationären Zustand, reicht stationär nicht</li>
     </ul>
   </div>
 
@@ -45,7 +34,27 @@ Die wichtigsten Kernaussagen:
     </ul>
   </div>
 
-</div>
+  <div class="step">
+    <p class="step-title" role="heading" aria-level="2">Wenn sich die Randbedingungen ständig ändern, gibt es keinen stationären Zustand</p>
+    <figure>
+      <img src="../images/p4_tagesverlauf.excalidraw.png" alt="Tagesverlauf über 24 Stunden: Sonne und Außenluft steigen 6 Stunden linear an, fallen 6 Stunden ab und bleiben nachts gleich" class="no-lightbox">
+    </figure>
+    <ul>
+      <li>Randbedingung als Tabelle über die Zeit, zwischen den Zeilen linear</li>
+      <li>Das Bauteil läuft den Randbedingungen hinterher, innen mit Stunden Verzug</li>
+    </ul>
+  </div>
 
-Im nächsten Praktikum ändern sich die Randbedingungen mit der Zeit, und der
-Anfangszustand kommt aus einer stationären Rechnung.
+  <div class="step">
+    <p class="step-title" role="heading" aria-level="2">Der Anfangszustand ist eine Annahme und kann das Ergebnis bestimmen</p>
+    <figure>
+      <img src="../images/p4_start_wege.excalidraw.png" alt="Zwei Wege zur Anfangstemperatur in ANSYS: Transient Thermal allein mit einer Temperatur für das ganze Modell, oder Steady-State Thermal davor, deren Ergebnis der Start wird" class="no-lightbox">
+    </figure>
+    <ul>
+      <li>Transient Thermal allein: nur eine Temperatur für das ganze Modell, voreingestellt 22 °C</li>
+      <li>Temperaturverlauf als Start: nur über eine stationäre Rechnung davor</li>
+      <li>Wenn der Start unbekannt ist: so lange rechnen, bis sich der Verlauf wiederholt</li>
+    </ul>
+  </div>
+
+</div>

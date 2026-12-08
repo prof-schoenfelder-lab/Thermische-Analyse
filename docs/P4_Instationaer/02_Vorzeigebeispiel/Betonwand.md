@@ -17,11 +17,11 @@ ersten 4 Stunden?
 
 - **Eben (2D):** Die Wärme fließt nur durch die Wand, ein schmaler Streifen reicht. Seine Dicke ist hier egal, weil nur Temperaturen gefragt sind
 - **Netz** global 5 mm (in Mechanical 0,005 m)
-- **Zeit:** 4 h (14 400 s) in Zeitschritten von 20 s. Warum Netz und Zeitschritt zusammenpassen müssen, zeigt [Teil 2](../Zeitschritt.md)
+- **Zeit:** 4 h (14 400 s) in Zeitschritten von 20 s. Warum Netz und Zeitschritt zusammenpassen müssen, zeigt das Kapitel [Zeitschritt und Netz](../Zeitschritt.md)
 - **Sonne:** 700 W/m² ist der Teil der Sonnenleistung, den die Wand aufnimmt
 
 !!! warning "Annahme im Modell"
-    **Start überall 20 °C:** Eine Außenwand ist am Morgen außen kälter als innen. Die einheitliche Temperatur hält das erste Beispiel einfach. Was sie ausmacht, steht in der [Theorie](../Instationaer.md#welche-anfangstemperatur)
+    **Start überall 20 °C:** Eine Außenwand ist am Morgen außen kälter als innen. Die einheitliche Temperatur hält das erste Beispiel einfach. Was sie ausmacht, zeigt [Stufe 3](../Anfangszustand.md)
 
 ## 1 · Modell aufbauen
 
@@ -139,4 +139,4 @@ Gefragt ist, wie viel Wärme an einem sonnigen Vormittag in den Raum gelangt.
 
 </div>
 
-Weiter mit [Teil 2: Zeitschritt und Netz](../Zeitschritt.md).
+Weiter mit [Zeitschritt und Netz](../Zeitschritt.md).

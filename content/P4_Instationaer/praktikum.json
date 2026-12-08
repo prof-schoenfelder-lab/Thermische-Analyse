@@ -13,38 +13,54 @@
           "extern": "P4_Instationaer/Instationaer.md"
         },
         {
-          "titel": "Beispiel",
+          "titel": "Beispiel: Betonwand in der Sonne",
           "extern": "P4_Instationaer/02_Vorzeigebeispiel/Betonwand.md"
-        }
-      ]
-    },
-    {
-      "gruppe": "2 · ZEITSCHRITT UND NETZ",
-      "kinder": [
+        },
         {
-          "titel": "Theorie",
+          "titel": "Zeitschritt und Netz",
           "extern": "P4_Instationaer/Zeitschritt.md"
         },
         {
-          "titel": "Beispiel",
+          "titel": "Beispiel: Zeitschritt und Netz",
           "extern": "P4_Instationaer/02_Vorzeigebeispiel/Betonwand_Zeitschritt.md"
-        }
-      ]
-    },
-    {
-      "gruppe": "SELBSTTESTS",
-      "kinder": [
-        {
-          "titel": "Einleitung",
-          "extern": "P4_Instationaer/03_Selbsttests/Einleitung.md"
         },
         {
           "titel": "Übung 1",
           "extern": "P4_Instationaer/03_Selbsttests/Uebung-1.md"
+        }
+      ]
+    },
+    {
+      "gruppe": "2 · ZEITABHÄNGIGE RANDBEDINGUNGEN",
+      "kinder": [
+        {
+          "titel": "Theorie",
+          "extern": "P4_Instationaer/Tagesverlauf.md"
+        },
+        {
+          "titel": "Beispiel: Betonwand im Tagesverlauf",
+          "extern": "P4_Instationaer/02_Vorzeigebeispiel/Betonwand_Tagesverlauf.md"
         },
         {
           "titel": "Übung 2",
           "extern": "P4_Instationaer/03_Selbsttests/Uebung-2.md"
+        }
+      ]
+    },
+    {
+      "gruppe": "3 · ANFANGSZUSTAND",
+      "kinder": [
+        {
+          "titel": "Theorie",
+          "extern": "P4_Instationaer/Anfangszustand.md"
+        },
+        {
+          "titel": "Beispiel: Start aus einer stationären Nacht",
+          "extern": "P4_Instationaer/02_Vorzeigebeispiel/Betonwand_Anfangszustand.md"
+        },
+        {
+          "titel": "Übung 3",
+          "extern": "P4_Instationaer/03_Selbsttests/Uebung-3.md"
         }
       ]
     },

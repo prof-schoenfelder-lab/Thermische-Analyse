@@ -14,25 +14,25 @@ zeigt den Weg dorthin, also die Temperatur zu jedem Zeitpunkt.
   <img src="../images/p4_betonwand.excalidraw.png" alt="Schnitt durch eine 300 mm dicke Betonwand, innen links, außen rechts: Start überall 20 °C; innen Raumluft 20 °C mit α = 8 W/(m²·K); außen Sonne 700 W/m² und Außenluft 20 °C mit α = 30 W/(m²·K)" class="no-lightbox">
 </figure>
 
-Die Wand hat überall 20 °C, dann scheint die Sonne auf die Außenseite. Die
-Animation darunter zeigt, wie die Wärme in die Wand eindringt: links der
-Schnitt durch die Wand, rechts die beiden Oberflächen über die Zeit. Der
-Schalter wechselt zwischen dem Gedankenversuch und einem echten Tagesverlauf.
+Die Wand hat überall 20 °C, dann scheint die Sonne auf die Außenseite und
+bleibt gedanklich stehen. Die Animation zeigt, wie die Wärme in die Wand
+eindringt: links der Schnitt durch die Wand, rechts die beiden Oberflächen
+über die Zeit.
 
-## Stationär wird es draußen fast nie
+## Der Weg zum stationären Zustand
 
-<div class="wandverlauf"></div>
+<div class="wandverlauf" data-art="fest"></div>
 
-- **Gedankenversuch, die Sonne bleibt stehen:** Die Wand wird von außen nach innen warm, außen schnell, innen erst nach rund 4 Stunden. Bis zum stationären Zustand vergehen rund drei Tage
-- **Wirklichkeit, Sonne und Außenluft im Tagesverlauf** (nachts 12 °C, mittags 20 °C): Die Wand läuft den Randbedingungen hinterher. Außen wird sie höchstens 39 °C warm, 40 Minuten nach dem höchsten Sonnenstand. Innen kommt das Maximum erst rund 9 Stunden später an
-- **Am Morgen ist die Wand nicht gleichmäßig warm:** außen 13 °C, innen 20 °C. Bei dieser Wand wiederholt sich der Verlauf ab dem dritten Tag, der Start ist dann vergessen
+- **Die Wand speichert Wärme:** Sie wird von außen nach innen warm, außen schnell, innen erst nach rund 4 Stunden
+- **Wenn die Randbedingungen lange genug gleich bleiben**, läuft die Temperatur auf den stationären Wert zu. Bei dieser Wand dauert das rund drei Tage
 
 !!! success "Erkenntnis"
-    Wenn sich die Randbedingungen schneller ändern, als das Bauteil ihnen
-    folgen kann, gibt es keinen stationären Zustand. Die stationäre Rechnung
-    liefert dann nur einen Grenzwert, der nie erreicht wird (hier 42 °C außen
-    und 25 °C innen). Wann und wie warm es wirklich wird, zeigt nur die
-    instationäre Rechnung.
+    Wenn der Vorgang kürzer dauert als der Weg zum stationären Zustand,
+    reicht die stationäre Rechnung nicht: Nach 4 Stunden Sonne ist die
+    Innenseite erst 20,1 °C warm, stationär wären es 25,1 °C.
+
+Dass die Sonne drei Tage stehen bleibt, ist ein Gedankenversuch. Was bei einem
+echten Tagesverlauf passiert, zeigt [Stufe 2](Tagesverlauf.md).
 
 ## Was gegenüber der stationären Rechnung neu ist
 
@@ -67,7 +67,7 @@ Zusätzlich Dichte und spezifische Wärmekapazität: Sie legen fest, wie viel W�
 Anfangszustand
 {: .nz-titel }
 
-Die Temperatur zur Zeit 0, in zwei Varianten: überall gleich (`Uniform Temperature`, voreingestellt mit 22 °C) oder ungleichmäßig (`Non-Uniform Temperature`). Mehr dazu [weiter unten](#welche-anfangstemperatur)
+Die Temperatur zur Zeit 0, in zwei Varianten: überall gleich (`Uniform Temperature`, voreingestellt mit 22 °C) oder ungleichmäßig (`Non-Uniform Temperature`). Mehr dazu in [Stufe 3](Anfangszustand.md)
 </div>
 <div class="nz-bild" markdown>
 ![Strukturbaum mit Initial Temperature, im Detailfenster der Wert 20 °C](images/p4_neu_3.png){ .no-lightbox .off-glb }
@@ -103,7 +103,7 @@ Ergebnis zu einem Zeitpunkt oder als Verlauf über die Zeit
 Randbedingungen
 {: .nz-titel }
 
-Sie dürfen sich jetzt mit der Zeit ändern, zum Beispiel die Sonne im Tagesverlauf. Hier bleiben sie gleich, mehr im nächsten Praktikum
+Sie dürfen sich jetzt mit der Zeit ändern, zum Beispiel die Sonne im Tagesverlauf. Hier bleiben sie gleich, wie man einen Verlauf eingibt, zeigt [Stufe 2](Tagesverlauf.md)
 </div>
 <div class="nz-bild" markdown>
 ![Strukturbaum, die zwei Konvektionen und die Wärmestromdichte sind markiert](images/p4_neu_6.png){ .no-lightbox .off-glb }
@@ -115,43 +115,6 @@ Geometrie, Materialzuweisung und Netz bleiben wie bisher.
 Alles, was Rechenzeit spart, zahlt sich jetzt mehrfach aus: Jeder Zeitschritt
 ist eine eigene Rechnung, deshalb wenn möglich in 2D und mit Symmetrie
 (siehe [Praktikum 3](../P3_Abstraktionen_Vernetzung/01_Grundlagen/Abstraktionen.md)).
-
-## Welche Anfangstemperatur?
-
-Jede instationäre Rechnung braucht einen Anfangszustand, und der ist eine
-Annahme. Wie viel von ihr abhängt, zeigt derselbe Tagesverlauf wie oben mit
-zwei naheliegenden Starts: überall 20 °C wie die Raumluft oder überall 12 °C
-wie die Nachtluft.
-
-<div class="wandverlauf" data-art="start"></div>
-
-- **Am ersten Tag bestimmt der Start das Ergebnis:** Am Mittag ist die Innenseite je nach Start 20,0 °C oder 16,9 °C warm, gut 3 K Unterschied. Außen ist es nur 1 K
-- **Mit jedem Tag verliert er sich:** Bei dieser Wand liegen die beiden Rechnungen nach einem Tag innen noch 0,7 K auseinander, nach zwei Tagen 0,1 K. Am dritten Tag sind sie gleich
-- **Richtig ist keiner der beiden Starts:** Am Morgen des dritten Tages ist die Wand innen 20 °C und außen 13 °C warm, also weder überall 20 °C noch überall 12 °C
-
-!!! success "Erkenntnis"
-    Wenn der Vorgang kürzer dauert, als das Bauteil braucht, um seinen Start
-    zu vergessen, bestimmt der Anfangszustand das Ergebnis. Zuerst also
-    überlegen, was vor der Zeit 0 war. Wenn man es nicht weiß: so viele Tage
-    vorweg rechnen, bis sich der Verlauf wiederholt.
-
-!!! warning "Die Zahlen gelten für diese Wand, nicht für jedes Bauteil"
-    - **Drei Tage, 9 Stunden Verzug:** Das sind Werte für 300 mm Beton mit genau diesen Randbedingungen. Wie schnell ein Bauteil folgt und wie lange es seinen Start behält, hängt von Material, Dicke und Wärmeübergang ab
-    - **Zum Vergleich aus diesem Praktikum:** Die Oberfläche einer Dämmung folgt in Minuten, der Estrich einer Fußbodenheizung in Stunden, die Betonwand in Tagen. Mit Dämmung außen kommt vom Tagesverlauf innen fast nichts mehr an
-    - **Vereinfacht ist hier:** Jeder Tag ist gleich, die Raumluft bleibt bei 20 °C, die Wärmeübergangskoeffizienten sind fest, und die Wand strahlt nachts nicht an den Himmel ab
-    - **Deshalb nicht die Zahlen übernehmen, sondern am eigenen Modell prüfen:** länger rechnen, bis sich der Verlauf wiederholt, und den Start einmal ändern. Ändert sich das Ergebnis nicht, ist der Start egal
-
-### So gibt man den Anfangszustand in ANSYS vor
-
-<figure style="text-align:center;">
-  <img src="../images/p4_start_wege.excalidraw.png" alt="Zwei Wege zur Anfangstemperatur in ANSYS: Weg 1, Transient Thermal allein mit Initial Temperature, der Start ist eine Temperatur für die ganze Wand; Weg 2, erst Steady-State Thermal stationär lösen, ihr Ergebnis wird der Start der Transient Thermal, der Start ist ein Temperaturverlauf in der Wand" class="no-lightbox">
-</figure>
-
-- **Weg 1, `Transient Thermal` allein:** Bei `Initial Temperature` lässt sich nur **eine** Temperatur eintragen (`Uniform Temperature`). Sie gilt für das ganze Modell
-- **Weg 2, `Steady-State Thermal` davor:** Einen ungleichmäßigen Start (`Non-Uniform Temperature`) gibt es nur als Ergebnis einer stationären Rechnung desselben Modells, die mit der instationären verknüpft ist. Von Hand eintragen lässt sich ein Temperaturverlauf nicht
-
-Auch Weg 2 bleibt eine Näherung: Eine echte Wand ist nie stationär, sie trägt
-die vergangenen Tage in sich.
 
 ## Ein Zeitschritt von Hand
 

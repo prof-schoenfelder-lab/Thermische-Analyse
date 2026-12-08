@@ -226,14 +226,18 @@ nav:
               - P4_Instationaer/index.md
               - 1 · INSTATIONÄR RECHNEN:
                       - Theorie: P4_Instationaer/Instationaer.md
-                      - Beispiel: P4_Instationaer/02_Vorzeigebeispiel/Betonwand.md
-              - 2 · ZEITSCHRITT UND NETZ:
-                      - Theorie: P4_Instationaer/Zeitschritt.md
-                      - Beispiel: P4_Instationaer/02_Vorzeigebeispiel/Betonwand_Zeitschritt.md
-              - SELBSTTESTS:
-                      - Einleitung: P4_Instationaer/03_Selbsttests/Einleitung.md
+                      - "Beispiel: Betonwand in der Sonne": P4_Instationaer/02_Vorzeigebeispiel/Betonwand.md
+                      - Zeitschritt und Netz: P4_Instationaer/Zeitschritt.md
+                      - "Beispiel: Zeitschritt und Netz": P4_Instationaer/02_Vorzeigebeispiel/Betonwand_Zeitschritt.md
                       - Übung 1: P4_Instationaer/03_Selbsttests/Uebung-1.md
+              - 2 · ZEITABHÄNGIGE RANDBEDINGUNGEN:
+                      - Theorie: P4_Instationaer/Tagesverlauf.md
+                      - "Beispiel: Betonwand im Tagesverlauf": P4_Instationaer/02_Vorzeigebeispiel/Betonwand_Tagesverlauf.md
                       - Übung 2: P4_Instationaer/03_Selbsttests/Uebung-2.md
+              - 3 · ANFANGSZUSTAND:
+                      - Theorie: P4_Instationaer/Anfangszustand.md
+                      - "Beispiel: Start aus einer stationären Nacht": P4_Instationaer/02_Vorzeigebeispiel/Betonwand_Anfangszustand.md
+                      - Übung 3: P4_Instationaer/03_Selbsttests/Uebung-3.md
               - ZUSAMMENFASSUNG:
                       - Zusammenfassung: P4_Instationaer/Zusammenfassung.md
       # <<< AUTO-NAV
