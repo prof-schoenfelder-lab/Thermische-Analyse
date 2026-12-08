@@ -30,7 +30,7 @@ Jetzt absichtlich falsch: grobes Netz und sehr kleine Zeitschritte, nur für die
 
 !!! danger "Neu: Analyse kopieren und drei Werte ändern"
     1. Im Projektmenü die Analyse aus dem ersten Beispiel duplizieren (`Rechtsklick` auf die Kopfzeile → `Duplicate`)
-    2. In der Kopie: Netz global **15 mm** (0,015 m)
+    2. In der Kopie: im `Sizing` der langen Kanten **Element Size** **15 mm** (0,015 m), also 20 Elemente über die Wanddicke
     3. `Analysis Settings`: **Step End Time** **60** s, **Time Step** **0,6** s. Das ist der Zeitschritt, mit dem ANSYS bei 60 s Endzeit von selbst beginnen würde
     4. Ergebnis `Temperature` für den ganzen Körper einfügen und lösen
     5. In **Tabular Data** die Spalte **Minimum** ansehen

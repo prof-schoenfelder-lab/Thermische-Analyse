@@ -10,7 +10,7 @@ gleichen Tagen und zwei verschiedenen Starts.
 
 ## Gegeben
 
-- **Modell:** die Betonwand aus dem [Beispiel zum Tagesverlauf](../02_Vorzeigebeispiel/Betonwand_Tagesverlauf.md), Netz 5 mm
+- **Modell:** die Betonwand aus dem [Beispiel zum Tagesverlauf](../02_Vorzeigebeispiel/Betonwand_Tagesverlauf.md) mit demselben Netz
 - **Zeit:** 72 h (259 200 s), Zeitschritt 60 s
 - **Zwei Rechnungen:** Start überall **20 °C** und Start überall **12 °C**
 - **Tagesverlauf dreimal hintereinander:**

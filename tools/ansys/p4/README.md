@@ -46,6 +46,7 @@ die erste Variante.
 Stufe 3 (Anfangszustand) bringen vier neue Rechnungen, deren Sollwerte bisher nur aus dem eigenen Löser stammen.
 
 **Ungetestet in diesem Lauf**
+- Netz der Kursseite an allen Wänden: `Sizing` auf den langen Kanten (Elementgröße, `Hard`), `Number of Divisions` 1 auf den kurzen Kanten, `Face Meshing`. Klappt eine Einstellung nicht, steht im Log, was Mechanical anbietet; die Ergebnisdatei nennt die Elementzahl und warnt, wenn sie nicht passt
 - Tabelle mit mehr als zwei Zeilen an `Heat Flux` und an `Ambient Temperature` einer Konvektion
 - Anfangstemperatur 12 °C statt 20 °C
 - Steady-State Thermal, deren Solution mit dem Setup einer Transient Thermal verknüpft ist (`DataTransferFrom` im Journal)
@@ -55,6 +56,8 @@ Stufe 3 (Anfangszustand) bringen vier neue Rechnungen, deren Sollwerte bisher nu
 
 | System | Kennung | Ort | Zeiten | Sollwerte |
 |---|---|---|---|---|
+| Betonwand | wand | außen, innen | 600 s bis 4 h | wie Lauf 1 (außen 4 h 39,358 °C), jetzt mit 60 statt 600 Elementen |
+| Betonwand_grob | wand_grob | außen, ganzes Modell | 6 s, 60 s | kleinste Temperatur 19,883 °C, mit 20 Elementen |
 | Tag_Beton | tag_beton | außen (x = 300 mm), innen (x = 0) | 3, 6, 9, 12, 18, 24 h | außen 6 h 37,140 °C, innen 12 h 20,863 °C und weitere |
 | Tag_Aussenwand | tag_wdvs | außen (x = 315 mm), Trennfuge (x = 175 mm), innen | 3 bis 12 h | außen 6 h 43,078 °C, innen 12 h 20,134 °C und weitere |
 | Drei_Tage_20 | tage3_20 | innen, außen | 6, 24, 48, 72 h | innen 72 h 19,725 °C |
@@ -65,7 +68,7 @@ Stufe 3 (Anfangszustand) bringen vier neue Rechnungen, deren Sollwerte bisher nu
 1. Neuen Ordner anlegen, z. B. `...\P4\r2\`, und hineinkopieren: `p4_stufen23.wbjn`, `p4_mechanical.py`,
    `p4_betonwand.step`, `p4_aussenwand.step`
 2. Workbench öffnen, leeres Projekt, `File > Scripting > Run Script File…`, `p4_stufen23.wbjn`
-3. Warten: Mechanical geht fünfmal auf und zu. Dauer geschätzt 30 bis 40 Minuten (die beiden Rechnungen über
+3. Warten: Mechanical geht siebenmal auf und zu. Dauer geschätzt 30 bis 40 Minuten (die beiden Rechnungen über
    drei Tage haben je 4320 Zeitschritte)
 
 **Was zurückkommt:** `p4_ergebnisse_<Zeit>.txt`, `p4_<Zeit>.log`, `P4_Stufen23.wbpz`, alle im selben Ordner.

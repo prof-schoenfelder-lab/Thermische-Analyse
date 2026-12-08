@@ -3,6 +3,8 @@
 # (zeitabhaengige Randbedingungen) und Stufe 3 (Anfangszustand) aufbauen, loesen und die
 # Ergebnisse neben die Sollwerte der Kursseite schreiben.
 #
+#   Betonwand, Betonwand_grob   Stufe 1 wie in Lauf 1, aber mit dem Netz der Kursseite: Elementgroesse
+#                    nur in Richtung des Waermestroms, ein Element ueber die Hoehe
 #   Tag_Beton        Betonwand im Tagesverlauf, 24 h, Start 20 C
 #   Tag_Aussenwand   gedaemmte Aussenwand im selben Tagesverlauf
 #   Drei_Tage_20     Betonwand drei Tage, Start 20 C
@@ -21,7 +23,9 @@ FOLDER = r"D:\fkaule\FEM_Thermodynamik\P4\r2"
 MECH = "p4_mechanical.py"
 PROJECT = "P4_Stufen23"
 # Name, Geometrie (None = teilt die Geometrie des ersten Systems), Kennung fuer p4_mechanical.py
-SYSTEMS = (("Tag_Beton", "p4_betonwand.step", "tag_beton"),
+SYSTEMS = (("Betonwand", "p4_betonwand.step", "wand"),               # Stufe 1 noch einmal, jetzt mit dem Streifennetz
+           ("Betonwand_grob", None, "wand_grob"),
+           ("Tag_Beton", None, "tag_beton"),
            ("Tag_Aussenwand", "p4_aussenwand.step", "tag_wdvs"),
            ("Drei_Tage_20", None, "tage3_20"),
            ("Drei_Tage_12", None, "tage3_12"))

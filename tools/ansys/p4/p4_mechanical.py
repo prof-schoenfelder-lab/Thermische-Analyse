@@ -263,11 +263,15 @@ class Geo(object):
         return ids
 
 
-def named_selection(name, ids):
+def selection(ids):
     sel = ExtAPI.SelectionManager.CreateSelectionInfo(SelectionTypeEnum.GeometryEntities)  # noqa: F821
     sel.Ids = [int(i) for i in ids]
+    return sel
+
+
+def named_selection(name, ids):
     ns = Model.AddNamedSelection()  # noqa: F821
-    ns.Location = sel
+    ns.Location = selection(ids)
     ns.Name = name
     return ns
 
@@ -380,6 +384,92 @@ def line(name, got, soll, tol, unit):
     diff = got - soll
     out("  %-44s %10.3f %-3s Soll %8.3f  Abw. %+7.3f  %s"
         % (name, got, unit, soll, diff, "ok" if abs(diff) <= tol else "AUSSERHALB (Toleranz %g)" % tol))
+
+
+def attribute(obj, teil):
+    """Selbstauskunft: Namen von obj, die teil enthalten."""
+    try:
+        return [n for n in dir(obj) if teil.lower() in n.lower()]
+    except Exception as e:
+        return ["dir: %s" % safe(e)]
+
+
+def netz_streifen(geo, cfg):
+    """Netz wie auf der Kursseite: Elementgroesse nur in Richtung des Waermestroms (lange Kanten, Hard), ueber
+    die Hoehe ein Element (kurze Kanten, Number of Divisions 1, Hard), dazu Face Meshing. Ungetestet: bei
+    einem Fehler steht im Log, was Mechanical an der Stelle anbietet."""
+    mesh = Model.Mesh  # noqa: F821
+    lang = geo.find(("y", 0.0)) + geo.find(("y", cfg["hoehe"]))
+    kurz = []
+    for x in sorted(set([a for _, a, b in cfg["koerper"]] + [b for _, a, b in cfg["koerper"]])):
+        kurz += geo.find(("x", x))
+    faces = [int(f.Id) for b in geo.bodies for f in b.GetGeoBody().Faces]
+    ok = True
+    try:
+        s1 = mesh.AddSizing()
+        s1.Location = selection(lang)
+        s2 = mesh.AddSizing()
+        s2.Location = selection(kurz)
+    except Exception:
+        log("AddSizing: " + traceback.format_exc())
+        log("Mesh bietet an: %s" % attribute(mesh, "Add"))
+        return False
+    ok &= attribute_setzen(s1, "lange Kanten Type Element Size", "Type", "SizingType", "ElementSize")
+    ok &= attempt("lange Kanten Element Size %g mm" % cfg["netz"],
+                  lambda: setattr(s1, "ElementSize", quantity(cfg["netz"], "mm")))
+    ok &= attribute_setzen(s1, "lange Kanten Behavior Hard", "Behavior", "SizingBehavior", "Hard")
+    ok &= attribute_setzen(s2, "kurze Kanten Type Number of Divisions", "Type", "SizingType", "NumberOfDivisions")
+    ok &= attempt("kurze Kanten Number of Divisions 1", lambda: setattr(s2, "NumberOfDivisions", 1))
+    ok &= attribute_setzen(s2, "kurze Kanten Behavior Hard", "Behavior", "SizingBehavior", "Hard")
+    if not ok:
+        log("Sizing bietet an: %s" % attribute(s1, ""))
+    try:
+        fm = mesh.AddFaceMeshing()
+        fm.Location = selection(faces)
+        log("Face Meshing auf %d Flaeche(n)" % len(faces))
+    except Exception as e:
+        ok = False
+        out("  WARNUNG: Face Meshing nicht angelegt (%s)" % safe(getattr(e, "Message", None) or e))
+        log("Mesh bietet an: %s" % attribute(mesh, "Mesh"))
+    s1.Name = "Sizing lange Kanten %g mm" % cfg["netz"]
+    s2.Name = "Sizing kurze Kanten 1 Teilung"
+    out("  Netz als Streifen: %d lange Kanten mit %g mm, %d kurze Kanten mit 1 Teilung%s"
+        % (len(lang), cfg["netz"], len(kurz), "" if ok else " (nicht alles gesetzt, siehe Log)"))
+    return True
+
+
+def attribute_setzen(obj, what, name, enum_name, wert):
+    """Auswahl-Eigenschaft ueber den Enum-Typ aus dem Skriptbereich setzen; fehlt er, ueber den Typ des aktuellen Werts."""
+    def ueber_namen():
+        setattr(obj, name, getattr(globals()[enum_name], wert))
+
+    def ueber_typ():
+        import System
+        setattr(obj, name, System.Enum.Parse(getattr(obj, name).GetType(), wert))
+
+    gut = attempt(what, ueber_namen, ueber_typ)
+    try:
+        log("%s zurueckgelesen: %s" % (what, safe(getattr(obj, name))))
+    except Exception as e:
+        log("%s zuruecklesen: %s" % (what, safe(e)))
+    return gut
+
+
+def vernetzen(geo, cfg):
+    mesh = Model.Mesh  # noqa: F821
+    streifen = CASE != "u2" and netz_streifen(geo, cfg)
+    if not streifen:
+        mesh.ElementSize = quantity(cfg["netz"], "mm")
+    mesh.GenerateMesh()
+    out("  Netz %g mm%s: %s Knoten, %s Elemente" % (cfg["netz"], " in Richtung des Waermestroms" if streifen else " ueberall",
+                                                    safe(mesh.Nodes), safe(mesh.Elements)))
+    if streifen:
+        erwartet = sum(int(round((b - a) / cfg["netz"])) for _, a, b in cfg["koerper"])
+        try:
+            if int(mesh.Elements) != erwartet:
+                out("  WARNUNG: %s Elemente statt %d (ein Element ueber die Hoehe erwartet)" % (safe(mesh.Elements), erwartet))
+        except Exception as e:
+            log("Elementzahl pruefen: %s" % safe(e))
 
 
 def randbedingungen(analysis, geo, ns_for, rbs, ende):
@@ -547,9 +637,7 @@ def main():
     except Exception as e:
         log("Kontakte lesen: %s" % safe(e))
 
-    Model.Mesh.ElementSize = quantity(cfg["netz"], "mm")  # noqa: F821
-    Model.Mesh.GenerateMesh()  # noqa: F821
-    out("  Netz %g mm: %s Knoten, %s Elemente" % (cfg["netz"], safe(Model.Mesh.Nodes), safe(Model.Mesh.Elements)))  # noqa: F821
+    vernetzen(geo, cfg)
 
     selections = {}
 

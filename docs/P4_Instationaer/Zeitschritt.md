@@ -58,7 +58,7 @@ kleinere Zeitschritte braucht, muss zuerst das Netz verfeinern.
 
 1. **Zeitschritt aus dem Vorgang wählen:** so klein, dass der Verlauf gut aufgelöst ist. Für 4 h Sonne auf Beton reichen 20 s
 2. **Temperaturleitfähigkeit** $a$ des Materials ausrechnen
-3. **Elementgröße:** höchstens $\Delta x_\mathrm{max}$, dort wo sich die Temperatur schnell ändert
+3. **Elementgröße:** höchstens $\Delta x_\mathrm{max}$ in Richtung des Wärmestroms, dort wo sich die Temperatur schnell ändert. Quer dazu darf das Netz grob sein
 4. **Zeitschritt fest einstellen:** **Auto Time Stepping** `Off`. Mit der Voreinstellung `Program Controlled` beginnt ANSYS mit einem Hundertstel der Endzeit und darf bis auf ein Tausendstel verkleinern, auch unter $\Delta t_\mathrm{min}$
 5. **Kontrolle:** Die kleinste Temperatur im Modell darf nie unter der Anfangstemperatur liegen, wenn nur geheizt wird (umgekehrt beim Kühlen)
 

@@ -23,7 +23,7 @@ wann innen?
 | 86 400 s (24 h) | 0 | 12 |
 
 - **Zwischen den Zeilen** verläuft der Wert linear (Bild in der [Theorie](../Tagesverlauf.md))
-- **Netz** global 5 mm wie bisher
+- **Netz** wie im ersten Beispiel: 5 mm in Richtung des Wärmestroms, ein Element über die Höhe
 - **Zeit:** 24 h (86 400 s) in Zeitschritten von 60 s
 
 !!! warning "Annahme im Modell"

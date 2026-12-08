@@ -15,7 +15,7 @@ Betonwand?
 </figure>
 
 - **Tagesverlauf** wie im [Beispiel](../02_Vorzeigebeispiel/Betonwand_Tagesverlauf.md#gegeben): dieselben zwei Tabellen
-- **Netz** global 5 mm (in Mechanical 0,005 m)
+- **Netz** wie im [ersten Beispiel](../02_Vorzeigebeispiel/Betonwand.md#1-modell-aufbauen): 5 mm in Richtung des Wärmestroms in beiden Schichten, ein Element über die Höhe
 - **Zeit:** 24 h (86 400 s), Zeitschritt 60 s
 
 !!! warning "Annahme im Modell"
@@ -26,6 +26,7 @@ Betonwand?
 ??? tip "Hilfe: zwei Materialien in 2D"
     - Zwei Rechtecke nebeneinander, **175 × 50** und **140 × 50** mm. Nach `End Sketch Editing` das zweite Rechteck mit `Cut` und `Paste` zur eigenen Fläche machen wie in [Praktikum 3](../../P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr_2D.md), dann **Share Topology** `Share`
     - Beide Materialien brauchen Dichte und Wärmekapazität
+    - Netz: `Sizing` mit 5 mm auf den vier langen Kanten, `Number of Divisions` 1 auf den drei kurzen Kanten (innen, Trennfuge, außen), `Face Meshing` auf beiden Flächen
 
 <!-- Sollwerte aus tools/sollwerte/p4_wand.py, Funktion stufen_2_und_3 (Netz 5 mm, Δt 60 s): außen 3 h 27,539, 6 h 43,078, 9 h 27,671, 12 h 12,133 °C; innen 12 h 20,134 °C (max 20,135 bei 12,5 h); Trennfuge 6 h 20,290, 9 h 20,438, 12 h 20,258 °C. Δt_min bei 5 mm: Kalksandstein 11,36 s, EPS 5,18 s. In ANSYS noch nicht gerechnet -->
 

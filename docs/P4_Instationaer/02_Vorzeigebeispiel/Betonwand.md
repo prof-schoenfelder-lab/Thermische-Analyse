@@ -16,7 +16,7 @@ ersten 4 Stunden?
 </figure>
 
 - **Eben (2D):** Die Wärme fließt nur durch die Wand, ein schmaler Streifen reicht. Seine Dicke ist hier egal, weil nur Temperaturen gefragt sind
-- **Netz** global 5 mm (in Mechanical 0,005 m)
+- **Netz:** 5 mm in Richtung des Wärmestroms, über die Höhe ein einziges Element (Bild und Schritte unten)
 - **Zeit:** 4 h (14 400 s) in Zeitschritten von 20 s. Warum Netz und Zeitschritt zusammenpassen müssen, zeigt das Kapitel [Zeitschritt und Netz](../Zeitschritt.md)
 - **Sonne:** 700 W/m² ist der Teil der Sonnenleistung, den die Wand aufnimmt
 
@@ -37,11 +37,21 @@ ersten 4 Stunden?
 
 ??? tip "Hilfe: Geometrie, Netz und Randbedingungen"
     1. Geometrie in 2D mit den [drei Schritten aus Praktikum 3](../../P3_Abstraktionen_Vernetzung/01_Grundlagen/Abstraktionen.md#2d-in-ansys-drei-schritte): Rechteck **300 × 50** mm in der x-y-Ebene, links ist innen
-    2. Material **Beton** zuweisen, Netz global **5 mm** (0,005 m): 60 Elemente über die Wanddicke
+    2. Material **Beton** zuweisen, Netz wie im Kasten darunter
     3. Die Randbedingungen sitzen auf **Kanten** (Auswahlfilter `Edge`)
     4. Außenkante (rechts): Wärmestromdichte (`Heat Flux`) **700** W/m² und Konvektion (`Convection`) **30** W/(m²·°C) mit **20** °C
     5. Innenkante (links): Konvektion **8** W/(m²·°C) mit **20** °C
     6. Ober- und Unterkante bleiben ohne Randbedingung
+
+!!! danger "Wichtig: Netz nur in Richtung des Wärmestroms fein"
+    ![Zwei Netze desselben Streifens 300 mal 50 mm: überall 5 mm ergibt 600 Elemente; nur in Richtung des Wärmestroms 5 mm und über die Höhe ein Element ergibt 60 Elemente](../../images/p4_netz_streifen.excalidraw.png){ .no-lightbox .off-glb }
+
+    Die Temperatur ändert sich nur über die Wanddicke. Über die Höhe reicht deshalb ein einziges Element: zehnmal weniger Elemente, dasselbe Ergebnis. Bei Hunderten von Zeitschritten spart das viel Rechenzeit.
+
+    1. `Rechtsklick Mesh → Insert → Sizing`, Auswahlfilter `Edge`, die beiden langen Kanten (oben und unten) wählen: **Type** `Element Size` **5 mm** (0,005 m), **Behavior** `Hard`
+    2. Ein zweites `Sizing` für die beiden kurzen Kanten (innen und außen): **Type** `Number of Divisions` **1**, **Behavior** `Hard`
+    3. `Rechtsklick Mesh → Insert → Face Meshing`, die Fläche wählen: Das Netz wird regelmäßig (Mapped Mesh)
+    4. Netz erzeugen und prüfen: 60 Elemente nebeneinander, eines über die Höhe
 
 ??? tip "Hilfe: Temperatur über die Zeit ablesen"
     1. `Rechtsklick Solution → Insert → Thermal → Temperature`, im `Detailfenster` bei **Geometry** die Außenkante wählen
@@ -50,7 +60,7 @@ ersten 4 Stunden?
     4. Ergebnis anklicken: Unter dem Grafikfenster zeigt **Graph** den Verlauf und **Tabular Data** für jeden Zeitschritt Minimum und Maximum auf der Kante
     5. Für das Bild zu einem Zeitpunkt: im `Detailfenster` bei **Display Time** die Zeit eintragen, dann `Rechtsklick → Retrieve This Result`
 
-<!-- Sollwerte aus tools/sollwerte/p4_wand.py (1D, quadratische Elemente, konsistente Wärmekapazitätsmatrix, Rückwärts-Euler, Netz 5 mm, Δt 20 s): außen 600 s 30,507, 1800 s 34,053, 3600 s 36,128, 7200 s 37,916, 14400 s 39,358 °C; innen 14400 s 20,107 °C; stationär außen 41,98, innen 25,07 °C. Der Löser trifft die ANSYS-Werte der alten Seite (61 Elemente, Δt 15 s: 22,149 °C nach 15 s, 24,386 nach 60 s, 34,084 nach 1815 s) auf drei Nachkommastellen. ANSYS (Journal tools/ansys/p4, Felix 04.12.2026, SANSYS3): alle sieben Werte auf drei Nachkommastellen gleich, 1941 Knoten, 600 Elemente -->
+<!-- Sollwerte aus tools/sollwerte/p4_wand.py (1D, quadratische Elemente, konsistente Wärmekapazitätsmatrix, Rückwärts-Euler, Netz 5 mm, Δt 20 s; ein Element über die Höhe gibt bei regelmäßigem Netz dieselben Werte wie viele): außen 600 s 30,507, 1800 s 34,053, 3600 s 36,128, 7200 s 37,916, 14400 s 39,358 °C; innen 14400 s 20,107 °C; stationär außen 41,98, innen 25,07 °C. Der Löser trifft die ANSYS-Werte der alten Seite (61 Elemente, Δt 15 s: 22,149 °C nach 15 s, 24,386 nach 60 s, 34,084 nach 1815 s) auf drei Nachkommastellen. ANSYS (Journal tools/ansys/p4, Felix 04.12.2026, SANSYS3): alle sieben Werte auf drei Nachkommastellen gleich, 1941 Knoten, 600 Elemente -->
 
 ## 2 · Zeitverlauf auswerten
 
@@ -58,7 +68,7 @@ Auf beiden Kanten sind Minimum und Maximum gleich: Die Temperatur ändert sich n
 
 ### Temperatur der Außenoberfläche nach 1 h (3600 s) in °C
 
-<div class="numeric-question" data-answer="36.13" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="In Tabular Data die Zeile mit 3600 s suchen; Initial Temperature Value 20 °C statt 22 °C?; Heat Flux 700 W/m² und Konvektion beide auf der Außenkante?; Time Step 20 s und Netz 5 mm?">
+<div class="numeric-question" data-answer="36.13" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="In Tabular Data die Zeile mit 3600 s suchen; Initial Temperature Value 20 °C statt 22 °C?; Heat Flux 700 W/m² und Konvektion beide auf der Außenkante?; Time Step 20 s und 60 Elemente über die Wanddicke?">
 </div>
 
 ### Temperatur der Außenoberfläche nach 4 h (14 400 s) in °C

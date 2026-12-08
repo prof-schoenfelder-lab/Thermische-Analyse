@@ -17,13 +17,13 @@ Hier kommt der Anfangszustand deshalb aus einer stationären Rechnung der Nacht
 </figure>
 
 - **Nacht:** stationär mit den Werten im Bild
-- **Tag:** derselbe Tagesverlauf über 24 h wie im [Beispiel davor](Betonwand_Tagesverlauf.md#gegeben), Netz 5 mm, Zeitschritt 60 s
+- **Tag:** derselbe Tagesverlauf über 24 h wie im [Beispiel davor](Betonwand_Tagesverlauf.md#gegeben), Netz wie bisher, Zeitschritt 60 s
 
 ## 1 · Die Nacht stationär rechnen
 
 !!! danger "Neu: stationäre Rechnung als Start"
     1. Im Projektmenü eine `Steady-State Thermal` anlegen, mit demselben Material und derselben Geometrie wie bisher
-    2. Netz global 5 mm, Konvektion innen **8** W/(m²·°C) mit **20** °C, Konvektion außen **30** W/(m²·°C) mit **12** °C, keine Wärmestromdichte
+    2. Netz wie im [ersten Beispiel](Betonwand.md#1-modell-aufbauen), Konvektion innen **8** W/(m²·°C) mit **20** °C, Konvektion außen **30** W/(m²·°C) mit **12** °C, keine Wärmestromdichte
     3. Lösen und die Temperatur der beiden Kanten ablesen
 
 ### Temperatur der Innenoberfläche am Ende der Nacht in °C
