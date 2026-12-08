@@ -130,6 +130,7 @@ extra_css:
       - "assets/styles/grenzschicht.css"
       - "assets/styles/konvektionsarten.css"
       - "assets/styles/wandverlauf.css"
+      - "assets/styles/neu-zeilen.css"
       - "assets/styles/wandschnitt.css"
 
 # Die vier Praktika: Startseite (Liste) und Abschluss-Karte am Ende jedes Praktikums

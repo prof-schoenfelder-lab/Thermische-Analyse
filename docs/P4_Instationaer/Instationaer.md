@@ -28,38 +28,79 @@ Schnitt durch die Wand, rechts die beiden Oberflächen über die Zeit.
 
 ## Was gegenüber der stationären Rechnung neu ist
 
-<div class="grid cards" style="grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));" markdown>
+<div class="nz-liste" markdown>
+<div class="nz-zeile" markdown>
+<div class="nz-nr">1</div>
+<div class="nz-text" markdown>
+Analyse
+{: .nz-titel }
 
--   __1 · Analyse__<br>
-    `Transient Thermal` statt `Steady-State Thermal`
+`Transient Thermal` statt `Steady-State Thermal`
+</div>
+<div class="nz-bild" markdown>
+![Projektmenü von Workbench, das System Transient Thermal ist markiert](images/p4_neu_1.png){ .no-lightbox .off-glb }
+</div>
+</div>
+<div class="nz-zeile" markdown>
+<div class="nz-nr">2</div>
+<div class="nz-text" markdown>
+Material
+{: .nz-titel }
 
-    ![Projektmenü von Workbench, das System Transient Thermal ist markiert](images/p4_neu_1.png){ .no-lightbox .off-glb }
+Zusätzlich Dichte und spezifische Wärmekapazität: Sie legen fest, wie viel Wärme das Material speichert
+</div>
+<div class="nz-bild" markdown>
+![Engineering Data, beim Beton sind Density mit 2300 kg/m³ und Specific Heat mit 780 J/(kg·K) markiert](images/p4_neu_2.png){ .no-lightbox .off-glb }
+</div>
+</div>
+<div class="nz-zeile" markdown>
+<div class="nz-nr">3</div>
+<div class="nz-text" markdown>
+Anfangszustand
+{: .nz-titel }
 
--   __2 · Material__<br>
-    zusätzlich Dichte und spezifische Wärmekapazität: wie viel Wärme das Material speichert
+Die Temperatur zur Zeit 0, voreingestellt sind 22 °C
+</div>
+<div class="nz-bild" markdown>
+![Strukturbaum mit Initial Temperature, im Detailfenster der Wert 20 °C](images/p4_neu_3.png){ .no-lightbox .off-glb }
+</div>
+</div>
+<div class="nz-zeile" markdown>
+<div class="nz-nr">4</div>
+<div class="nz-text" markdown>
+Zeit
+{: .nz-titel }
 
-    ![Engineering Data, beim Beton sind Density mit 2300 kg/m³ und Specific Heat mit 780 J/(kg·K) markiert](images/p4_neu_2.png){ .no-lightbox .off-glb }
+Endzeit und Zeitschritt. Warum **Auto Time Stepping** auf `Off` steht, zeigt [Teil 2](Zeitschritt.md)
+</div>
+<div class="nz-bild" markdown>
+![Strukturbaum mit Analysis Settings, im Detailfenster Step End Time 14400 s, Auto Time Stepping Off und Time Step 20 s](images/p4_neu_4.png){ .no-lightbox .off-glb }
+</div>
+</div>
+<div class="nz-zeile" markdown>
+<div class="nz-nr">5</div>
+<div class="nz-text" markdown>
+Auswerten
+{: .nz-titel }
 
--   __3 · Anfangszustand__<br>
-    die Temperatur zur Zeit 0, voreingestellt sind 22 °C
+Ergebnis zu einem Zeitpunkt oder als Verlauf über die Zeit
+</div>
+<div class="nz-bild" markdown>
+![Ergebnis Temperatur außen unter Solution, darunter das Fenster Graph mit dem Verlauf über 14400 s](images/p4_neu_5.png){ .no-lightbox .off-glb }
+</div>
+</div>
+<div class="nz-zeile" markdown>
+<div class="nz-nr">6</div>
+<div class="nz-text" markdown>
+Randbedingungen
+{: .nz-titel }
 
-    ![Strukturbaum mit Initial Temperature, im Detailfenster der Wert 20 °C](images/p4_neu_3.png){ .no-lightbox .off-glb }
-
--   __4 · Zeit__<br>
-    Endzeit und Zeitschritt. Warum **Auto Time Stepping** auf `Off` steht, zeigt [Teil 2](Zeitschritt.md)
-
-    ![Strukturbaum mit Analysis Settings, im Detailfenster Step End Time 14400 s, Auto Time Stepping Off und Time Step 20 s](images/p4_neu_4.png){ .no-lightbox .off-glb }
-
--   __5 · Auswerten__<br>
-    Ergebnis zu einem Zeitpunkt oder als Verlauf über die Zeit
-
-    ![Ergebnis Temperatur außen unter Solution, darunter das Fenster Graph mit dem Verlauf über 14400 s](images/p4_neu_5.png){ .no-lightbox .off-glb }
-
--   __6 · Randbedingungen__<br>
-    dürfen sich jetzt mit der Zeit ändern, zum Beispiel die Sonne im Tagesverlauf. Hier bleiben sie gleich, mehr im nächsten Praktikum
-
-    ![Strukturbaum, die zwei Konvektionen und die Wärmestromdichte sind markiert](images/p4_neu_6.png){ .no-lightbox .off-glb }
-
+Sie dürfen sich jetzt mit der Zeit ändern, zum Beispiel die Sonne im Tagesverlauf. Hier bleiben sie gleich, mehr im nächsten Praktikum
+</div>
+<div class="nz-bild" markdown>
+![Strukturbaum, die zwei Konvektionen und die Wärmestromdichte sind markiert](images/p4_neu_6.png){ .no-lightbox .off-glb }
+</div>
+</div>
 </div>
 
 Geometrie, Materialzuweisung und Netz bleiben wie bisher.
