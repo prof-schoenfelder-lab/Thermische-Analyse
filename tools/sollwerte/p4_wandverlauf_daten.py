@@ -45,4 +45,30 @@ if __name__ == "__main__":
         fh.write("// Zwei Anfangszustände derselben Wand, tagsüber Außenluft 12 °C: a = überall 20 °C, b = aus einer Nacht\n"
                  "// ohne Sonne (stationär, innen 20 °C, außen 12 °C).\n"
                  "window.WANDSTART = " + json.dumps(start, separators=(",", ":")) + ";\n")
+        # Sonne im Tagesverlauf über drei Tage: tagsüber 12 h eine halbe Sinuswelle bis 700 W/m², nachts null;
+        # Luft innen und außen 20 °C, Start überall 20 °C. Zeitschritt 60 s, gespeichert alle 20 min.
+        from scipy.sparse import csc_matrix
+        from scipy.sparse.linalg import splu
+        K, f0 = w.rand(8.0, 20.0, 30.0, 20.0, 0.0)
+        C = csc_matrix(w.C)
+        dt = 60.0
+        lu = splu(csc_matrix(C / dt + K))
+
+        def sonne(t):
+            h = (t / 3600.0) % 24.0
+            return 700.0 * np.sin(np.pi * h / 12.0) if h < 12.0 else 0.0
+
+        T = np.full(w.n, 20.0)
+        tag_t, tag_T, tag_q = [0], [[20.0] * len(w.x[sel])], [0.0]
+        for k in range(1, int(ENDE / dt) + 1):
+            f = f0.copy()
+            f[-1] += sonne(k * dt)
+            T = lu.solve(C @ T / dt + f)
+            if k % 20 == 0:
+                tag_t.append(int(k * dt))
+                tag_T.append([round(float(v), 2) for v in T[sel]])
+                tag_q.append(round(float(sonne(k * dt)), 1))
+        fh.write("// Sonne im Tagesverlauf über drei Tage (halbe Sinuswelle bis 700 W/m², nachts null), q in W/m².\n"
+                 "window.WANDTAG = " + json.dumps({"x": daten["x"], "t": tag_t, "T": tag_T, "q": tag_q,
+                                                   "stat": daten["stat"]}, separators=(",", ":")) + ";\n")
     print(len(daten["t"]), "Zeitpunkte,", len(daten["x"]), "Orte ->", os.path.normpath(ZIEL))

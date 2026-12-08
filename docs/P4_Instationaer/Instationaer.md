@@ -16,15 +16,22 @@ zeigt den Weg dorthin, also die Temperatur zu jedem Zeitpunkt.
 
 Die Wand hat überall 20 °C, dann scheint die Sonne auf die Außenseite. Die
 Animation darunter zeigt, wie die Wärme in die Wand eindringt: links der
-Schnitt durch die Wand, rechts die beiden Oberflächen über die Zeit.
+Schnitt durch die Wand, rechts die beiden Oberflächen über die Zeit. Der
+Schalter wechselt zwischen dem Gedankenversuch und einem echten Tagesverlauf.
 
-## Der Weg zum stationären Zustand
+## Stationär wird es draußen fast nie
 
 <div class="wandverlauf"></div>
 
-- **Die Wand speichert Wärme:** Sie wird von außen nach innen warm. Außen steigt die Temperatur in den ersten Stunden schnell, innen kommt die Wärme erst nach rund 4 Stunden an
-- **Wenn die Randbedingungen lange genug gleich bleiben**, läuft die Temperatur auf den stationären Wert zu. Bei der Betonwand dauert das rund drei Tage
-- **Im Tagesverlauf wird der stationäre Zustand deshalb nie erreicht:** Wer nur stationär rechnet, bekommt für die Innenseite 25,1 °C statt 20,1 °C nach 4 h
+- **Gedankenversuch, die Sonne bleibt stehen:** Die Wand wird von außen nach innen warm, außen schnell, innen erst nach rund 4 Stunden. Bis zum stationären Zustand vergehen rund drei Tage
+- **Wirklichkeit, die Sonne kommt und geht:** Die Wand läuft den Randbedingungen hinterher. Außen wird sie höchstens 39 °C warm, 40 Minuten nach dem höchsten Sonnenstand. Innen kommt das Maximum von 22 °C erst rund 10 Stunden später an, mitten in der Nacht
+
+!!! success "Erkenntnis"
+    Wenn sich die Randbedingungen schneller ändern, als das Bauteil ihnen
+    folgen kann, gibt es keinen stationären Zustand. Die stationäre Rechnung
+    liefert dann nur einen Grenzwert, der nie erreicht wird (hier 42 °C außen
+    und 25 °C innen). Wann und wie warm es wirklich wird, zeigt nur die
+    instationäre Rechnung.
 
 ## Was gegenüber der stationären Rechnung neu ist
 
