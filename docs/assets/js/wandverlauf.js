@@ -78,6 +78,7 @@
       komma(D.stat[0]) + ' °C</text>' +
       '</svg>' +
       '<div class="wv-regler"><button type="button" class="wv-knopf">Abspielen</button>' +
+      '<button type="button" class="wv-zurueck">Zurücksetzen</button>' +
       '<input type="range" min="0" max="' + (n - 1) + '" step="0.01" value="0" aria-label="Zeitpunkt">' +
       '<b class="wv-zeit"></b></div>' +
       '<p class="wv-werte"><span class="wv-ta"></span><span class="wv-ti"></span></p>';
@@ -115,6 +116,7 @@
       laeuft = true; knopf.textContent = 'Pause'; start = performance.now(); requestAnimationFrame(schritt);
     });
     regler.addEventListener('input', function () { halt(); zeigen(parseFloat(regler.value)); });
+    q('.wv-zurueck').addEventListener('click', function () { halt(); zeigen(0); });
 
     var k0 = 0;   // Startbild: genau 1 h
     while (k0 < n - 2 && D.t[k0 + 1] <= 3600) k0++;

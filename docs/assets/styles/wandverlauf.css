@@ -35,4 +35,8 @@ body[data-md-color-scheme="slate"] .wandverlauf {
   min-width: 6.5em; padding: .35em .9em; border: 0; border-radius: .4rem; cursor: pointer; font: inherit; font-weight: 600;
   color: #fff; background: var(--kurs-accent, #009ee3);
 }
+.wandverlauf .wv-zurueck {
+  padding: .35em .9em; border: 1px solid var(--kurs-line, #e2e8ec); border-radius: .4rem; cursor: pointer; font: inherit;
+  color: var(--kurs-text, #2e3639); background: var(--kurs-surface, #fff);
+}
 .wandverlauf .wv-zeit { min-width: 8.5em; text-align: right; font-variant-numeric: tabular-nums; color: var(--kurs-head, #022541); }

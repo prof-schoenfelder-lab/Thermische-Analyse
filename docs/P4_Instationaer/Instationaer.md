@@ -29,16 +29,14 @@ Schnitt durch die Wand, rechts die beiden Oberflächen über die Zeit.
 ## Was gegenüber der stationären Rechnung neu ist
 
 <figure style="text-align:center;">
-  <img src="../images/p4_zeitverlauf.excalidraw.png" alt="Temperatur der Außen- und der Innenoberfläche einer Betonwand über 4 Stunden Sonne: außen steigt sie von 20 auf 39,4 °C, innen bleibt sie bei 20,1 °C; der stationäre Wert außen von 42,0 °C wird erst nach Tagen erreicht; eingezeichnet sind Anfangstemperatur, Zeitschritte und Endzeit" class="no-lightbox">
+  <img src="../images/p4_neu_in_ansys.excalidraw.png" alt="Fünf neue Stellen in ANSYS: 1 im Projektmenü von Workbench das System Transient Thermal, 2 in Engineering Data beim Material zusätzlich Density und Specific Heat, 3 im Strukturbaum von Mechanical Initial Temperature mit dem Wert 20 °C, 4 Analysis Settings mit Step End Time 14400 s, Auto Time Stepping Off und Time Step 20 s, 5 unter Solution das Ergebnis Temperature mit den Werten zu jedem Zeitpunkt in Tabular Data" class="no-lightbox">
 </figure>
 
-| Schritt | Neu |
-|---|---|
-| Analyse | `Transient Thermal` statt `Steady-State Thermal` |
-| Material | zusätzlich **Dichte** $\rho$ und **spezifische Wärmekapazität** $c$: Sie legen fest, wie viel Wärme das Material speichert |
-| Anfangszustand | **Anfangstemperatur** zur Zeit 0 (`Initial Temperature`): in `Transient Thermal` allein nur eine Temperatur für das ganze Modell |
-| Lösen | **Endzeit** und **Zeitschritt** (`Analysis Settings`) |
-| Auswerten | Ergebnisse zu einem **Zeitpunkt** oder als **Verlauf über die Zeit** |
+1. **Analyse:** `Transient Thermal` statt `Steady-State Thermal`
+2. **Material:** Dichte und spezifische Wärmekapazität legen fest, wie viel Wärme das Material speichert
+3. **Anfangszustand:** die Temperatur zur Zeit 0, voreingestellt sind 22 °C
+4. **Zeit:** Endzeit und Zeitschritt. Warum **Auto Time Stepping** auf `Off` steht, zeigt [Teil 2](Zeitschritt.md)
+5. **Auswerten:** Ergebnisse zu einem Zeitpunkt oder als Verlauf über die Zeit
 
 Geometrie, Materialzuweisung, Netz und Randbedingungen bleiben wie bisher.
 Alles, was Rechenzeit spart, zahlt sich jetzt mehrfach aus: Jeder Zeitschritt
