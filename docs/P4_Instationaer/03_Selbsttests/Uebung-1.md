@@ -1,71 +1,66 @@
 ---
-title: "Übung 1: Gedämmte Außenwand in der Sonne"
+title: "Übung 1: Fußbodenheizung heizt auf"
 ---
 
-# Übung 1: Gedämmte Außenwand in der Sonne
+# Übung 1: Fußbodenheizung heizt auf
 
-Die Außenwand aus [Praktikum 1](../../P1_Einfuehrung/02_Vorzeigebeispiel/Aussenwand/index.md)
-hat die Dämmung außen. Was passiert, wenn die Sonne darauf scheint: Wie schnell
-wird die Oberfläche warm, und was kommt im Mauerwerk an?
+Die Fußbodenheizung aus [Praktikum 1, Übung 3](../../P1_Einfuehrung/03_Selbsttests/Uebung-3.md)
+war aus, der Estrich hat überall 20 °C. Jetzt strömt Wasser mit 35 °C durch
+die Rohre. Wie lange dauert es, bis der Boden warm ist?
 
 ## Gegeben
 
 <figure style="text-align:center;">
-  <img src="../../images/p4_uebung1.excalidraw.png" alt="Schnitt durch die Außenwand, innen links, außen rechts: Kalksandstein 175 mm mit λ = 0,99 W/(m·K), ρ = 1800 kg/m³, c = 1000 J/(kg·K) und EPS 140 mm mit λ = 0,035 W/(m·K), ρ = 20 kg/m³, c = 1450 J/(kg·K); Start überall 20 °C; innen Raumluft 20 °C mit α = 7,7 W/(m²·K); außen Sonne 400 W/m² und Außenluft 20 °C mit α = 25 W/(m²·K); Modell in 2D als Streifen 315 mm mal 50 mm" class="no-lightbox">
+  <img src="../../images/p4_fussbodenheizung.excalidraw.png" alt="Halbmodell der Fußbodenheizung: Zementestrich 75 mm breit und 65 mm hoch mit λ = 1,4 W/(m·K), ρ = 2000 kg/m³, c = 1000 J/(kg·K), Start überall 20 °C; halbes Rohr Ø 16 mm auf der linken Symmetrielinie, Mitte 20 mm über der Dämmung, Wasser 35 °C mit α = 1000 W/(m²·K); oben Raumluft 20 °C mit α = 10,8 W/(m²·K); links und rechts Symmetrie, unten Dämmung, alle drei adiabat; Punkt A an der Oberfläche über dem Rohr, Punkt B an der Oberfläche zwischen den Rohren" class="no-lightbox">
 </figure>
 
-- **Netz** global 5 mm (in Mechanical 0,005 m)
-- **Zeit:** 2 h (7200 s), Zeitschritt **15 s**
-
-!!! warning "Annahmen im Modell"
-    - **Kein Putz:** Die Sonne trifft direkt auf die Dämmung. Ein Außenputz speichert etwas Wärme, die Oberfläche wird dann langsamer warm
-    - **Sonne 400 W/m²** ist der aufgenommene Teil der Sonnenleistung
+- **Eben (2D) mit Symmetrie:** halbes Rohr und halber Rohrabstand
+- **Netz** global 2 mm (in Mechanical 0,002 m)
+- **Zeit:** 4 h (14 400 s), Zeitschritt **30 s**
+- **Stationär** (aus Praktikum 1): A **29,87 °C**, B **28,78 °C**
 
 ## Hinweise
 
-??? tip "Hilfe: zwei Materialien in 2D"
-    - Zwei Rechtecke nebeneinander, **175 × 50** und **140 × 50** mm. Nach `End Sketch Editing` das zweite Rechteck mit `Cut` und `Paste` zur eigenen Fläche machen wie in [Praktikum 3](../../P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr_2D.md), dann **Share Topology** `Share`
-    - Beide Materialien brauchen jetzt Dichte und Wärmekapazität
+??? tip "Hilfe: Temperatur an einem Punkt über die Zeit"
+    - `Rechtsklick Solution → Insert → Thermal → Temperature`
+    - Auswahlfilter `Vertex`, den Eckpunkt A anklicken, im `Detailfenster` bei **Geometry** `Apply`
+    - Genauso für B
+    - Nach dem Lösen steht der Verlauf in **Graph** und **Tabular Data**
 
-<!-- Sollwerte aus tools/sollwerte/p4_wand.py (Netz 5 mm, Δt 15 s): außen 600 s 35,527, 7200 s 35,838 °C; Trennfuge 7200 s 20,212 °C; innen 7200 s 20,003 °C; stationär außen 35,853 °C. Δt_min bei 5 mm: Kalksandstein 11,36 s, EPS 5,18 s. Mit Δt 10 s oder 5 s und mit Netz 2,5 mm weichen die Werte bei 600 s höchstens 0,004 K ab. ANSYS (Journal tools/ansys/p4, Felix 04.12.2026, SANSYS3): außen 34,387 / 35,527 / 35,838 °C nach 60 / 600 / 7200 s, Trennfuge 20,212 °C, innen 20,003 °C, alle wie der eigene Löser (dort mit Kontakt statt Share Topology) -->
+<!-- Sollwerte aus tools/sollwerte/p4_fussbodenheizung.py (quadratische Dreiecke, Netz 2 mm, Δt 30 s): A 3600 s 27,444, 7200 s 29,067, 14400 s 29,778 °C; B 3600 s 24,849, 7200 s 27,476 °C; stationär A 29,865, B 28,774 °C. Mit Netz 1 mm weichen die Werte höchstens 0,008 K ab, mit Δt 10 s höchstens 0,02 K. Δt_min bei 2 mm: 1,43 s. ANSYS (Journal tools/ansys/p4, Felix 04.12.2026, SANSYS3): A 27,455 / 29,076 / 29,784 °C nach 1 / 2 / 4 h, B 24,857 / 27,484 °C nach 1 / 2 h (3854 Knoten, 1237 Elemente), 0,006 bis 0,011 K über dem eigenen Löser -->
 
 ## Gesucht
 
-### a) Kleinster Zeitschritt für das Netz 5 mm im Kalksandstein in s
+### a) Temperatur in A (über dem Rohr) nach 1 h in °C
 
-<div class="numeric-question" data-answer="11.4" data-tolerance="0.2" data-points="5" data-attempts="5" data-hints="a = λ / (ρ c) für Kalksandstein; Δt_min = Δx² / (4 a) mit Δx = 0,005 m">
+<div class="numeric-question" data-answer="27.44" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="Tabular Data, Zeile 3600 s; Initial Temperature Value 20 °C?; Konvektion im Rohr 1000 W/(m²·°C) mit 35 °C auf dem Halbkreis?; Dichte 2000 kg/m³ und Wärmekapazität 1000 J/(kg·K)?; Time Step 30 s?">
 </div>
 
-### b) Kleinster Zeitschritt für das Netz 5 mm im EPS in s
+### b) Temperatur in A nach 2 h in °C
 
-<div class="numeric-question" data-answer="5.2" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="a = λ / (ρ c) für EPS; Δt_min = Δx² / (4 a) mit Δx = 0,005 m">
+<div class="numeric-question" data-answer="29.07" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="Tabular Data, Zeile 7200 s">
 </div>
 
-### c) Temperatur der Außenoberfläche nach 10 min (600 s) in °C
+### c) Temperatur in B (zwischen den Rohren) nach 2 h in °C
 
-<div class="numeric-question" data-answer="35.53" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="Initial Temperature Value 20 °C?; Dichte und Wärmekapazität bei beiden Materialien?; Heat Flux 400 W/m² und Konvektion 25 W/(m²·°C) auf der Außenkante der Dämmung?; Time Step 15 s?">
+<div class="numeric-question" data-answer="27.48" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="Ergebnis Temperature am Eckpunkt B, Zeile 7200 s; Symmetrielinien links und rechts ohne Randbedingung?">
 </div>
 
-### d) Temperatur an der Trennfuge zwischen Dämmung und Kalksandstein nach 2 h in °C
+### d) Passt der Zeitschritt 30 s zum Netz 2 mm?
 
-<div class="numeric-question" data-answer="20.21" data-tolerance="0.05" data-points="5" data-attempts="5" data-hints="Ergebnis Temperature auf der Kante zwischen den beiden Flächen; letzte Zeile in Tabular Data (7200 s)">
-</div>
-
-### e) Die Betonwand aus dem Beispiel war nach 10 min außen 10,5 K wärmer als zu Beginn, diese Wand 15,5 K, bei kleinerer Sonnenleistung. Warum?
-
-<div class="multiple-choice-question" data-correct="A" data-points="5" data-attempts="1">
+<div class="multiple-choice-question" data-correct="B" data-points="5" data-attempts="1">
   <div class="mc-options">
     <div class="mc-option" data-value="A">
-      <input type="radio" id="p4u1a" name="p4u1">
-      <label for="p4u1a">EPS leitet die Wärme kaum weiter und speichert fast nichts: Die Wärme staut sich an der Oberfläche</label>
+      <input type="radio" id="p4fba" name="p4fb">
+      <label for="p4fba">Nein, er ist zu groß: Für 2 mm sind höchstens 1,4 s erlaubt</label>
     </div>
     <div class="mc-option" data-value="B">
-      <input type="radio" id="p4u1b" name="p4u1">
-      <label for="p4u1b">EPS hat die größere Temperaturleitfähigkeit, deshalb wird die ganze Wand schneller warm</label>
+      <input type="radio" id="p4fbb" name="p4fb">
+      <label for="p4fbb">Ja, der kleinste passende Zeitschritt ist 1,4 s, und 30 s liegen darüber</label>
     </div>
     <div class="mc-option" data-value="C">
-      <input type="radio" id="p4u1c" name="p4u1">
-      <label for="p4u1c">Der Wärmeübergangskoeffizient außen ist kleiner, deshalb kühlt die Luft schlechter</label>
+      <input type="radio" id="p4fbc" name="p4fb">
+      <label for="p4fbc">Das lässt sich ohne Rechnung in ANSYS nicht sagen</label>
     </div>
   </div>
 </div>
@@ -74,10 +69,10 @@ wird die Oberfläche warm, und was kommt im Mauerwerk an?
 
 ### Lösung
 
-- a) Kalksandstein: $a = 0{,}99 / (1800 \cdot 1000) = 5{,}5 \cdot 10^{-7}$ m²/s, $\Delta t_\mathrm{min} =$ **11,4 s**
-- b) EPS: $a = 0{,}035 / (20 \cdot 1450) = 1{,}21 \cdot 10^{-6}$ m²/s, $\Delta t_\mathrm{min} =$ **5,2 s**. Der Zeitschritt 15 s ist für beide Materialien groß genug
-- c) Nach 10 min **35,5 °C**. Schon nach 1 min sind es 34,4 °C, der stationäre Wert liegt bei 35,9 °C: Die Oberfläche der Dämmung ist nach wenigen Minuten so warm, wie sie je wird
-- d) Nach 2 h **20,2 °C** an der Trennfuge. Im Mauerwerk kommt fast nichts an, innen 20,0 °C
-- e) EPS leitet schlecht und speichert kaum: Fast die ganze Sonnenleistung geht sofort wieder an die Außenluft (nach 10 min 388 von 400 W/m²). Beton leitet die Wärme nach innen weiter und speichert sie, seine Oberfläche bleibt kühler. Dafür wird die Betonwand über Stunden durch und durch warm
+- a) Nach 1 h **27,4 °C** über dem Rohr
+- b) Nach 2 h **29,1 °C**: Der Grenzwert von 29 °C aus Praktikum 1 ist nach rund 2 h überschritten
+- c) Nach 2 h **27,5 °C** zwischen den Rohren
+- d) $a = 1{,}4 / (2000 \cdot 1000) = 7 \cdot 10^{-7}$ m²/s, $\Delta t_\mathrm{min} = 0{,}002^2 / (4 \cdot 7 \cdot 10^{-7})\ \mathrm{s} = 1{,}4$ s. Das ist die **untere** Grenze, 30 s passen
+- **Wie träge ist die Heizung?** Die Wärmeabgabe an den Raum erreicht nach 1 h 65 %, nach 2 h 89 % und nach 4 h 99 % des stationären Werts von 100 W/m². Eine Fußbodenheizung im Estrich braucht also Stunden, bis sie voll heizt
 
 </div>

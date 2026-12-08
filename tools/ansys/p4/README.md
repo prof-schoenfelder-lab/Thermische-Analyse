@@ -7,8 +7,8 @@ Ergebnisse neben die Sollwerte.
 |---|---|---|
 | Betonwand | Beispiel 1 | 5 mm, 20 s, 4 h |
 | Betonwand_grob | Beispiel 2 (Unterschwingen) | 15 mm, 0,6 s, 60 s |
-| Uebung1 | Übung 1 Außenwand | 5 mm, 15 s, 2 h |
-| Uebung2 | Übung 2 Fußbodenheizung | 2 mm, 30 s, 4 h |
+| Uebung1 | Außenwand (auf der Seite Übung 2) | 5 mm, 15 s, 2 h |
+| Uebung2 | Fußbodenheizung (auf der Seite Übung 1) | 2 mm, 30 s, 4 h |
 
 ## So starten
 

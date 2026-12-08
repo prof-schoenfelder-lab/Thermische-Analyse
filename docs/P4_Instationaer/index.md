@@ -33,17 +33,17 @@ Termin: **Mi 16.12.2026**. Teil II (zeitabhängige Randbedingungen, Anfangszusta
     </span>
   </a>
   <a class="prakt-card" href="03_Selbsttests/Uebung-1/">
-    <img class="prakt-cimg no-lightbox" src="images/p4_uebung1.excalidraw.png" alt="">
+    <img class="prakt-cimg no-lightbox" src="images/p4_fussbodenheizung.excalidraw.png" alt="">
     <span class="prakt-cbody">
       <span class="prakt-ctitle">Übung 1</span>
-      <span class="prakt-cdesc">Gedämmte Außenwand in der Sonne</span>
+      <span class="prakt-cdesc">Fußbodenheizung heizt auf</span>
     </span>
   </a>
   <a class="prakt-card" href="03_Selbsttests/Uebung-2/">
-    <img class="prakt-cimg no-lightbox" src="images/p4_uebung2.excalidraw.png" alt="">
+    <img class="prakt-cimg no-lightbox" src="images/p4_aussenwand.excalidraw.png" alt="">
     <span class="prakt-cbody">
       <span class="prakt-ctitle">Übung 2</span>
-      <span class="prakt-cdesc">Fußbodenheizung heizt auf</span>
+      <span class="prakt-cdesc">Gedämmte Außenwand in der Sonne</span>
     </span>
   </a>
 </div>
