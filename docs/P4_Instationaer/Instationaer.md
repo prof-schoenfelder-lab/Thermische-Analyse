@@ -119,20 +119,21 @@ ist eine eigene Rechnung, deshalb wenn möglich in 2D und mit Symmetrie
 ## Welche Anfangstemperatur?
 
 Jede instationäre Rechnung braucht einen Anfangszustand, und der ist eine
-Annahme. Wie viel von ihr abhängt, zeigt dieselbe Betonwand mit zwei Starts,
-tagsüber mit Sonne und 12 °C Außenluft:
+Annahme. Wie viel von ihr abhängt, zeigt derselbe Tagesverlauf wie oben mit
+zwei naheliegenden Starts: überall 20 °C wie die Raumluft oder überall 12 °C
+wie die Nachtluft.
 
 <div class="wandverlauf" data-art="start"></div>
 
-- **Wenn die Wand vorher überall 20 °C hatte**, gibt sie nach 4 Stunden Sonne schon etwas Wärme an den Raum ab
-- **Wenn vorher eine kalte Nacht war**, ist sie außen kälter als innen gestartet. Nach denselben 4 Stunden ist die Innenseite erst 18,4 °C warm und nimmt dem Raum Wärme weg, noch rund 10 Stunden lang
+- **Am ersten Tag bestimmt der Start das Ergebnis:** Am Mittag ist die Innenseite je nach Start 20,0 °C oder 16,9 °C warm, gut 3 K Unterschied. Außen ist es nur 1 K
+- **Mit jedem Tag verliert er sich:** Nach einem Tag liegen die beiden Rechnungen innen noch 0,7 K auseinander, nach zwei Tagen 0,1 K. Am dritten Tag sind sie gleich
+- **Richtig ist keiner der beiden Starts:** Am Morgen des dritten Tages ist die Wand innen 20 °C und außen 13 °C warm, also weder überall 20 °C noch überall 12 °C
 
 !!! success "Erkenntnis"
-    Wenn der Vorgang kürzer dauert als der Weg zum stationären Zustand,
-    bestimmt der Anfangszustand das Ergebnis. Außen verliert er sich in
-    Stunden, innen erst nach rund einem Tag. Zuerst also überlegen, was vor
-    der Zeit 0 war: Stand das Bauteil lange in gleichmäßiger Umgebung, oder
-    ist schon Wärme hindurchgeflossen?
+    Wenn der Vorgang kürzer dauert, als das Bauteil braucht, um seinen Start
+    zu vergessen, bestimmt der Anfangszustand das Ergebnis. Zuerst also
+    überlegen, was vor der Zeit 0 war. Wenn man es nicht weiß: so viele Tage
+    vorweg rechnen, bis sich der Verlauf wiederholt.
 
 ### So gibt man den Anfangszustand in ANSYS vor
 
@@ -144,10 +145,7 @@ tagsüber mit Sonne und 12 °C Außenluft:
 - **Weg 2, `Steady-State Thermal` davor:** Einen ungleichmäßigen Start (`Non-Uniform Temperature`) gibt es nur als Ergebnis einer stationären Rechnung desselben Modells, die mit der instationären verknüpft ist. Von Hand eintragen lässt sich ein Temperaturverlauf nicht
 
 Auch Weg 2 bleibt eine Näherung: Eine echte Wand ist nie stationär, sie trägt
-die vergangenen Tage in sich. Wer den Start nicht kennt, rechnet deshalb ein
-paar Tage vorweg: Im [Tagesverlauf oben](#stationar-wird-es-drauen-fast-nie)
-wiederholt sich der Verlauf ab dem dritten Tag, der Start spielt dann keine
-Rolle mehr.
+die vergangenen Tage in sich.
 
 ## Ein Zeitschritt von Hand
 

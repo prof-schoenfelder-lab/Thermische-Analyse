@@ -39,6 +39,8 @@ body[data-md-color-scheme="slate"] .wandverlauf {
 .wandverlauf .wv-inhalt { display: grid; gap: .6rem; }
 .wandverlauf .wv-luft { stroke: var(--wv-linie); stroke-width: 1.2; stroke-dasharray: 1 4; }
 .wandverlauf .wv-luft-t { opacity: .8; }
+.wandverlauf .wv-start-t { opacity: .85; }
+.wandverlauf .wv-td { color: var(--kurs-head, #022541); }
 .wandverlauf .wv-nacht { fill: var(--wv-linie); opacity: .1; }
 .wandverlauf .wv-jetzt { stroke: var(--wv-linie); stroke-width: 1; stroke-dasharray: 2 4; opacity: .6; }
 .wandverlauf circle.wv-pa { fill: var(--wv-aussen); stroke: var(--kurs-surface, #fff); stroke-width: 1.5; }

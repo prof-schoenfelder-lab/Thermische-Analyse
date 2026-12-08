@@ -157,16 +157,17 @@
     return halt;
   }
 
-  // Vergleich zweier Anfangszustände (data-art="start"): links beide Verläufe in der Wand, rechts die Innenoberfläche
-  // über die Zeit. a = Start überall 20 °C (rot), b = Start aus einer kalten Nacht (blau), Daten in window.WANDSTART.
+  // Vergleich zweier Anfangszustände (data-art="start") im Tagesverlauf über drei Tage: links beide Verläufe in der
+  // Wand, rechts die Innenoberfläche über die Zeit. a = Start überall 20 °C (rot), b = Start überall 12 °C (blau),
+  // Daten in window.WANDSTART.
   function aufbauenStart(box) {
     var D = window.WANDSTART;
     if (!D) { box.textContent = 'Die Daten der Animation fehlen.'; return; }
     var n = D.t.length, ende = D.t[n - 1], nx = D.x.length, dicke = D.x[nx - 1];
     function LX(x) { return LX0 + x / dicke * (LX1 - LX0); }
-    function RX(t) { return RX0 + Math.sqrt(t / ende) * (RX1 - RX0); }
-    function YL(T) { return YU - (T - 10) / 26 * (YU - YO); }       // links 10 bis 36 °C
-    function YR(T) { return YU - (T - 17) / 7.5 * (YU - YO); }      // rechts 17 bis 24,5 °C
+    function RX(t) { return RX0 + t / ende * (RX1 - RX0); }
+    function YL(T) { return YU - (T - 10) / 32 * (YU - YO); }       // links 10 bis 42 °C
+    function YR(T) { return YU - (T - 11) / 12 * (YU - YO); }       // rechts 11 bis 23 °C
     function marken(x, werte, Yf) {
       return werte.map(function (T) {
         return '<line class="wv-achse" x1="' + (x - 5) + '" y1="' + Yf(T) + '" x2="' + x + '" y2="' + Yf(T) + '"/>' +
@@ -176,39 +177,38 @@
     function gerade(T, Yf) { return pfad([[LX(0), Yf(T[0])], [LX(dicke), Yf(T[nx - 1])]]); }
     function innen(reihe) { return reihe.map(function (T, i) { return [RX(D.t[i]), YR(T[0])]; }); }
     var ia = innen(D.a), ib = innen(D.b);
-    var pfeile = [80, 120, 160].map(function (y) {
+    var pfeile = '<g class="wv-sonnen">' + [80, 120, 160].map(function (y) {
       return '<path class="wv-sonne" d="M' + (LX1 + 44) + ' ' + y + 'L' + (LX1 + 8) + ' ' + y + 'm8 -5l-8 5l8 5"/>';
+    }).join('') + '</g>';
+    var naechte = [12, 36, 60].map(function (h) {
+      return '<rect class="wv-nacht" x="' + RX(h * 3600) + '" y="' + YO + '" width="' + (RX(12 * 3600) - RX0) + '" height="' + (YU - YO) + '"/>';
     }).join('');
 
     box.innerHTML =
-      '<svg viewBox="0 0 720 300" role="img" aria-label="Dieselbe Betonwand mit zwei Anfangszuständen: überall 20 °C ' +
-      'und der Zustand nach einer kalten Nacht, innen 18,3 und außen 12,5 °C. Links der Temperaturverlauf über die ' +
-      'Wanddicke zum gewählten Zeitpunkt, rechts die Temperatur der Innenoberfläche über 72 Stunden. Außen nähern sich ' +
-      'beide Rechnungen in wenigen Stunden an, innen bleibt der Unterschied rund einen Tag lang bestehen.">' +
+      '<svg viewBox="0 0 720 300" role="img" aria-label="Dieselbe Betonwand im selben Tagesverlauf über drei Tage, mit ' +
+      'zwei Anfangszuständen: überall 20 Grad und überall 12 Grad. Links der Temperaturverlauf über die Wanddicke zum ' +
+      'gewählten Zeitpunkt, rechts die Temperatur der Innenoberfläche über 72 Stunden. Am ersten Mittag liegen die ' +
+      'beiden Rechnungen innen gut 3 Grad auseinander, nach einem Tag noch 0,7 Grad, nach zwei Tagen fallen sie ' +
+      'zusammen.">' +
       '<text class="wv-titel" x="' + LX0 + '" y="22">Schnitt durch die Wand</text>' +
       '<text class="wv-titel" x="' + RX0 + '" y="22">Innenoberfläche über die Zeit</text>' +
       '<rect class="wv-wand" x="' + LX0 + '" y="' + YO + '" width="' + (LX1 - LX0) + '" height="' + (YU - YO) + '"/>' +
-      marken(LX0, [10, 20, 30], YL) + pfeile +
+      marken(LX0, [10, 20, 30, 40], YL) + pfeile +
       '<text class="wv-sonne-t" x="' + (LX1 + 26) + '" y="200" text-anchor="middle">Sonne</text>' +
       '<text x="' + (LX0 + 6) + '" y="' + (YU + 18) + '">innen</text>' +
       '<text x="' + (LX1 - 6) + '" y="' + (YU + 18) + '" text-anchor="end">außen</text>' +
-      '<path class="wv-stat" d="' + gerade(D.stat, YL) + '"/>' +
-      '<text class="wv-stat-t" x="' + (LX0 + 60) + '" y="' + (YL(D.stat[0] + (D.stat[nx - 1] - D.stat[0]) * 60 / (LX1 - LX0)) - 16) +
-      '" text-anchor="middle">stationär</text>' +
       '<path class="wv-start wv-aussen" d="' + gerade(D.a[0], YL) + '"/><path class="wv-start wv-innen" d="' + gerade(D.b[0], YL) + '"/>' +
+      '<text class="wv-start-t" x="' + (LX0 + 8) + '" y="' + (YL(20) - 6) + '">Start 20 °C</text>' +
+      '<text class="wv-start-t" x="' + (LX0 + 8) + '" y="' + (YL(12) - 6) + '">Start 12 °C</text>' +
       '<path class="wv-profil wv-pa2"/><path class="wv-profil wv-innen wv-pb2"/>' +
       '<line class="wv-achse" x1="' + RX0 + '" y1="' + YO + '" x2="' + RX0 + '" y2="' + YU + '"/>' +
       '<line class="wv-achse" x1="' + RX0 + '" y1="' + YU + '" x2="' + RX1 + '" y2="' + YU + '"/>' +
-      marken(RX0, [18, 20, 22, 24], YR) +
-      [0, 1, 4, 12, 24, 48, 72].map(function (h) {
+      marken(RX0, [12, 16, 20], YR) + naechte +
+      [0, 12, 24, 36, 48, 60, 72].map(function (h) {
         var x = RX(h * 3600);
         return '<line class="wv-achse" x1="' + x + '" y1="' + YU + '" x2="' + x + '" y2="' + (YU + 5) + '"/>' +
           '<text x="' + x + '" y="' + (YU + 18) + '" text-anchor="middle">' + h + ' h</text>';
       }).join('') +
-      '<path class="wv-stat" d="M' + RX0 + ' ' + YR(D.stat[0]) + 'H' + RX1 + '"/>' +
-      '<text class="wv-stat-t" x="' + RX1 + '" y="' + (YR(D.stat[0]) - 7) + '" text-anchor="end">stationär ' + komma(D.stat[0]) + ' °C</text>' +
-      '<path class="wv-raum" d="M' + RX0 + ' ' + YR(20) + 'H' + RX1 + '"/>' +
-      '<text class="wv-raum-t" x="' + RX1 + '" y="' + (YR(20) + 15) + '" text-anchor="end">Raumluft 20 °C</text>' +
       '<path class="wv-blass wv-aussen" d="' + pfad(ia) + '"/><path class="wv-blass wv-innen" d="' + pfad(ib) + '"/>' +
       '<path class="wv-kurve wv-aussen wv-ka"/><path class="wv-kurve wv-innen wv-ki"/>' +
       '<line class="wv-jetzt" y1="' + YO + '" y2="' + YU + '"/>' +
@@ -218,11 +218,11 @@
       '<button type="button" class="wv-zurueck">Zurücksetzen</button>' +
       '<input type="range" min="0" max="' + (n - 1) + '" step="0.01" value="0" aria-label="Zeitpunkt">' +
       '<b class="wv-zeit"></b></div>' +
-      '<p class="wv-werte"><span class="wv-ta"></span><span class="wv-ti"></span></p>';
+      '<p class="wv-werte"><span class="wv-ta"></span><span class="wv-ti"></span><span class="wv-td"></span></p>';
 
     function q(s) { return box.querySelector(s); }
     var pa = q('.wv-pa2'), pb = q('.wv-pb2'), ka = q('.wv-ka'), ki = q('.wv-ki'), jetzt = q('.wv-jetzt');
-    var ra = q('.wv-ra'), ri = q('.wv-ri'), ta = q('.wv-ta'), ti = q('.wv-ti');
+    var ra = q('.wv-ra'), ri = q('.wv-ri'), ta = q('.wv-ta'), ti = q('.wv-ti'), td = q('.wv-td'), sonnen = q('.wv-sonnen');
     var regler = q('input'), knopf = q('.wv-knopf'), zeit = q('.wv-zeit'), laeuft = false, start = 0, von = 0;
 
     function misch(reihe, i, a) {
@@ -232,16 +232,18 @@
     }
     function zeigen(s) {
       var i = Math.min(Math.floor(s), n - 2), a = s - i, Ta = misch(D.a, i, a), Tb = misch(D.b, i, a);
-      var t = D.t[i] + a * (D.t[i + 1] - D.t[i]), x = RX(t);
+      var t = D.t[i] + a * (D.t[i + 1] - D.t[i]), x = RX(t), sonne = D.q[i] + a * (D.q[i + 1] - D.q[i]);
       pa.setAttribute('d', pfad(Ta.map(function (v, j) { return [LX(D.x[j]), YL(v)]; })));
       pb.setAttribute('d', pfad(Tb.map(function (v, j) { return [LX(D.x[j]), YL(v)]; })));
       ka.setAttribute('d', pfad(ia.slice(0, i + 1).concat([[x, YR(Ta[0])]])));
       ki.setAttribute('d', pfad(ib.slice(0, i + 1).concat([[x, YR(Tb[0])]])));
       jetzt.setAttribute('x1', x); jetzt.setAttribute('x2', x);
       ra.setAttribute('cx', x); ra.setAttribute('cy', YR(Ta[0])); ri.setAttribute('cx', x); ri.setAttribute('cy', YR(Tb[0]));
-      ta.textContent = 'Start überall 20 °C: innen ' + komma(Ta[0]) + ' °C';
-      ti.textContent = 'Start aus kalter Nacht: innen ' + komma(Tb[0]) + ' °C';
-      zeit.textContent = zeitText(t);
+      sonnen.setAttribute('opacity', (0.08 + 0.92 * sonne / 700).toFixed(2));
+      ta.textContent = 'Start 20 °C: innen ' + komma(Ta[0]) + ' °C';
+      ti.textContent = 'Start 12 °C: innen ' + komma(Tb[0]) + ' °C';
+      td.textContent = 'Unterschied ' + komma(Ta[0] - Tb[0]) + ' K';
+      zeit.textContent = zeitText(t) + (sonne > 0 ? ' · Tag' : ' · Nacht');
       regler.value = s;
     }
     function halt() { laeuft = false; knopf.textContent = 'Abspielen'; }
@@ -259,9 +261,9 @@
     regler.addEventListener('input', function () { halt(); zeigen(parseFloat(regler.value)); });
     q('.wv-zurueck').addEventListener('click', function () { halt(); zeigen(0); });
 
-    var k0 = 0;   // Startbild: genau 4 h
-    while (k0 < n - 2 && D.t[k0 + 1] <= 14400) k0++;
-    zeigen(k0 + (14400 - D.t[k0]) / (D.t[k0 + 1] - D.t[k0]));
+    var k0 = 0;   // Startbild: 6 h, der erste Mittag
+    while (k0 < n - 2 && D.t[k0 + 1] <= 21600) k0++;
+    zeigen(k0 + (21600 - D.t[k0]) / (D.t[k0 + 1] - D.t[k0]));
   }
 
   function init() {

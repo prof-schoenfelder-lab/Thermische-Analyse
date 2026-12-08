@@ -34,17 +34,6 @@ if __name__ == "__main__":
                  "// Betonwand 300 mm, Start 20 °C, außen Sonne 700 W/m² und Luft 20 °C (α = 30), innen Luft 20 °C (α = 8):\n"
                  "// x in mm ab der Innenoberfläche, t in s, T in °C je Zeitpunkt, stat = stationärer Zustand.\n"
                  "window.WANDVERLAUF = " + json.dumps(daten, separators=(",", ":")) + ";\n")
-        # Vergleich zweier Anfangszustände: tagsüber Sonne 700 W/m² und Außenluft 12 °C, innen 20 °C.
-        # a = Start überall 20 °C, b = Start aus dem stationären Zustand einer Nacht ohne Sonne.
-        tag = (8.0, 20.0, 30.0, 12.0, 700.0)
-        nacht = w.stationaer(8.0, 20.0, 30.0, 12.0, 0.0)
-        start = {"x": daten["x"], "t": daten["t"], "stat": [round(float(v), 2) for v in w.stationaer(*tag)[sel]]}
-        for name, t0 in (("a", np.full(w.n, 20.0)), ("b", nacht)):
-            g, _, _ = w.instationaer(t0, 20.0, float(ENDE), *tag, merken=zeiten)
-            start[name] = [[round(float(v), 2) for v in t0[sel]]] + [[round(float(v), 2) for v in g[t][sel]] for t in zeiten]
-        fh.write("// Zwei Anfangszustände derselben Wand, tagsüber Außenluft 12 °C: a = überall 20 °C, b = aus einer Nacht\n"
-                 "// ohne Sonne (stationär, innen 20 °C, außen 12 °C).\n"
-                 "window.WANDSTART = " + json.dumps(start, separators=(",", ":")) + ";\n")
         # Tagesverlauf über drei Tage: tagsüber 12 h eine halbe Sinuswelle, Sonne bis 700 W/m² und Außenluft von
         # 12 bis 20 °C, nachts keine Sonne und 12 °C (Felix 08.12.2026: mit gleichbleibend 20 °C sah die Wand jeden
         # Morgen aus wie am Start). Raumluft 20 °C, Start überall 20 °C. Zeitschritt 60 s, gespeichert alle 20 min.
@@ -79,4 +68,17 @@ if __name__ == "__main__":
         fh.write("// Tagesverlauf über drei Tage: q Sonne in W/m², luft Außenluft in °C (nachts 12, mittags 20).\n"
                  "window.WANDTAG = " + json.dumps({"x": daten["x"], "t": tag_t, "T": tag_T, "q": tag_q, "luft": tag_l,
                                                    "stat": daten["stat"]}, separators=(",", ":")) + ";\n")
+        # Derselbe Tagesverlauf mit zwei Anfangszuständen (Felix 08.12.2026: den Einfluss des Starts im Tagesverlauf
+        # zeigen): a = überall 20 °C (Raumtemperatur), b = überall 12 °C (Nachtluft).
+        start = {"x": daten["x"], "t": tag_t, "q": tag_q, "a": tag_T}
+        T = np.full(w.n, 12.0)
+        start["b"] = [[12.0] * len(w.x[sel])]
+        for k in range(1, int(ENDE / dt) + 1):
+            f = f0.copy()
+            f[-1] += sonne(k * dt) + 30.0 * luft(k * dt)
+            T = lu.solve(C @ T / dt + f)
+            if k % 20 == 0:
+                start["b"].append([round(float(v), 2) for v in T[sel]])
+        fh.write("// Zwei Anfangszustände im selben Tagesverlauf: a = überall 20 °C, b = überall 12 °C.\n"
+                 "window.WANDSTART = " + json.dumps(start, separators=(",", ":")) + ";\n")
     print(len(daten["t"]), "Zeitpunkte,", len(daten["x"]), "Orte ->", os.path.normpath(ZIEL))
