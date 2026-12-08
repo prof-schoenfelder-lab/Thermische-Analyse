@@ -28,17 +28,16 @@ Schnitt durch die Wand, rechts die beiden Oberflächen über die Zeit.
 
 ## Was gegenüber der stationären Rechnung neu ist
 
-<figure style="text-align:center;">
-  <img src="../images/p4_neu_in_ansys.excalidraw.png" alt="Fünf neue Stellen in ANSYS: 1 im Projektmenü von Workbench das System Transient Thermal, 2 in Engineering Data beim Material zusätzlich Density und Specific Heat, 3 im Strukturbaum von Mechanical Initial Temperature mit dem Wert 20 °C, 4 Analysis Settings mit Step End Time 14400 s, Auto Time Stepping Off und Time Step 20 s, 5 unter Solution das Ergebnis Temperature mit den Werten zu jedem Zeitpunkt in Tabular Data" class="no-lightbox">
-</figure>
+![Bildschirmfotos aus ANSYS mit sechs markierten Stellen: 1 im Projektmenü von Workbench das System Transient Thermal, 2 Engineering Data mit Density und Specific Heat beim Material Beton, 3 im Strukturbaum von Mechanical Initial Temperature mit dem Wert 20 °C im Detailfenster, 4 Analysis Settings mit Step End Time 14400 s, Auto Time Stepping Off und Time Step 20 s, 5 das Ergebnis Temperatur außen mit dem Verlauf über die Zeit im Fenster Graph, 6 die Randbedingungen](images/p4_neu_in_ansys.png)
 
 1. **Analyse:** `Transient Thermal` statt `Steady-State Thermal`
-2. **Material:** Dichte und spezifische Wärmekapazität legen fest, wie viel Wärme das Material speichert
+2. **Material:** Dichte (`Density`) und spezifische Wärmekapazität (`Specific Heat`) legen fest, wie viel Wärme das Material speichert
 3. **Anfangszustand:** die Temperatur zur Zeit 0, voreingestellt sind 22 °C
 4. **Zeit:** Endzeit und Zeitschritt. Warum **Auto Time Stepping** auf `Off` steht, zeigt [Teil 2](Zeitschritt.md)
 5. **Auswerten:** Ergebnisse zu einem Zeitpunkt oder als Verlauf über die Zeit
+6. **Randbedingungen:** Sie dürfen sich jetzt mit der Zeit ändern, zum Beispiel die Sonne im Tagesverlauf. In diesem Praktikum bleiben sie gleich, zeitlich veränderliche folgen im nächsten
 
-Geometrie, Materialzuweisung, Netz und Randbedingungen bleiben wie bisher.
+Geometrie, Materialzuweisung und Netz bleiben wie bisher.
 Alles, was Rechenzeit spart, zahlt sich jetzt mehrfach aus: Jeder Zeitschritt
 ist eine eigene Rechnung, deshalb wenn möglich in 2D und mit Symmetrie
 (siehe [Praktikum 3](../P3_Abstraktionen_Vernetzung/01_Grundlagen/Abstraktionen.md)).
