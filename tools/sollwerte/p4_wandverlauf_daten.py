@@ -45,30 +45,38 @@ if __name__ == "__main__":
         fh.write("// Zwei Anfangszustände derselben Wand, tagsüber Außenluft 12 °C: a = überall 20 °C, b = aus einer Nacht\n"
                  "// ohne Sonne (stationär, innen 20 °C, außen 12 °C).\n"
                  "window.WANDSTART = " + json.dumps(start, separators=(",", ":")) + ";\n")
-        # Sonne im Tagesverlauf über drei Tage: tagsüber 12 h eine halbe Sinuswelle bis 700 W/m², nachts null;
-        # Luft innen und außen 20 °C, Start überall 20 °C. Zeitschritt 60 s, gespeichert alle 20 min.
+        # Tagesverlauf über drei Tage: tagsüber 12 h eine halbe Sinuswelle, Sonne bis 700 W/m² und Außenluft von
+        # 12 bis 20 °C, nachts keine Sonne und 12 °C (Felix 08.12.2026: mit gleichbleibend 20 °C sah die Wand jeden
+        # Morgen aus wie am Start). Raumluft 20 °C, Start überall 20 °C. Zeitschritt 60 s, gespeichert alle 20 min.
         from scipy.sparse import csc_matrix
         from scipy.sparse.linalg import splu
-        K, f0 = w.rand(8.0, 20.0, 30.0, 20.0, 0.0)
+        K, f0 = w.rand(8.0, 20.0, 30.0, 0.0, 0.0)               # Außenluft und Sonne kommen je Zeitschritt dazu
         C = csc_matrix(w.C)
         dt = 60.0
         lu = splu(csc_matrix(C / dt + K))
 
-        def sonne(t):
+        def welle(t):
             h = (t / 3600.0) % 24.0
-            return 700.0 * np.sin(np.pi * h / 12.0) if h < 12.0 else 0.0
+            return np.sin(np.pi * h / 12.0) if h < 12.0 else 0.0
+
+        def sonne(t):
+            return 700.0 * welle(t)
+
+        def luft(t):
+            return 12.0 + 8.0 * welle(t)
 
         T = np.full(w.n, 20.0)
-        tag_t, tag_T, tag_q = [0], [[20.0] * len(w.x[sel])], [0.0]
+        tag_t, tag_T, tag_q, tag_l = [0], [[20.0] * len(w.x[sel])], [0.0], [12.0]
         for k in range(1, int(ENDE / dt) + 1):
             f = f0.copy()
-            f[-1] += sonne(k * dt)
+            f[-1] += sonne(k * dt) + 30.0 * luft(k * dt)
             T = lu.solve(C @ T / dt + f)
             if k % 20 == 0:
                 tag_t.append(int(k * dt))
                 tag_T.append([round(float(v), 2) for v in T[sel]])
                 tag_q.append(round(float(sonne(k * dt)), 1))
-        fh.write("// Sonne im Tagesverlauf über drei Tage (halbe Sinuswelle bis 700 W/m², nachts null), q in W/m².\n"
-                 "window.WANDTAG = " + json.dumps({"x": daten["x"], "t": tag_t, "T": tag_T, "q": tag_q,
+                tag_l.append(round(float(luft(k * dt)), 2))
+        fh.write("// Tagesverlauf über drei Tage: q Sonne in W/m², luft Außenluft in °C (nachts 12, mittags 20).\n"
+                 "window.WANDTAG = " + json.dumps({"x": daten["x"], "t": tag_t, "T": tag_T, "q": tag_q, "luft": tag_l,
                                                    "stat": daten["stat"]}, separators=(",", ":")) + ";\n")
     print(len(daten["t"]), "Zeitpunkte,", len(daten["x"]), "Orte ->", os.path.normpath(ZIEL))

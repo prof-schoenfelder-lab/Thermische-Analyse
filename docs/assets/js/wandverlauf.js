@@ -42,7 +42,8 @@
   function zeichnen(box, art) {
     var tag = art === 'tag', D = tag ? window.WANDTAG : window.WANDVERLAUF;
     if (!D) { box.textContent = 'Die Daten der Animation fehlen.'; return null; }
-    var n = D.t.length, ende = D.t[n - 1], nx = D.x.length, dicke = D.x[nx - 1];
+    var n = D.t.length, ende = D.t[n - 1], nx = D.x.length, dicke = D.x[nx - 1], tmin = tag ? 10 : TMIN;
+    function Y(T) { return YU - (T - tmin) / (TMAX - tmin) * (YU - YO); }   // Tagesverlauf ab 10 °C (kalte Nacht)
     function LX(x) { return LX0 + x / dicke * (LX1 - LX0); }
     // Zeitachse: beim Tagesverlauf gleichmäßig, sonst in der Wurzel der Zeit geteilt
     function RX(t) { return RX0 + (tag ? t / ende : Math.sqrt(t / ende)) * (RX1 - RX0); }
@@ -50,7 +51,7 @@
       return '<rect class="wv-nacht" x="' + RX(h * 3600) + '" y="' + YO + '" width="' + (RX(12 * 3600) - RX0) + '" height="' + (YU - YO) + '"/>';
     }).join('');
     function achseT(x, anker) {
-      return [20, 30, 40].map(function (T) {
+      return (tag ? [10, 20, 30, 40] : [20, 30, 40]).map(function (T) {
         return '<line class="wv-achse" x1="' + (x - 5) + '" y1="' + Y(T) + '" x2="' + x + '" y2="' + Y(T) + '"/>' +
           '<text x="' + (x - 9) + '" y="' + (Y(T) + 4) + '" text-anchor="' + anker + '">' + T + ' °C</text>';
       }).join('');
@@ -65,9 +66,10 @@
     box.innerHTML =
       '<svg viewBox="0 0 720 300" role="img" aria-label="Betonwand in der Sonne: links der Temperaturverlauf über die ' +
       'Wanddicke zum gewählten Zeitpunkt, rechts die Temperatur der Außen- und der Innenoberfläche über 72 Stunden. ' +
-      (tag ? 'Die Sonne scheint jeden Tag 12 Stunden und ist nachts weg: Die Temperaturen schwanken im Tagesverlauf, ' +
-        'außen bis rund 39 Grad, innen um rund 22 Grad mit etwa 10 Stunden Verzug. Der stationäre Zustand bei voller ' +
-        'Sonne wird nie erreicht.">'
+      (tag ? 'Die Sonne scheint jeden Tag 12 Stunden, die Außenluft schwankt zwischen 12 Grad in der Nacht und 20 Grad ' +
+        'am Mittag: Die Außenoberfläche schwankt zwischen 13 und 39 Grad, die Innenoberfläche zwischen 20 und 21 Grad ' +
+        'mit rund 9 Stunden Verzug. Am Morgen ist die Wand außen 7 Grad kälter als innen. Der stationäre Zustand bei ' +
+        'voller Sonne wird nie erreicht.">'
         : 'Die Sonne bleibt gedanklich stehen: Außen steigt die Temperatur in den ersten Stunden schnell, innen erst ' +
         'nach Stunden; nach rund drei Tagen ist der stationäre Zustand erreicht.">') +
       '<text class="wv-titel" x="' + LX0 + '" y="22">Schnitt durch die Wand</text>' +
@@ -93,6 +95,8 @@
       }).join('') +
       '<path class="wv-stat" d="M' + RX0 + ' ' + Y(D.stat[nx - 1]) + 'H' + RX1 + '"/>' +
       '<path class="wv-stat" d="M' + RX0 + ' ' + Y(D.stat[0]) + 'H' + RX1 + '"/>' +
+      (tag ? '<path class="wv-luft" d="' + pfad(D.luft.map(function (v, i) { return [RX(D.t[i]), Y(v)]; })) + '"/>' +
+        '<text class="wv-luft-t" x="' + (RX(18 * 3600)) + '" y="' + (Y(12) + 14) + '" text-anchor="middle">Außenluft</text>' : '') +
       '<path class="wv-blass wv-aussen" d="' + pfad(aussen) + '"/><path class="wv-blass wv-innen" d="' + pfad(innen) + '"/>' +
       '<path class="wv-kurve wv-aussen wv-ka"/><path class="wv-kurve wv-innen wv-ki"/>' +
       '<line class="wv-jetzt" y1="' + YO + '" y2="' + YU + '"/>' +

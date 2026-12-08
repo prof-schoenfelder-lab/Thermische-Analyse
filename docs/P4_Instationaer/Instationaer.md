@@ -24,7 +24,8 @@ Schalter wechselt zwischen dem Gedankenversuch und einem echten Tagesverlauf.
 <div class="wandverlauf"></div>
 
 - **Gedankenversuch, die Sonne bleibt stehen:** Die Wand wird von außen nach innen warm, außen schnell, innen erst nach rund 4 Stunden. Bis zum stationären Zustand vergehen rund drei Tage
-- **Wirklichkeit, die Sonne kommt und geht:** Die Wand läuft den Randbedingungen hinterher. Außen wird sie höchstens 39 °C warm, 40 Minuten nach dem höchsten Sonnenstand. Innen kommt das Maximum von 22 °C erst rund 10 Stunden später an, mitten in der Nacht
+- **Wirklichkeit, Sonne und Außenluft im Tagesverlauf** (nachts 12 °C, mittags 20 °C): Die Wand läuft den Randbedingungen hinterher. Außen wird sie höchstens 39 °C warm, 40 Minuten nach dem höchsten Sonnenstand. Innen kommt das Maximum erst rund 9 Stunden später an
+- **Am Morgen ist die Wand nicht gleichmäßig warm:** außen 13 °C, innen 20 °C. Ab dem dritten Tag wiederholt sich der Verlauf, der Start ist dann vergessen
 
 !!! success "Erkenntnis"
     Wenn sich die Randbedingungen schneller ändern, als das Bauteil ihnen
@@ -143,7 +144,10 @@ tagsüber mit Sonne und 12 °C Außenluft:
 - **Weg 2, `Steady-State Thermal` davor:** Einen ungleichmäßigen Start (`Non-Uniform Temperature`) gibt es nur als Ergebnis einer stationären Rechnung desselben Modells, die mit der instationären verknüpft ist. Von Hand eintragen lässt sich ein Temperaturverlauf nicht
 
 Auch Weg 2 bleibt eine Näherung: Eine echte Wand ist nie stationär, sie trägt
-die vergangenen Tage in sich.
+die vergangenen Tage in sich. Wer den Start nicht kennt, rechnet deshalb ein
+paar Tage vorweg: Im [Tagesverlauf oben](#stationar-wird-es-drauen-fast-nie)
+wiederholt sich der Verlauf ab dem dritten Tag, der Start spielt dann keine
+Rolle mehr.
 
 ## Ein Zeitschritt von Hand
 
