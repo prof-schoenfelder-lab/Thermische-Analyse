@@ -71,7 +71,7 @@ Die Temperatur zur Zeit 0, in zwei Varianten: überall gleich (`Uniform Temperat
 Zeit
 {: .nz-titel }
 
-Endzeit und Zeitschritt. Warum **Auto Time Stepping** auf `Off` steht, zeigt [Teil 2](Zeitschritt.md)
+Endzeit und Zeitschritt
 </div>
 <div class="nz-bild" markdown>
 ![Strukturbaum mit Analysis Settings, im Detailfenster Step End Time 14400 s, Auto Time Stepping Off und Time Step 20 s](images/p4_neu_4.png){ .no-lightbox .off-glb }
