@@ -94,7 +94,7 @@ for title, step, case in SYSTEMS:
         if step is None:
             share.append(first.GetComponent(Name="Geometry"))
         system = template.CreateSystem(ComponentsToShare=share, Position="Right",
-                                       RelativeTo=systems[-1][0])
+                                       RelativeTo=systems[len(systems) - 1][0])
     system.DisplayText = title
     if step is not None:
         try:

@@ -39,3 +39,39 @@ welche gegriffen hat.
 
 Gelaufen am 04.12.2026 auf SANSYS3 in 16 Minuten: alle 23 Werte innerhalb der Toleranz, bei allen Einstellungen griff
 die erste Variante.
+
+# Lauf 2: Stufe 2 und 3 (Tagesverlauf, Anfangszustand)
+
+**Anlass:** Praktikum 4 hat seit 08.12.2026 drei Stufen. Stufe 2 (Randbedingungen als Tabelle über die Zeit) und
+Stufe 3 (Anfangszustand) bringen vier neue Rechnungen, deren Sollwerte bisher nur aus dem eigenen Löser stammen.
+
+**Ungetestet in diesem Lauf**
+- Tabelle mit mehr als zwei Zeilen an `Heat Flux` und an `Ambient Temperature` einer Konvektion
+- Anfangstemperatur 12 °C statt 20 °C
+- Steady-State Thermal, deren Solution mit dem Setup einer Transient Thermal verknüpft ist (`DataTransferFrom` im Journal)
+- Ergebnis `Maximum Over Time` in einer thermischen Analyse (nur zur Information, ohne Sollwert)
+
+**Was gemessen wird** (Ergebnis `Temperature` auf der genannten Kante, Sollwerte aus `tools/sollwerte/p4_wand.py`)
+
+| System | Kennung | Ort | Zeiten | Sollwerte |
+|---|---|---|---|---|
+| Tag_Beton | tag_beton | außen (x = 300 mm), innen (x = 0) | 3, 6, 9, 12, 18, 24 h | außen 6 h 37,140 °C, innen 12 h 20,863 °C und weitere |
+| Tag_Aussenwand | tag_wdvs | außen (x = 315 mm), Trennfuge (x = 175 mm), innen | 3 bis 12 h | außen 6 h 43,078 °C, innen 12 h 20,134 °C und weitere |
+| Drei_Tage_20 | tage3_20 | innen, außen | 6, 24, 48, 72 h | innen 72 h 19,725 °C |
+| Drei_Tage_12 | tage3_12 | innen, außen | 6, 24, 48, 72 h | innen 6 h 16,790 °C, 72 h 19,716 °C |
+| Nacht und Tag_nach_Nacht | start_nacht | innen, außen | stationär, dann 6, 12, 18, 24 h | Nacht innen 18,261 °C, außen 12,464 °C; innen 6 h 18,399 °C |
+
+**So starten**
+1. Neuen Ordner anlegen, z. B. `...\P4\r2\`, und hineinkopieren: `p4_stufen23.wbjn`, `p4_mechanical.py`,
+   `p4_betonwand.step`, `p4_aussenwand.step`
+2. Workbench öffnen, leeres Projekt, `File > Scripting > Run Script File…`, `p4_stufen23.wbjn`
+3. Warten: Mechanical geht fünfmal auf und zu. Dauer geschätzt 30 bis 40 Minuten (die beiden Rechnungen über
+   drei Tage haben je 4320 Zeitschritte)
+
+**Was zurückkommt:** `p4_ergebnisse_<Zeit>.txt`, `p4_<Zeit>.log`, `P4_Stufen23.wbpz`, alle im selben Ordner.
+
+**Wenn etwas nicht klappt**
+- „WARNUNG: Start ist nicht ungleichmäßig“: Die Verknüpfung Solution → Setup ist nicht entstanden. Die übrigen vier
+  Systeme sind davon nicht betroffen; Log zurückmelden
+- „WARNUNG … Zeilen gesetzt, … zurückgelesen“: Mechanical hat die Tabelle nicht ganz übernommen; Log zurückmelden
+- Ein System scheitert: Die anderen laufen trotzdem, jede Meldung steht mit Uhrzeit im Log

@@ -1,0 +1,172 @@
+# encoding: utf-8
+# Workbench-Journal (ANSYS 2025 R2) fuer Praktikum 4, Lauf 2: die Rechnungen von Stufe 2
+# (zeitabhaengige Randbedingungen) und Stufe 3 (Anfangszustand) aufbauen, loesen und die
+# Ergebnisse neben die Sollwerte der Kursseite schreiben.
+#
+#   Tag_Beton        Betonwand im Tagesverlauf, 24 h, Start 20 C
+#   Tag_Aussenwand   gedaemmte Aussenwand im selben Tagesverlauf
+#   Drei_Tage_20     Betonwand drei Tage, Start 20 C
+#   Drei_Tage_12     Betonwand drei Tage, Start 12 C
+#   Nacht + Tag_nach_Nacht   Steady-State Thermal der Nacht, ihre Solution ist mit dem Setup
+#                    einer Transient Thermal verknuepft (Start = stationaeres Temperaturfeld)
+#
+# Start: Workbench mit neuem, leerem Projekt, File > Scripting > Run Script File..., diese Datei.
+# Im selben Ordner liegen: p4_betonwand.step, p4_aussenwand.step, p4_mechanical.py.
+# Es entstehen dort: P4_Stufen23.wbpj (mit _files), P4_Stufen23.wbpz,
+# p4_ergebnisse_<Zeit>.txt (Werte gegen Soll) und p4_<Zeit>.log (Schritte, Fehler).
+import os
+import time
+
+FOLDER = r"D:\fkaule\FEM_Thermodynamik\P4\r2"
+MECH = "p4_mechanical.py"
+PROJECT = "P4_Stufen23"
+# Name, Geometrie (None = teilt die Geometrie des ersten Systems), Kennung fuer p4_mechanical.py
+SYSTEMS = (("Tag_Beton", "p4_betonwand.step", "tag_beton"),
+           ("Tag_Aussenwand", "p4_aussenwand.step", "tag_wdvs"),
+           ("Drei_Tage_20", None, "tage3_20"),
+           ("Drei_Tage_12", None, "tage3_12"))
+# Name, Waermeleitfaehigkeit W/(m K), Dichte kg/m^3, spezifische Waermekapazitaet J/(kg K)
+MATERIALS = (("Beton", 0.72, 2300.0, 780.0),
+             ("Kalksandstein", 0.99, 1800.0, 1000.0),
+             ("EPS", 0.035, 20.0, 1450.0))
+
+try:
+    here = os.path.dirname(os.path.abspath(__file__))
+    if os.path.isfile(os.path.join(here, MECH)):
+        FOLDER = here
+except NameError:
+    pass
+for name in [MECH] + [s[1] for s in SYSTEMS if s[1]]:
+    if not os.path.isfile(os.path.join(FOLDER, name)):
+        raise Exception("%s fehlt in %s: Dateien dorthin kopieren oder oben FOLDER anpassen."
+                        % (name, FOLDER))
+if os.path.exists(os.path.join(FOLDER, PROJECT + ".wbpj")):
+    raise Exception("%s.wbpj gibt es in %s schon: neuen Ordner nehmen (r3, r4, ...)."
+                    % (PROJECT, FOLDER))
+if len(GetAllSystems()) > 0:
+    raise Exception("Das offene Projekt ist nicht leer: mit einem neuen Projekt beginnen (File > New).")
+
+STAMP = time.strftime("%Y-%m-%d_%H%M")
+
+
+def log(msg):
+    f = open(os.path.join(FOLDER, "p4_%s.log" % STAMP), "a")
+    f.write("%s WB    %s\r\n" % (time.strftime("%H:%M:%S"), msg))
+    f.close()
+
+
+def material(engineering_data, name, lam, rho, c):
+    m = engineering_data.CreateMaterial(Name=name)
+    p = m.CreateProperty(Name="Density", Qualifiers={"Definition": "", "Behavior": ""})
+    p.SetData(Index=-1, Variables=["Density"], Values=[["%g [kg m^-3]" % rho]])
+    p = m.CreateProperty(Name="Thermal Conductivity", Behavior="Isotropic",
+                         Qualifiers={"Definition": "", "Behavior": "Isotropic"})
+    p.SetData(Index=-1, Variables=["Thermal Conductivity"], Values=[["%g [W m^-1 C^-1]" % lam]])
+    p = m.CreateProperty(Name="Specific Heat", Definition="Constant Pressure",
+                         Qualifiers={"Definition": "Constant Pressure", "Behavior": ""})
+    p.SetData(Index=-1, Variables=["Specific Heat"], Values=[["%g [J kg^-1 C^-1]" % c]])
+
+
+def geometry_2d(system, step):
+    g = system.GetContainer(ComponentName="Geometry")
+    # 2D muss stehen, bevor Mechanical die Geometrie zum ersten Mal liest
+    g.GetGeometryProperties().GeometryImportAnalysisType = "AnalysisType_2D"
+    g.SetFile(FilePath=os.path.join(FOLDER, step))
+
+
+def mechanical(system, title, case):
+    """Mechanical fuer das System oeffnen, p4_mechanical.py mit der Kennung ausfuehren, schliessen."""
+    try:
+        system.GetComponent(Name="Model").Refresh()
+    except Exception as exc:
+        log("Refresh %s: %s" % (title, exc))
+    try:
+        model = system.GetContainer(ComponentName="Model")
+        model.Edit()
+        model.SendCommand(
+            Language="Python",
+            Command="P4_FALL = %r\nP4_ORDNER = %r\nP4_STEMPEL = %r\nexecfile(%r)"
+            % (case, FOLDER, STAMP, os.path.join(FOLDER, MECH)))
+        model.Exit()
+    except Exception as exc:
+        log("FEHLER Mechanical %s: %s" % (title, exc))
+    try:
+        Save(Overwrite=True)
+        log("%s fertig, Projekt gespeichert" % title)
+    except Exception as exc:
+        log("FEHLER Speichern nach %s: %s" % (title, exc))
+
+
+log("Start in %s" % FOLDER)
+template = GetTemplate(TemplateName="Transient Thermal", Solver="ANSYS")
+systems = []
+first = None
+for title, step, case in SYSTEMS:
+    try:
+        if first is None:
+            system = template.CreateSystem()
+            first = system
+            ed = system.GetContainer(ComponentName="Engineering Data")
+            for mat in MATERIALS:
+                try:
+                    material(ed, *mat)
+                    log("Material %s angelegt" % mat[0])
+                except Exception as exc:
+                    log("FEHLER Material %s: %s" % (mat[0], exc))
+        else:
+            share = [first.GetComponent(Name="Engineering Data")]
+            if step is None:
+                share.append(first.GetComponent(Name="Geometry"))
+            system = template.CreateSystem(ComponentsToShare=share, Position="Right",
+                                           RelativeTo=systems[len(systems) - 1][0])
+        system.DisplayText = title
+        if step is not None:
+            geometry_2d(system, step)
+            log("%s: Geometrie %s, Analysis Type 2D" % (title, step))
+        systems.append((system, title, case))
+    except Exception as exc:
+        log("FEHLER System %s: %s" % (title, exc))
+
+# Stufe 3: stationaere Nacht, deren Solution mit dem Setup einer Transient Thermal verknuepft ist.
+# Ungetestet: DataTransferFrom. Scheitert es, entsteht die Transient Thermal ohne Verknuepfung,
+# und p4_mechanical.py meldet, dass der Start nicht ungleichmaessig ist.
+linked = None
+try:
+    stat = GetTemplate(TemplateName="Steady-State Thermal", Solver="ANSYS").CreateSystem(
+        ComponentsToShare=[first.GetComponent(Name="Engineering Data"), first.GetComponent(Name="Geometry")],
+        Position="Below", RelativeTo=first)
+    stat.DisplayText = "Nacht"
+    shared = [stat.GetComponent(Name="Engineering Data"), stat.GetComponent(Name="Geometry"),
+              stat.GetComponent(Name="Model")]
+    try:
+        trans = template.CreateSystem(
+            ComponentsToShare=shared,
+            DataTransferFrom=[Set(FromComponent=stat.GetComponent(Name="Solution"), TransferName=None,
+                                  ToComponentName="Setup")],
+            Position="Right", RelativeTo=stat)
+        log("Nacht -> Tag_nach_Nacht: Solution mit Setup verknuepft")
+    except Exception as exc:
+        log("FEHLER DataTransferFrom: %s; Transient Thermal ohne Verknuepfung angelegt" % exc)
+        trans = template.CreateSystem(ComponentsToShare=shared, Position="Right", RelativeTo=stat)
+    trans.DisplayText = "Tag_nach_Nacht"
+    linked = stat
+except Exception as exc:
+    log("FEHLER Systeme Nacht und Tag_nach_Nacht: %s" % exc)
+
+try:
+    Save(FilePath=os.path.join(FOLDER, PROJECT + ".wbpj"), Overwrite=True)
+    log("Projekt gespeichert, %d Systeme, verknuepftes Paar: %s" % (len(systems), linked is not None))
+except Exception as exc:
+    log("FEHLER Speichern: %s" % exc)
+
+for system, title, case in systems:
+    mechanical(system, title, case)
+if linked is not None:
+    mechanical(linked, "Nacht und Tag_nach_Nacht", "start_nacht")
+
+try:
+    Archive(FilePath=os.path.join(FOLDER, PROJECT + ".wbpz"), IncludeExternalImportedFiles=True)
+    log("Archiv %s.wbpz geschrieben" % PROJECT)
+except Exception as exc:
+    log("Archive: %s (File > Archive von Hand)" % exc)
+log("Ende")

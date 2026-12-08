@@ -3,7 +3,8 @@
 auswerten (IronPython 2.7, ANSYS 2025 R2). Nur ASCII in dieser Datei.
 
 Gestartet von p4_aufbauen.wbjn je System mit den Namen
-  P4_FALL     wand | wand_grob | u1 | u2
+  P4_FALL     Lauf 1 (p4_aufbauen.wbjn): wand | wand_grob | u1 | u2
+              Lauf 2 (p4_stufen23.wbjn): tag_beton | tag_wdvs | tage3_20 | tage3_12 | start_nacht
   P4_ORDNER   Ordner fuer Ergebnis- und Logdatei
   P4_STEMPEL  Zeitstempel des Laufs (Dateinamen)
 Laeuft auch allein (Mechanical > Automation > Scripting): die drei Namen
@@ -16,6 +17,11 @@ Geometrie in mm aus p4_geometrie.py, Lage in der x-y-Ebene:
                    A = (0; 65) ueber dem Rohr, B = (75; 65) zwischen den Rohren
 Objekte werden ueber ihre Lage gefunden, nicht ueber IDs.
 Sollwerte aus tools/sollwerte/p4_wand.py und p4_fussbodenheizung.py.
+
+Lauf 2 (Stufe 2 und 3 der Kursseite): Sonne und Aussenluft als Tabelle ueber die Zeit
+(Tagesverlauf: Sonne 0 -> 700 W/m2 nach 6 h -> 0 nach 12 h, nachts 0; Aussenluft 12 -> 20 -> 12 C),
+andere Anfangstemperatur, und im Fall start_nacht der Start aus einer Steady-State Thermal
+im selben Modell (Solution mit dem Setup der Transient Thermal verknuepft).
 """
 import os
 import time
@@ -75,6 +81,73 @@ CASES = {
              ("B zwischen den Rohren", ("punkt", 75.0, 65.0), {3600: (24.849, 0.1), 7200: (27.476, 0.1)})],
         tmin=(20.000, 0.005)),
 }
+
+H = 3600.0
+
+
+def tagesverlauf(tage):
+    """Tabellen (Zeit in s, Wert) fuer Sonne in W/m2 und Aussenluft in C, je Tag vier Stuetzpunkte."""
+    sonne, luft = [(0.0, 0.0)], [(0.0, 12.0)]
+    for d in range(tage):
+        for h, q, t in ((6, 700.0, 20.0), (12, 0.0, 12.0), (24, 0.0, 12.0)):
+            sonne.append(((24 * d + h) * H, q))
+            luft.append(((24 * d + h) * H, t))
+    return sonne, luft
+
+
+SONNE1, LUFT1 = tagesverlauf(1)
+SONNE3, LUFT3 = tagesverlauf(3)
+BETON_KOERPER = [("Beton", 0.0, 300.0)]
+
+
+def rb_tag(x_aussen, sonne, luft):
+    return [("konvektion", ("x", 0.0), 8.0, 20.0), ("konvektion", ("x", x_aussen), 30.0, luft),
+            ("waermestromdichte", ("x", x_aussen), sonne)]
+
+
+CASES.update({
+    "tag_beton": dict(
+        titel="Stufe 2 Beispiel: Betonwand im Tagesverlauf (Netz 5 mm, dt 60 s, 24 h, Start 20 C)",
+        breite=300.0, hoehe=50.0, netz=5.0, dt=60.0, ende=24 * H, koerper=BETON_KOERPER,
+        rb=rb_tag(300.0, SONNE1, LUFT1),
+        erg=[("aussen", ("x", 300.0), {3 * H: (24.459, 0.1), 6 * H: (37.140, 0.1), 9 * H: (28.803, 0.1),
+                                        12 * H: (16.440, 0.1), 24 * H: (13.012, 0.1)}),
+             ("innen", ("x", 0.0), {6 * H: (19.976, 0.05), 12 * H: (20.863, 0.05), 18 * H: (20.818, 0.05),
+                                    24 * H: (19.907, 0.05)})]),
+    "tag_wdvs": dict(
+        titel="Stufe 2 Uebung: gedaemmte Aussenwand im Tagesverlauf (Netz 5 mm, dt 60 s, 24 h, Start 20 C)",
+        breite=315.0, hoehe=50.0, netz=5.0, dt=60.0, ende=24 * H,
+        koerper=[("Kalksandstein", 0.0, 175.0), ("EPS", 175.0, 315.0)],
+        rb=rb_tag(315.0, SONNE1, LUFT1),
+        erg=[("aussen", ("x", 315.0), {3 * H: (27.539, 0.1), 6 * H: (43.078, 0.1), 9 * H: (27.671, 0.1),
+                                        12 * H: (12.133, 0.1)}),
+             ("trennfuge", ("x", 175.0), {6 * H: (20.290, 0.05), 9 * H: (20.438, 0.05), 12 * H: (20.258, 0.05)}),
+             ("innen", ("x", 0.0), {12 * H: (20.134, 0.05)})]),
+    "tage3_20": dict(
+        titel="Stufe 3 Uebung: Betonwand drei Tage, Start ueberall 20 C (Netz 5 mm, dt 60 s, 72 h)",
+        breite=300.0, hoehe=50.0, netz=5.0, dt=60.0, ende=72 * H, koerper=BETON_KOERPER,
+        rb=rb_tag(300.0, SONNE3, LUFT3),
+        erg=[("aussen", ("x", 300.0), {6 * H: (37.140, 0.1), 72 * H: (12.954, 0.1)}),
+             ("innen", ("x", 0.0), {6 * H: (19.976, 0.05), 24 * H: (19.907, 0.05), 48 * H: (19.745, 0.05),
+                                    72 * H: (19.725, 0.05)})]),
+    "tage3_12": dict(
+        titel="Stufe 3 Uebung: Betonwand drei Tage, Start ueberall 12 C (Netz 5 mm, dt 60 s, 72 h)",
+        breite=300.0, hoehe=50.0, netz=5.0, dt=60.0, ende=72 * H, koerper=BETON_KOERPER, start=12.0,
+        rb=rb_tag(300.0, SONNE3, LUFT3),
+        erg=[("aussen", ("x", 300.0), {6 * H: (36.054, 0.1)}),
+             ("innen", ("x", 0.0), {6 * H: (16.790, 0.1), 24 * H: (19.239, 0.05), 48 * H: (19.664, 0.05),
+                                    72 * H: (19.716, 0.05)})]),
+    "start_nacht": dict(
+        titel="Stufe 3 Beispiel: Betonwand, Start aus der stationaeren Nacht, dann Tagesverlauf (dt 60 s, 24 h)",
+        breite=300.0, hoehe=50.0, netz=5.0, dt=60.0, ende=24 * H, koerper=BETON_KOERPER, start=None,
+        # Nacht stationaer: innen 20 C, aussen 12 C, keine Sonne
+        rb_stationaer=[("konvektion", ("x", 0.0), 8.0, 20.0), ("konvektion", ("x", 300.0), 30.0, 12.0)],
+        erg_stationaer=[("Nacht innen", ("x", 0.0), 18.261, 0.05), ("Nacht aussen", ("x", 300.0), 12.464, 0.05)],
+        rb=rb_tag(300.0, SONNE1, LUFT1),
+        erg=[("aussen", ("x", 300.0), {6 * H: (36.475, 0.1), 12 * H: (16.095, 0.1), 24 * H: (12.895, 0.1)}),
+             ("innen", ("x", 0.0), {6 * H: (18.399, 0.05), 12 * H: (19.834, 0.05), 18 * H: (20.202, 0.05),
+                                    24 * H: (19.543, 0.05)})]),
+})
 
 
 def safe(obj):
@@ -204,20 +277,36 @@ def where_name(where):
 
 
 def constant(field, q, ende, what):
-    """Wert von 0 bis zur Endzeit gleich (sonst rampt Mechanical von 0 hoch)."""
+    """Fester Wert von 0 bis zur Endzeit (sonst rampt Mechanical von 0 hoch) oder eine Tabelle:
+    q ist dann eine Liste (Zeit in s, Quantity), dazwischen rechnet Mechanical linear."""
+    paare = q if isinstance(q, list) else [(0.0, q), (ende, q)]
+
     def table():
-        field.Inputs[0].DiscreteValues = [seconds(0.0), seconds(ende)]
-        field.Output.DiscreteValues = [q, q]
+        field.Inputs[0].DiscreteValues = [seconds(t) for t, _ in paare]
+        field.Output.DiscreteValues = [v for _, v in paare]
 
     def single():
-        field.Output.DiscreteValues = [q]
+        field.Output.DiscreteValues = [paare[0][1]]
 
-    attempt(what, table, single)
+    if isinstance(q, list):
+        attempt(what + " (Tabelle mit %d Zeilen)" % len(paare), table)
+    else:
+        attempt(what, table, single)
     try:
-        log("%s: Zeiten %s, Werte %s" % (what, [safe(x) for x in field.Inputs[0].DiscreteValues],
-                                         [safe(x) for x in field.Output.DiscreteValues]))
+        zeiten = [safe(x) for x in field.Inputs[0].DiscreteValues]
+        werte = [safe(x) for x in field.Output.DiscreteValues]
+        log("%s: Zeiten %s, Werte %s" % (what, zeiten, werte))
+        if len(werte) != len(paare):
+            out("  WARNUNG %s: %d Zeilen gesetzt, %d zurueckgelesen" % (what, len(paare), len(werte)))
     except Exception as e:
         log("%s Ruecklesen: %s" % (what, safe(e)))
+
+
+def tabelle(wert, *einheiten):
+    """Zahl -> Quantity, Liste (Zeit, Zahl) -> Liste (Zeit, Quantity)."""
+    if isinstance(wert, list):
+        return [(t, quantity(v, *einheiten)) for t, v in wert]
+    return quantity(wert, *einheiten)
 
 
 def analysis_settings(analysis, ende, dt):
@@ -241,21 +330,33 @@ def analysis_settings(analysis, ende, dt):
             log("Analysis Settings %s lesen: %s" % (name, safe(e)))
 
 
-def initial_temperature(analysis):
-    found = None
+def eigenschaften(obj, what):
+    """Selbstauskunft: Zeilen des Detailfensters ins Log."""
+    try:
+        for p in obj.VisibleProperties:
+            log("%s | %s = %s (intern %s)" % (what, safe(p.Caption), safe(p.StringValue), safe(p.InternalValue)))
+    except Exception as e:
+        log("%s Eigenschaften lesen: %s" % (what, safe(e)))
+
+
+def initial_object(analysis):
     for c in analysis.Children:
-        if "InitialTemperature" in c.GetType().Name or "Initial Temperature" in safe(c.Name):
-            found = c
-            break
+        if "InitialTemperature" in c.GetType().Name or "Initial Temperature" in ("%s" % c.Name):
+            return c
+    return None
+
+
+def initial_temperature(analysis, start=T0):
+    found = initial_object(analysis)
     if found is None:
         out("  FEHLER: Objekt Initial Temperature nicht gefunden (voreingestellt sind 22 C)")
         return
-    q = quantity(T0, "C")
-    attempt("Initial Temperature Value %g C" % T0,
+    q = quantity(start, "C")
+    attempt("Initial Temperature Value %g C" % start,
             lambda: setattr(found, "InitialTemperatureValue", q),
             lambda: setattr(found, "InitialTemperature", q))
     try:
-        log("Initial Temperature Value = %s" % safe(found.InitialTemperatureValue))
+        out("  Initial Temperature Value = %s" % safe(found.InitialTemperatureValue))
     except Exception as e:
         log("Initial Temperature lesen: %s" % safe(e))
 
@@ -281,6 +382,139 @@ def line(name, got, soll, tol, unit):
         % (name, got, unit, soll, diff, "ok" if abs(diff) <= tol else "AUSSERHALB (Toleranz %g)" % tol))
 
 
+def randbedingungen(analysis, geo, ns_for, rbs, ende):
+    for rb in rbs:
+        try:
+            if rb[0] == "konvektion":
+                c = analysis.AddConvection()
+                c.Location = ns_for(rb[1])
+                constant(c.FilmCoefficient, quantity(rb[2], "W m^-2 C^-1", "W m^-1 m^-1 C^-1", "W m^-2 K^-1"),
+                         ende, "Konvektion %s alpha" % where_name(rb[1]))
+                constant(c.AmbientTemperature, tabelle(rb[3], "C"), ende,
+                         "Konvektion %s Temperatur" % where_name(rb[1]))
+                c.Name = "Konvektion %s (%g W/m2K, %s)" % (
+                    where_name(rb[1]), rb[2], "Tabelle" if isinstance(rb[3], list) else "%g C" % rb[3])
+            else:
+                h = analysis.AddHeatFlux()
+                h.Location = ns_for(rb[1])
+                constant(h.Magnitude, tabelle(rb[2], "W m^-2", "W m^-1 m^-1"), ende,
+                         "Waermestromdichte %s" % where_name(rb[1]))
+                h.Name = "Waermestromdichte %s (%s)" % (
+                    where_name(rb[1]), "Tabelle" if isinstance(rb[2], list) else "%g W/m2" % rb[2])
+            out("  Randbedingung: %s auf %d Kante(n)%s" % (rb[0], len(geo.find(rb[1])),
+                                                         ", Tabelle" if isinstance(rb[len(rb) - 1], list) else ""))
+        except Exception:
+            out("  FEHLER Randbedingung %s %s (Details im Log)" % (rb[0], where_name(rb[1])))
+            log(traceback.format_exc())
+
+
+def loesen(analysis, what):
+    t0 = time.time()
+    try:
+        analysis.Solve(True)
+    except Exception as e:
+        out("  FEHLER beim Loesen %s: %s" % (what, safe(getattr(e, "Message", None) or e)))
+    sol = analysis.Solution
+    out("  %s geloest in %.0f s, Status %s, Zustand %s" % (what, time.time() - t0, safe(sol.Status), safe(sol.ObjectState)))
+
+
+def stationaer(analysis, geo, ns_for, cfg):
+    """Nacht als Steady-State Thermal: Randbedingungen, loesen, Temperaturen der Kanten."""
+    out("  Stationaere Analyse: %s" % safe(analysis.Name))
+    randbedingungen(analysis, geo, ns_for, cfg["rb_stationaer"], 1.0)
+    results = []
+    for name, where, soll, tol in cfg["erg_stationaer"]:
+        r = analysis.Solution.AddTemperature()
+        r.Location = ns_for(where)
+        r.Name = "Temperatur %s" % name
+        results.append((name, r, soll, tol))
+    loesen(analysis, "stationaer")
+    for name, r, soll, tol in results:
+        try:
+            r.EvaluateAllResults()
+            hi, unit = value(r.Maximum)
+            line(name, hi, soll, tol, unit)
+        except Exception:
+            out("  FEHLER Ergebnis %s (Details im Log)" % name)
+            log(traceback.format_exc())
+
+
+def instationaer(analysis, geo, ns_for, cfg):
+    analysis_settings(analysis, cfg["ende"], cfg["dt"])
+    start = cfg.get("start", T0)
+    if start is None:   # Start kommt aus der stationaeren Analyse
+        ic = initial_object(analysis)
+        if ic is None:
+            out("  FEHLER: Objekt Initial Temperature nicht gefunden")
+        else:
+            eigenschaften(ic, "Initial Temperature")
+            art = ""
+            try:
+                art = "%s" % ic.InitialTemperature
+            except Exception as e:
+                log("InitialTemperature lesen: %s" % safe(e))
+            out("  Initial Temperature steht auf: %s (erwartet Non-Uniform Temperature aus der stationaeren Analyse)" % art)
+            if "Non" not in art:
+                out("  WARNUNG: Start ist nicht ungleichmaessig, die Verknuepfung Solution -> Setup fehlt vermutlich")
+    else:
+        initial_temperature(analysis, start)
+    randbedingungen(analysis, geo, ns_for, cfg["rb"], cfg["ende"])
+
+    sol = analysis.Solution
+    results = []
+    for name, where, soll in cfg["erg"]:
+        r = sol.AddTemperature()
+        r.Location = ns_for(where)
+        r.Name = "Temperatur %s" % name
+        results.append((name, r, soll))
+    r_all = sol.AddTemperature()
+    r_all.Name = "Temperatur alle Koerper"
+
+    loesen(analysis, "instationaer")
+    sets = [float(x) for x in list(analysis.GetResultsData().ListTimeFreq)]
+    out("  %d Ergebniszeitpunkte, erster %g s, letzter %g s" % (len(sets), sets[0], sets[len(sets) - 1]))
+
+    for name, r, soll in results:
+        for t in sorted(soll):
+            try:
+                lo, hi, unit = at_time(r, t)
+                line("%s nach %g h" % (name, t / H) if t >= H else "%s nach %g s" % (name, t), hi, soll[t][0], soll[t][1], unit)
+                if hi - lo > 0.01:
+                    out("      Minimum am selben Ort %.3f: nicht gleichmaessig" % lo)
+            except Exception:
+                out("  FEHLER Ergebnis %s nach %g s (Details im Log)" % (name, t))
+                log(traceback.format_exc())
+        try:   # hoechster Wert ueber die ganze Zeit, nur zur Information
+            r.By = SetDriverStyle.MaximumOverTime  # noqa: F821
+            r.EvaluateAllResults()
+            out("  %-44s %10.3f %-3s (hoechster Wert ueber die Zeit, ohne Sollwert)" % (name, value(r.Maximum)[0], value(r.Maximum)[1]))
+        except Exception as e:
+            log("Maximum Over Time %s: %s" % (name, safe(e)))
+
+    # kleinste Temperatur im ganzen Modell ueber alle Zeitpunkte (Unterschwingen)
+    try:
+        lo_first, _, unit = at_time(r_all, sets[0])
+        out("  Kleinste Temperatur im ersten Zeitschritt (%g s): %.4f %s" % (sets[0], lo_first, unit))
+        tmin, t_at = None, None
+        if len(sets) <= 150:
+            for t in sets:
+                lo, _, _ = at_time(r_all, t)
+                if tmin is None or lo < tmin:
+                    tmin, t_at = lo, t
+        else:
+            r_all.By = SetDriverStyle.MinimumOverTime  # noqa: F821
+            r_all.EvaluateAllResults()
+            tmin = value(r_all.Minimum)[0]
+        name = "kleinste Temperatur aller Zeitpunkte" + (" (bei %g s)" % t_at if t_at is not None else "")
+        if "tmin" in cfg:
+            line(name, tmin, cfg["tmin"][0], cfg["tmin"][1], unit)
+        else:
+            out("  %-44s %10.3f %-3s (ohne Sollwert)" % (name, tmin, unit))
+    except Exception:
+        out("  FEHLER kleinste Temperatur (Details im Log)")
+        log(traceback.format_exc())
+
+
 def main():
     cfg = CASES.get(CASE)
     if cfg is None:
@@ -288,7 +522,8 @@ def main():
     out("")
     out("%s  [%s, %s]" % (cfg["titel"], CASE, time.strftime("%d.%m.%Y %H:%M")))
     ExtAPI.Application.ActiveUnitSystem = MechanicalUnitSystem.StandardMKS  # noqa: F821
-    analysis = Model.Analyses[0]  # noqa: F821
+    analysen = list(Model.Analyses)  # noqa: F821
+    log("Analysen im Modell: %s" % [safe(a.Name) for a in analysen])
     geo = Geo(cfg)
 
     for body in geo.bodies:
@@ -316,9 +551,6 @@ def main():
     Model.Mesh.GenerateMesh()  # noqa: F821
     out("  Netz %g mm: %s Knoten, %s Elemente" % (cfg["netz"], safe(Model.Mesh.Nodes), safe(Model.Mesh.Elements)))  # noqa: F821
 
-    analysis_settings(analysis, cfg["ende"], cfg["dt"])
-    initial_temperature(analysis)
-
     selections = {}
 
     def ns_for(where):
@@ -326,70 +558,16 @@ def main():
             selections[where] = named_selection(where_name(where), geo.find(where))
         return selections[where]
 
-    for rb in cfg["rb"]:
-        if rb[0] == "konvektion":
-            c = analysis.AddConvection()
-            c.Location = ns_for(rb[1])
-            constant(c.FilmCoefficient, quantity(rb[2], "W m^-2 C^-1", "W m^-1 m^-1 C^-1", "W m^-2 K^-1"),
-                     cfg["ende"], "Konvektion %s alpha" % where_name(rb[1]))
-            constant(c.AmbientTemperature, quantity(rb[3], "C"), cfg["ende"],
-                     "Konvektion %s Temperatur" % where_name(rb[1]))
-            c.Name = "Konvektion %s (%g W/m2K, %g C)" % (where_name(rb[1]), rb[2], rb[3])
-        else:
-            h = analysis.AddHeatFlux()
-            h.Location = ns_for(rb[1])
-            constant(h.Magnitude, quantity(rb[2], "W m^-2", "W m^-1 m^-1"), cfg["ende"],
-                     "Waermestromdichte %s" % where_name(rb[1]))
-            h.Name = "Waermestromdichte %s (%g W/m2)" % (where_name(rb[1]), rb[2])
-        out("  Randbedingung: %s auf %d Kante(n)" % (rb[0], len(geo.find(rb[1]))))
-
-    sol = analysis.Solution
-    results = []
-    for name, where, soll in cfg["erg"]:
-        r = sol.AddTemperature()
-        r.Location = ns_for(where)
-        r.Name = "Temperatur %s" % name
-        results.append((name, r, soll))
-    r_all = sol.AddTemperature()
-    r_all.Name = "Temperatur alle Koerper"
-
-    t0 = time.time()
-    analysis.Solve(True)
-    sets = [float(x) for x in list(analysis.GetResultsData().ListTimeFreq)]
-    out("  Geloest in %.0f s, Status %s, %d Ergebniszeitpunkte, erster %g s, letzter %g s"
-        % (time.time() - t0, safe(sol.Status), len(sets), sets[0], sets[-1]))
-
-    for name, r, soll in results:
-        for t in sorted(soll):
-            lo, hi, unit = at_time(r, t)
-            line("%s nach %g s" % (name, t), hi, soll[t][0], soll[t][1], unit)
-            if hi - lo > 0.01:
-                out("      Minimum am selben Ort %.3f: nicht gleichmaessig" % lo)
-
-    # kleinste Temperatur im ganzen Modell ueber alle Zeitpunkte (Unterschwingen)
-    lo_first, _, unit = at_time(r_all, sets[0])
-    out("  Kleinste Temperatur im ersten Zeitschritt (%g s): %.4f %s (Anfangstemperatur %g)"
-        % (sets[0], lo_first, unit, T0))
-    tmin, t_at = None, None
-    if len(sets) <= 150:
-        for t in sets:
-            lo, _, _ = at_time(r_all, t)
-            if tmin is None or lo < tmin:
-                tmin, t_at = lo, t
+    if "rb_stationaer" in cfg:
+        stat = [a for a in analysen if "Transient" not in ("%s" % a.Name)]
+        trans = [a for a in analysen if "Transient" in ("%s" % a.Name)]
+        if len(stat) != 1 or len(trans) != 1:
+            raise RuntimeError("erwartet eine stationaere und eine instationaere Analyse, gefunden: %s"
+                               % [safe(a.Name) for a in analysen])
+        stationaer(stat[0], geo, ns_for, cfg)
+        instationaer(trans[0], geo, ns_for, cfg)
     else:
-        try:
-            r_all.By = SetDriverStyle.MinimumOverTime  # noqa: F821
-            r_all.EvaluateAllResults()
-            tmin = value(r_all.Minimum)[0]
-        except Exception as e:
-            log("Minimum Over Time: %s" % safe(e))
-            for t in sets[:60]:
-                lo, _, _ = at_time(r_all, t)
-                if tmin is None or lo < tmin:
-                    tmin, t_at = lo, t
-            out("      (nur die ersten 60 Zeitpunkte durchsucht)")
-    line("kleinste Temperatur aller Zeitpunkte" + (" (bei %g s)" % t_at if t_at is not None else ""),
-         tmin, cfg["tmin"][0], cfg["tmin"][1], unit)
+        instationaer(analysen[0], geo, ns_for, cfg)
     log("fertig")
 
 
