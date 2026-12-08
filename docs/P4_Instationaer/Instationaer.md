@@ -28,14 +28,39 @@ Schnitt durch die Wand, rechts die beiden Oberflächen über die Zeit.
 
 ## Was gegenüber der stationären Rechnung neu ist
 
-![Bildschirmfotos aus ANSYS mit sechs markierten Stellen: 1 im Projektmenü von Workbench das System Transient Thermal, 2 Engineering Data mit Density und Specific Heat beim Material Beton, 3 im Strukturbaum von Mechanical Initial Temperature mit dem Wert 20 °C im Detailfenster, 4 Analysis Settings mit Step End Time 14400 s, Auto Time Stepping Off und Time Step 20 s, 5 das Ergebnis Temperatur außen mit dem Verlauf über die Zeit im Fenster Graph, 6 die Randbedingungen](images/p4_neu_in_ansys.png)
+<div class="grid cards" style="grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));" markdown>
 
-1. **Analyse:** `Transient Thermal` statt `Steady-State Thermal`
-2. **Material:** Dichte (`Density`) und spezifische Wärmekapazität (`Specific Heat`) legen fest, wie viel Wärme das Material speichert
-3. **Anfangszustand:** die Temperatur zur Zeit 0, voreingestellt sind 22 °C
-4. **Zeit:** Endzeit und Zeitschritt. Warum **Auto Time Stepping** auf `Off` steht, zeigt [Teil 2](Zeitschritt.md)
-5. **Auswerten:** Ergebnisse zu einem Zeitpunkt oder als Verlauf über die Zeit
-6. **Randbedingungen:** Sie dürfen sich jetzt mit der Zeit ändern, zum Beispiel die Sonne im Tagesverlauf. In diesem Praktikum bleiben sie gleich, zeitlich veränderliche folgen im nächsten
+-   __1 · Analyse__<br>
+    `Transient Thermal` statt `Steady-State Thermal`
+
+    ![Projektmenü von Workbench, das System Transient Thermal ist markiert](images/p4_neu_1.png){ .no-lightbox .off-glb }
+
+-   __2 · Material__<br>
+    zusätzlich Dichte und spezifische Wärmekapazität: wie viel Wärme das Material speichert
+
+    ![Engineering Data, beim Beton sind Density mit 2300 kg/m³ und Specific Heat mit 780 J/(kg·K) markiert](images/p4_neu_2.png){ .no-lightbox .off-glb }
+
+-   __3 · Anfangszustand__<br>
+    die Temperatur zur Zeit 0, voreingestellt sind 22 °C
+
+    ![Strukturbaum mit Initial Temperature, im Detailfenster der Wert 20 °C](images/p4_neu_3.png){ .no-lightbox .off-glb }
+
+-   __4 · Zeit__<br>
+    Endzeit und Zeitschritt. Warum **Auto Time Stepping** auf `Off` steht, zeigt [Teil 2](Zeitschritt.md)
+
+    ![Strukturbaum mit Analysis Settings, im Detailfenster Step End Time 14400 s, Auto Time Stepping Off und Time Step 20 s](images/p4_neu_4.png){ .no-lightbox .off-glb }
+
+-   __5 · Auswerten__<br>
+    Ergebnis zu einem Zeitpunkt oder als Verlauf über die Zeit
+
+    ![Ergebnis Temperatur außen unter Solution, darunter das Fenster Graph mit dem Verlauf über 14400 s](images/p4_neu_5.png){ .no-lightbox .off-glb }
+
+-   __6 · Randbedingungen__<br>
+    dürfen sich jetzt mit der Zeit ändern, zum Beispiel die Sonne im Tagesverlauf. Hier bleiben sie gleich, mehr im nächsten Praktikum
+
+    ![Strukturbaum, die zwei Konvektionen und die Wärmestromdichte sind markiert](images/p4_neu_6.png){ .no-lightbox .off-glb }
+
+</div>
 
 Geometrie, Materialzuweisung und Netz bleiben wie bisher.
 Alles, was Rechenzeit spart, zahlt sich jetzt mehrfach aus: Jeder Zeitschritt
