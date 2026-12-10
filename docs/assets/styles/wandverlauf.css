@@ -1,0 +1,47 @@
+/* Wandverlauf (P4 Theorie, Präfix wv-): Farben aus den Kurs-Tokens, hell und dunkel. */
+.wandverlauf {
+  --wv-aussen: #e53009; --wv-innen: #009ee3; --wv-wand: #e2e5e8; --wv-linie: #2e3639; --wv-stat: #022541;
+  display: grid; gap: .6rem; margin: 1.2em 0 1.6em; padding: 1rem 1.1rem;
+  background: var(--kurs-panel, #f2f6f9); border: 1px solid var(--kurs-line, #e2e8ec);
+  border-radius: var(--kurs-radius-md, .6rem); color: var(--kurs-text, #2e3639);
+}
+body[data-md-color-scheme="slate"] .wandverlauf {
+  --wv-aussen: #ff6a45; --wv-innen: #4fc3f7; --wv-wand: #33404a; --wv-linie: #c9d3d9; --wv-stat: #c9d3d9;
+}
+.wandverlauf svg { width: 100%; height: auto; background: var(--kurs-surface, #fff); border-radius: .4rem; }
+.wandverlauf text { font: 12px "Source Sans 3", "Source Sans Pro", sans-serif; fill: currentColor; }
+.wandverlauf .wv-titel { font-size: 14px; font-weight: 600; fill: var(--kurs-head, #022541); }
+.wandverlauf .wv-wand { fill: var(--wv-wand); stroke: var(--wv-linie); stroke-width: 1; }
+.wandverlauf .wv-achse { stroke: var(--wv-linie); stroke-width: 1.2; }
+.wandverlauf path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.wandverlauf .wv-stat { stroke: var(--wv-stat); stroke-width: 1.3; stroke-dasharray: 6 5; }
+.wandverlauf .wv-stat-t { fill: var(--wv-stat); }
+.wandverlauf .wv-profil { stroke: var(--wv-aussen); stroke-width: 3; }
+.wandverlauf .wv-sonne { stroke: var(--wv-aussen); stroke-width: 2; }
+.wandverlauf .wv-sonne-t { fill: var(--wv-aussen); }
+.wandverlauf .wv-werte { display: flex; justify-content: center; gap: 2em; margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.wandverlauf .wv-ta { color: var(--wv-aussen); }
+.wandverlauf .wv-ti { color: var(--wv-innen); }
+.wandverlauf .wv-aussen { stroke: var(--wv-aussen); }
+.wandverlauf .wv-innen { stroke: var(--wv-innen); }
+.wandverlauf .wv-blass { stroke-width: 1.2; opacity: .3; }
+.wandverlauf .wv-kurve { stroke-width: 3; }
+.wandverlauf .wv-start { stroke-width: 1.6; stroke-dasharray: 5 5; }
+.wandverlauf .wv-profil.wv-innen { stroke: var(--wv-innen); }
+.wandverlauf .wv-raum { stroke: var(--wv-linie); stroke-width: 1; stroke-dasharray: 2 4; opacity: .7; }
+.wandverlauf .wv-raum-t { opacity: .8; }
+.wandverlauf .wv-nacht { fill: var(--wv-linie); opacity: .1; }
+.wandverlauf .wv-jetzt { stroke: var(--wv-linie); stroke-width: 1; stroke-dasharray: 2 4; opacity: .6; }
+.wandverlauf circle.wv-pa { fill: var(--wv-aussen); stroke: var(--kurs-surface, #fff); stroke-width: 1.5; }
+.wandverlauf circle.wv-pi { fill: var(--wv-innen); stroke: var(--kurs-surface, #fff); stroke-width: 1.5; }
+.wandverlauf .wv-regler { display: flex; align-items: center; gap: .8em; font-size: .9em; }
+.wandverlauf .wv-regler input { flex: 1; accent-color: var(--kurs-accent, #009ee3); cursor: pointer; }
+.wandverlauf .wv-knopf {
+  min-width: 6.5em; padding: .35em .9em; border: 0; border-radius: .4rem; cursor: pointer; font: inherit; font-weight: 600;
+  color: #fff; background: var(--kurs-accent, #009ee3);
+}
+.wandverlauf .wv-zurueck {
+  padding: .35em .9em; border: 1px solid var(--kurs-line, #e2e8ec); border-radius: .4rem; cursor: pointer; font: inherit;
+  color: var(--kurs-text, #2e3639); background: var(--kurs-surface, #fff);
+}
+.wandverlauf .wv-zeit { min-width: 8.5em; text-align: right; font-variant-numeric: tabular-nums; color: var(--kurs-head, #022541); }
