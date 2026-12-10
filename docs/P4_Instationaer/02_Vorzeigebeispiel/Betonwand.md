@@ -44,12 +44,12 @@ ersten 4 Stunden?
     6. Ober- und Unterkante bleiben ohne Randbedingung
 
 !!! danger "Wichtig: Netz nur in Richtung des Wärmestroms fein"
-    ![Zwei Netze desselben Streifens 300 mal 50 mm: überall 5 mm ergibt 600 Elemente; nur in Richtung des Wärmestroms 5 mm und über die Höhe ein Element ergibt 60 Elemente](../../images/p4_netz_streifen.excalidraw.png){ .no-lightbox .off-glb }
+    ![Zwei Netze desselben Streifens 300 mal 50 mm: überall 5 mm ergibt 600 Elemente; nur in Richtung des Wärmestroms 5 mm und über die Höhe ein Element ergibt 60 Elemente; die langen Kanten sind blau markiert (Element Size 5 mm), die kurzen Kanten magenta (Number of Divisions 1)](../../images/p4_netz_streifen.excalidraw.png){ .no-lightbox .off-glb }
 
     Die Temperatur ändert sich nur über die Wanddicke. Über die Höhe reicht deshalb ein einziges Element: zehnmal weniger Elemente, dasselbe Ergebnis. Bei Hunderten von Zeitschritten spart das viel Rechenzeit.
 
-    1. `Rechtsklick Mesh → Insert → Sizing`, Auswahlfilter `Edge`, die beiden langen Kanten (oben und unten) wählen: **Type** `Element Size` **5 mm** (0,005 m), **Behavior** `Hard`
-    2. Ein zweites `Sizing` für die beiden kurzen Kanten (innen und außen): **Type** `Number of Divisions` **1**, **Behavior** `Hard`
+    1. `Rechtsklick Mesh → Insert → Sizing`, Auswahlfilter `Edge`, die beiden langen Kanten (oben und unten, im Bild blau) wählen: **Type** `Element Size` **5 mm** (0,005 m), **Behavior** `Hard`
+    2. Ein zweites `Sizing` für die beiden kurzen Kanten (innen und außen, im Bild magenta): **Type** `Number of Divisions` **1**, **Behavior** `Hard`
     3. `Rechtsklick Mesh → Insert → Face Meshing`, die Fläche wählen: Das Netz wird regelmäßig (Mapped Mesh)
     4. Netz erzeugen und prüfen: 60 Elemente nebeneinander, eines über die Höhe
 
