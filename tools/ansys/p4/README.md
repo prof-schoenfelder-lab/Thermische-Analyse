@@ -106,3 +106,10 @@ scheiterte: `DataTransferFrom` kennt `ToComponentName` nicht, die Transient Ther
 `p4_aussenwand.step`; Workbench leer, `Run Script File…`, `p4_lauf3.wbjn`. Dauer geschätzt 15 Minuten.
 
 **Was zurückkommt:** `p4_ergebnisse_<Zeit>.txt` und `p4_<Zeit>.log`.
+
+**Gelaufen am 14.12.2026, 11:31 (18 Minuten):** alle 28 Werte mit Sollwert auf drei Nachkommastellen getroffen.
+- Verknüpfung über `TransferData` entstand im ersten Anlauf; Mechanical zeigt `Initial Temperature` =
+  `Non-Uniform Temperature`, `Initial Temperature Environment` = `Steady-State Thermal`, `Time` = `End Time`
+- Streifennetz: 60 Elemente (5 mm), 20 Elemente (15 mm), 63 Elemente in der gedämmten Wand; Werte wie mit dem
+  Netz überall 5 mm
+- Rechenzeit: Betonwand 4 h 66 s, gedämmte Wand 24 h 123 s, Tag nach der Nacht 103 s
