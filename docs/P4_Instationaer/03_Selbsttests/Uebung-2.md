@@ -81,7 +81,7 @@ nicht die aus Praktikum 1.
 - c) Nach 3 h **27,5 °C**, nach 6 h 43,1 °C, genau zum höchsten Sonnenstand. Die Oberfläche der Dämmung folgt den Randbedingungen fast ohne Verzug, nachts liegt sie bei 12,1 °C wie die Luft
 - d) Nach 12 h **20,1 °C**. Innen kommt vom Tagesverlauf fast nichts an, bei der Betonwand waren es 20,9 °C
 - e) EPS leitet schlecht und speichert kaum: Die Sonnenleistung staut sich an der Oberfläche und geht fast ganz an die Außenluft zurück. Beton leitet sie nach innen weiter und speichert sie
-- **Zu Antwort B:** EPS hat tatsächlich die größere Temperaturleitfähigkeit (b). Sie sagt nur, wie schnell sich eine Temperaturänderung ausbreitet. Wie viel Wärme dabei fließt, bestimmt die Wärmeleitfähigkeit, und die ist bei EPS winzig
+- **Zu Antwort B:** EPS hat tatsächlich die größere Temperaturleitfähigkeit (b). Sie sagt nur, wie schnell sich eine Temperaturänderung ausbreitet. Wie viel Wärme dabei fließt, bestimmen Wärmeleitfähigkeit und Wärmekapazität zusammen, und beide sind bei EPS winzig
 - **Der Unterschied zur Betonwand:** Außen ist die gedämmte Wand immer nah am stationären Zustand der jeweiligen Stunde, innen passiert fast nichts. Die Zahlen aus dem Beispiel lassen sich also nicht auf diese Wand übertragen
 
 </div>

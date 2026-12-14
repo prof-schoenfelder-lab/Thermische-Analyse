@@ -116,7 +116,7 @@
       if (tag) {   // Sonnenpfeile so kräftig, wie die Sonne gerade scheint
         var sonne = D.q[i] + a * (D.q[i + 1] - D.q[i]);
         sonnen.setAttribute('opacity', (0.08 + 0.92 * sonne / 700).toFixed(2));
-        zeit.textContent = zeitText(t) + (sonne > 0 ? ' · Tag' : ' · Nacht');
+        zeit.textContent = zeitText(t) + (t % 86400 < 43200 ? ' · Tag' : ' · Nacht');
       } else zeit.textContent = zeitText(t);
       regler.value = s;
     }
@@ -227,7 +227,7 @@
       ta.textContent = 'Start 20 °C: innen ' + komma(Ta[0]) + ' °C';
       ti.textContent = 'Start 12 °C: innen ' + komma(Tb[0]) + ' °C';
       td.textContent = 'Unterschied ' + komma(Ta[0] - Tb[0]) + ' K';
-      zeit.textContent = zeitText(t) + (sonne > 0 ? ' · Tag' : ' · Nacht');
+      zeit.textContent = zeitText(t) + (t % 86400 < 43200 ? ' · Tag' : ' · Nacht');
       regler.value = s;
     }
     function halt() { laeuft = false; knopf.textContent = 'Abspielen'; }

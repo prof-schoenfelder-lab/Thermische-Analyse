@@ -25,7 +25,7 @@ die Raumluft oder überall 12 °C wie die Nachtluft.
 
 !!! warning "Die Zahlen gelten für diese Wand, nicht für jedes Bauteil"
     - **Zwei Tage bis zum Vergessen (Unterschied unter 0,1 K), 9 Stunden Verzug:** Das sind Werte für 300 mm Beton mit genau diesen Randbedingungen. Wie schnell ein Bauteil folgt und wie lange es seinen Start behält, hängt von Material, Dicke und Wärmeübergang ab
-    - **Zum Vergleich aus diesem Praktikum:** Die Oberfläche einer Dämmung folgt in Minuten, der Estrich einer Fußbodenheizung in Stunden, die Betonwand in Tagen. Mit Dämmung außen kommt vom Tagesverlauf innen fast nichts mehr an
+    - **Zum Vergleich aus diesem Praktikum:** Bis sie eingeschwungen sind, braucht die Oberfläche einer Dämmung Minuten, der Estrich einer Fußbodenheizung Stunden und die Betonwand Tage. Mit Dämmung außen kommt vom Tagesverlauf innen fast nichts mehr an
     - **Vereinfacht ist hier:** Jeder Tag ist gleich, die Raumluft bleibt bei 20 °C, die Wärmeübergangskoeffizienten sind fest, und die Wand strahlt nachts nicht an den Himmel ab
     - **Deshalb nicht die Zahlen übernehmen, sondern am eigenen Modell prüfen:** länger rechnen, bis sich der Verlauf wiederholt, und den Start einmal ändern. Ändert sich das Ergebnis nicht, ist der Start egal
 

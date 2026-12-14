@@ -46,7 +46,7 @@ a = \frac{\lambda}{\rho\, c}
 $$
 
 - $\Delta t_\mathrm{min}$: kleinster Zeitschritt, der zum Netz passt, in s
-- $\Delta x$: Elementgröße in Richtung des Wärmeflusses in m
+- $\Delta x$: Elementgröße in Richtung des Wärmestroms in m
 - $\Delta x_\mathrm{max}$: größte Elementgröße, die zum Zeitschritt passt, in m
 - $a$: Temperaturleitfähigkeit in m²/s. Sie sagt, wie schnell sich eine Temperaturänderung im Material ausbreitet
 - $\lambda$: Wärmeleitfähigkeit in W/(m·K), $\rho$: Dichte in kg/m³, $c$: spezifische Wärmekapazität in J/(kg·K)

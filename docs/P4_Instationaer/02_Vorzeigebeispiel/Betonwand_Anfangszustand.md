@@ -69,7 +69,7 @@ Welche der beiden Annahmen näher an der Wirklichkeit liegt, zeigt die Lösung.
 | innen nach 6 h | 20,0 °C | **18,4 °C** | 19,3 °C |
 | innen nach 24 h | 19,9 °C | **19,5 °C** | 19,7 °C |
 
-Die letzte Spalte ist der dritte Tag aus [Übung 3](../03_Selbsttests/Uebung-3.md): So verhält sich die Wand, wenn sich der Tagesverlauf wiederholt.
+Die letzte Spalte ist der dritte Tag aus [Übung 3](../03_Selbsttests/Uebung-3.md) (Rechnung mit Start 20 °C): So verhält sich die Wand, wenn sich der Tagesverlauf wiederholt.
 
 - **Außen** macht der Start am Mittag nur 0,7 K aus
 - **Innen** sind es 1,6 K: Mit dem Start aus der Nacht bleibt die Innenseite bis in den Abend unter 20 °C und nimmt dem Raum Wärme weg, mit dem einheitlichen Start gibt sie schon ab dem Nachmittag Wärme ab
