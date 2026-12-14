@@ -41,9 +41,9 @@ die Rohre. Wie lange dauert es, bis der Boden warm ist?
 <div class="numeric-question" data-answer="29.07" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="Tabular Data, Zeile 7200 s">
 </div>
 
-### c) Temperatur in B (zwischen den Rohren) nach 2 h in °C
+### c) Temperatur in B (zwischen den Rohren) nach 1 h in °C
 
-<div class="numeric-question" data-answer="27.48" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="Ergebnis Temperature am Eckpunkt B, Zeile 7200 s; Symmetrielinien links und rechts ohne Randbedingung?">
+<div class="numeric-question" data-answer="24.85" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="Ergebnis Temperature am Eckpunkt B, Zeile 3600 s; Symmetrielinien links und rechts ohne Randbedingung?">
 </div>
 
 ### d) Ist der Zeitschritt 30 s für das Netz 2 mm zu klein?
@@ -71,9 +71,9 @@ die Rohre. Wie lange dauert es, bis der Boden warm ist?
 
 - a) Nach 1 h **27,4 °C** über dem Rohr
 - b) Nach 2 h **29,1 °C**: Der Grenzwert von 29 °C aus Praktikum 1 ist nach rund 2 h überschritten
-- c) Nach 2 h **27,5 °C** zwischen den Rohren
+- c) Nach 1 h **24,9 °C** zwischen den Rohren, 2,6 K weniger als über dem Rohr. Nach 2 h sind es 27,5 °C
 - d) $a = 1{,}4 / (2000 \cdot 1000) = 7 \cdot 10^{-7}$ m²/s, $\Delta t_\mathrm{min} = 0{,}002^2 / (4 \cdot 7 \cdot 10^{-7})\ \mathrm{s} = 1{,}4$ s. Das ist die **untere** Grenze, 30 s liegen darüber
-- **Sind 30 s auch fein genug?** Das beantwortet die Grenze nicht. Mit 10 s statt 30 s ändern sich die Temperaturen um höchstens 0,02 K, 30 s lösen den Verlauf also gut genug auf
+- **Sind 30 s auch fein genug?** Das beantwortet die Grenze nicht. Mit 10 s statt 30 s ändern sich die Temperaturen zu den gefragten Zeiten um höchstens 0,02 K, 30 s lösen den Verlauf also gut genug auf
 - **Wie träge ist die Heizung?** Die Wärmeabgabe an den Raum erreicht nach 1 h 65 %, nach 2 h 89 % und nach 4 h 99 % des stationären Werts von 100 W/m². Eine Fußbodenheizung im Estrich braucht also Stunden, bis sie voll heizt
 
 </div>

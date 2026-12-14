@@ -78,7 +78,7 @@ Auf beiden Kanten sind Minimum und Maximum gleich: Die Temperatur ändert sich n
 
 ### Temperatur der Innenoberfläche nach 4 h in °C
 
-<div class="numeric-question" data-answer="20.11" data-tolerance="0.05" data-points="5" data-attempts="5" data-hints="Ergebnis Temperature auf der Innenkante, letzte Zeile in Tabular Data; Konvektion innen 8 W/(m²·°C) mit 20 °C?">
+<div class="numeric-question" data-answer="20.11" data-tolerance="0.05" data-points="5" data-attempts="5" data-hints="Ergebnis Temperature auf der Innenkante, letzte Zeile in Tabular Data">
 </div>
 
 ## 3 · Mit dem stationären Zustand vergleichen
@@ -144,7 +144,7 @@ Gefragt ist, wie viel Wärme an einem sonnigen Vormittag in den Raum gelangt.
 
 - **Außen:** nach 1 h **36,1 °C**, nach 4 h **39,4 °C**. Anfangs steigt die Temperatur schnell, dann immer langsamer
 - **Innen:** nach 4 h **20,1 °C**. Die Wärme ist gerade erst angekommen
-- **Stationär:** außen 42,0 °C, innen 25,1 °C, erreicht nach rund drei Tagen gleichbleibender Sonne. So lange scheint sie nie: Für einen Tagesverlauf braucht es die instationäre Rechnung
+- **Stationär:** außen 42,0 °C, innen 25,1 °C, bis auf 0,1 K erreicht nach gut zwei Tagen gleichbleibender Sonne. So lange scheint sie nie: Für einen Tagesverlauf braucht es die instationäre Rechnung
 - **Wo bleibt die Sonnenleistung?** Nach 4 h gehen 581 von 700 W/m² außen an die Luft, 119 W/m² fließen in die Wand und werden dort gespeichert
 
 </div>

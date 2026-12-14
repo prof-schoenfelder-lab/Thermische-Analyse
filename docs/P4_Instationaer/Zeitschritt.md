@@ -21,7 +21,7 @@ ersten Sekunden nach dem Einschalten der Sonne.
 ## Unterschwingen: kälter als die Anfangstemperatur
 
 <figure style="text-align:center;">
-  <img src="../images/p4_unterschwingen.excalidraw.png" alt="Temperatur in den äußeren 90 mm der Betonwand nach 6 Sekunden: Mit Netz 15 mm und Zeitschritt 0,6 s fällt die Temperatur im äußersten Element auf 19,89 °C, unter die Anfangstemperatur von 20 °C; ein sehr feines Netz zum Vergleich bleibt überall bei 20 °C oder darüber" class="no-lightbox">
+  <img src="../images/p4_unterschwingen.excalidraw.png" alt="Temperatur in den äußeren 90 mm der Betonwand nach 6 Sekunden: Mit Netz 15 mm und Zeitschritt 0,6 s fällt die Temperatur am Mittelknoten des äußersten Elements auf 19,89 °C, unter die Anfangstemperatur von 20 °C; ein sehr feines Netz zum Vergleich bleibt überall bei 20 °C oder darüber" class="no-lightbox">
 </figure>
 
 - **Die Wand wird nur erwärmt**, trotzdem zeigt die Rechnung Stellen unter 20 °C. Das ist ein Fehler der Rechnung und heißt Unterschwingen (thermal undershoot)

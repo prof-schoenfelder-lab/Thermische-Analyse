@@ -51,11 +51,11 @@
       '<svg viewBox="0 0 720 300" role="img" aria-label="Betonwand in der Sonne: links der Temperaturverlauf über die ' +
       'Wanddicke zum gewählten Zeitpunkt, rechts die Temperatur der Außen- und der Innenoberfläche über 72 Stunden. ' +
       (tag ? 'Die Sonne scheint jeden Tag 12 Stunden, die Außenluft schwankt zwischen 12 Grad in der Nacht und 20 Grad ' +
-        'am Mittag: Die Außenoberfläche schwankt zwischen 13 und 37 Grad, die Innenoberfläche zwischen 20 und 21 Grad ' +
+        'am Mittag: Die Außenoberfläche schwankt zwischen 13 und 37 Grad, die Innenoberfläche zwischen 19 und 21 Grad ' +
         'mit rund 9 Stunden Verzug. Am Morgen ist die Wand außen 7 Grad kälter als innen. Der stationäre Zustand bei ' +
         'voller Sonne wird nie erreicht.">'
         : 'Die Sonne bleibt gedanklich stehen: Außen steigt die Temperatur in den ersten Stunden schnell, innen erst ' +
-        'nach Stunden; nach rund drei Tagen ist der stationäre Zustand erreicht.">') +
+        'nach Stunden; nach gut zwei Tagen ist der stationäre Zustand bis auf 0,1 Grad erreicht.">') +
       '<text class="wv-titel" x="' + LX0 + '" y="22">Schnitt durch die Wand</text>' +
       '<text class="wv-titel" x="' + RX0 + '" y="22">Oberflächen über die Zeit</text>' +
       '<rect class="wv-wand" x="' + LX0 + '" y="' + YO + '" width="' + (LX1 - LX0) + '" height="' + (YU - YO) + '"/>' +

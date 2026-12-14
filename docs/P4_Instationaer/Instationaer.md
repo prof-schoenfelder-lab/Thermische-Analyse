@@ -24,14 +24,14 @@ eindringt: links der Schnitt durch die Wand, rechts die beiden Oberflächen
 <div class="wandverlauf" data-art="fest"></div>
 
 - **Die Wand speichert Wärme:** Sie wird von außen nach innen warm, außen schnell, innen erst nach rund 4 Stunden
-- **Wenn die Randbedingungen lange genug gleich bleiben**, läuft die Temperatur auf den stationären Wert zu. Bei dieser Wand dauert das rund drei Tage, dann fehlen außen weniger als 0,1 K
+- **Wenn die Randbedingungen lange genug gleich bleiben**, läuft die Temperatur auf den stationären Wert zu. Bei dieser Wand dauert das gut zwei Tage, dann fehlen außen und innen weniger als 0,1 K
 
 !!! success "Erkenntnis"
     Wenn der Vorgang kürzer dauert als der Weg zum stationären Zustand,
     reicht die stationäre Rechnung nicht: Nach 4 Stunden Sonne ist die
     Innenseite erst 20,1 °C warm, stationär wären es 25,1 °C.
 
-Dass die Sonne drei Tage stehen bleibt, ist ein Gedankenversuch. Was bei einem
+Dass die Sonne tagelang stehen bleibt, ist ein Gedankenversuch. Was bei einem
 echten Tagesverlauf passiert, zeigt [Stufe 2](Tagesverlauf.md).
 
 ## Was gegenüber der stationären Rechnung neu ist
