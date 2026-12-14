@@ -24,7 +24,7 @@ eindringt: links der Schnitt durch die Wand, rechts die beiden Oberflächen
 <div class="wandverlauf" data-art="fest"></div>
 
 - **Die Wand speichert Wärme:** Sie wird von außen nach innen warm, außen schnell, innen erst nach rund 4 Stunden
-- **Wenn die Randbedingungen lange genug gleich bleiben**, läuft die Temperatur auf den stationären Wert zu. Bei dieser Wand dauert das rund drei Tage
+- **Wenn die Randbedingungen lange genug gleich bleiben**, läuft die Temperatur auf den stationären Wert zu. Bei dieser Wand dauert das rund drei Tage, dann fehlen außen weniger als 0,1 K
 
 !!! success "Erkenntnis"
     Wenn der Vorgang kürzer dauert als der Weg zum stationären Zustand,

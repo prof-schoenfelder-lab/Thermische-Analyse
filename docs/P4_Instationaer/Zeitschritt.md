@@ -51,8 +51,9 @@ $$
 - $a$: Temperaturleitfähigkeit in m²/s. Sie sagt, wie schnell sich eine Temperaturänderung im Material ausbreitet
 - $\lambda$: Wärmeleitfähigkeit in W/(m·K), $\rho$: Dichte in kg/m³, $c$: spezifische Wärmekapazität in J/(kg·K)
 
-Der Zeitschritt darf also **nicht kleiner** sein als $\Delta t_\mathrm{min}$. Wer
-kleinere Zeitschritte braucht, muss zuerst das Netz verfeinern.
+Der Zeitschritt sollte also **nicht kleiner** sein als $\Delta t_\mathrm{min}$. Das
+ist ein Richtwert: Knapp darunter passiert noch nichts, weit darunter schwingt
+die Lösung. Wer kleinere Zeitschritte braucht, verfeinert zuerst das Netz.
 
 ## Vorgehen
 

@@ -12,17 +12,19 @@ die Raumluft oder überall 12 °C wie die Nachtluft.
 <div class="wandverlauf" data-art="start"></div>
 
 - **Am ersten Tag bestimmt der Start das Ergebnis:** Am Mittag ist die Innenseite je nach Start 20,0 °C oder 16,8 °C warm, gut 3 K Unterschied. Außen ist es nur 1 K
-- **Mit jedem Tag verliert er sich:** Bei dieser Wand liegen die beiden Rechnungen nach einem Tag innen noch 0,7 K auseinander, nach zwei Tagen 0,1 K. Am dritten Tag sind sie gleich
+- **Mit jedem Tag verliert er sich:** Bei dieser Wand liegen die beiden Rechnungen nach einem Tag innen noch 0,7 K auseinander, nach zwei Tagen 0,08 K, nach drei Tagen 0,01 K
 - **Richtig ist keiner der beiden Starts:** Am Morgen des dritten Tages ist die Wand innen knapp 20 °C und außen 13 °C warm, also weder überall 20 °C noch überall 12 °C
 
 !!! success "Erkenntnis"
     Wenn der Vorgang kürzer dauert, als das Bauteil braucht, um seinen Start
     zu vergessen, bestimmt der Anfangszustand das Ergebnis. Zuerst also
-    überlegen, was vor der Zeit 0 war. Wenn man es nicht weiß: so viele Tage
-    vorweg rechnen, bis sich der Verlauf wiederholt.
+    überlegen, was vor der Zeit 0 war. Wenn man es nicht weiß und sich die
+    Randbedingungen wiederholen (wie beim Tagesverlauf): so viele Tage vorweg
+    rechnen, bis sich der Verlauf wiederholt. Bei einem einmaligen Vorgang:
+    den Start ändern und angeben, wie stark das Ergebnis davon abhängt.
 
 !!! warning "Die Zahlen gelten für diese Wand, nicht für jedes Bauteil"
-    - **Zwei Tage bis zum Vergessen, 9 Stunden Verzug:** Das sind Werte für 300 mm Beton mit genau diesen Randbedingungen. Wie schnell ein Bauteil folgt und wie lange es seinen Start behält, hängt von Material, Dicke und Wärmeübergang ab
+    - **Zwei Tage bis zum Vergessen (Unterschied unter 0,1 K), 9 Stunden Verzug:** Das sind Werte für 300 mm Beton mit genau diesen Randbedingungen. Wie schnell ein Bauteil folgt und wie lange es seinen Start behält, hängt von Material, Dicke und Wärmeübergang ab
     - **Zum Vergleich aus diesem Praktikum:** Die Oberfläche einer Dämmung folgt in Minuten, der Estrich einer Fußbodenheizung in Stunden, die Betonwand in Tagen. Mit Dämmung außen kommt vom Tagesverlauf innen fast nichts mehr an
     - **Vereinfacht ist hier:** Jeder Tag ist gleich, die Raumluft bleibt bei 20 °C, die Wärmeübergangskoeffizienten sind fest, und die Wand strahlt nachts nicht an den Himmel ab
     - **Deshalb nicht die Zahlen übernehmen, sondern am eigenen Modell prüfen:** länger rechnen, bis sich der Verlauf wiederholt, und den Start einmal ändern. Ändert sich das Ergebnis nicht, ist der Start egal
@@ -34,7 +36,7 @@ die Raumluft oder überall 12 °C wie die Nachtluft.
 </figure>
 
 - **Weg 1, `Transient Thermal` allein:** Bei `Initial Temperature` lässt sich nur **eine** Temperatur eintragen (`Uniform Temperature`). Sie gilt für das ganze Modell
-- **Weg 2, `Steady-State Thermal` davor:** Einen ungleichmäßigen Start (`Non-Uniform Temperature`) gibt es nur als Ergebnis einer stationären Rechnung desselben Modells, die mit der instationären verknüpft ist. Von Hand eintragen lässt sich ein Temperaturverlauf nicht
+- **Weg 2, `Steady-State Thermal` davor:** Einen ungleichmäßigen Start (`Non-Uniform Temperature`) gibt es bei `Initial Temperature` nur als Ergebnis einer stationären Rechnung desselben Modells, die mit der instationären verknüpft ist. Von Hand eintragen lässt sich ein Temperaturverlauf nicht
 
 Auch Weg 2 bleibt eine Näherung: Eine echte Wand ist nie stationär, sie trägt
 die vergangenen Tage in sich.

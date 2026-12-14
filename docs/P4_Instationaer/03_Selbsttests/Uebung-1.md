@@ -46,17 +46,17 @@ die Rohre. Wie lange dauert es, bis der Boden warm ist?
 <div class="numeric-question" data-answer="27.48" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="Ergebnis Temperature am Eckpunkt B, Zeile 7200 s; Symmetrielinien links und rechts ohne Randbedingung?">
 </div>
 
-### d) Passt der Zeitschritt 30 s zum Netz 2 mm?
+### d) Ist der Zeitschritt 30 s für das Netz 2 mm zu klein?
 
 <div class="multiple-choice-question" data-correct="B" data-points="5" data-attempts="1">
   <div class="mc-options">
     <div class="mc-option" data-value="A">
       <input type="radio" id="p4fba" name="p4fb">
-      <label for="p4fba">Nein, er ist zu groß: Für 2 mm sind höchstens 1,4 s erlaubt</label>
+      <label for="p4fba">Er ist zu groß: Für 2 mm sind höchstens 1,4 s erlaubt</label>
     </div>
     <div class="mc-option" data-value="B">
       <input type="radio" id="p4fbb" name="p4fb">
-      <label for="p4fbb">Ja, der kleinste passende Zeitschritt ist 1,4 s, und 30 s liegen darüber</label>
+      <label for="p4fbb">Nein, der kleinste passende Zeitschritt ist 1,4 s, und 30 s liegen darüber</label>
     </div>
     <div class="mc-option" data-value="C">
       <input type="radio" id="p4fbc" name="p4fb">
@@ -72,7 +72,8 @@ die Rohre. Wie lange dauert es, bis der Boden warm ist?
 - a) Nach 1 h **27,4 °C** über dem Rohr
 - b) Nach 2 h **29,1 °C**: Der Grenzwert von 29 °C aus Praktikum 1 ist nach rund 2 h überschritten
 - c) Nach 2 h **27,5 °C** zwischen den Rohren
-- d) $a = 1{,}4 / (2000 \cdot 1000) = 7 \cdot 10^{-7}$ m²/s, $\Delta t_\mathrm{min} = 0{,}002^2 / (4 \cdot 7 \cdot 10^{-7})\ \mathrm{s} = 1{,}4$ s. Das ist die **untere** Grenze, 30 s passen
+- d) $a = 1{,}4 / (2000 \cdot 1000) = 7 \cdot 10^{-7}$ m²/s, $\Delta t_\mathrm{min} = 0{,}002^2 / (4 \cdot 7 \cdot 10^{-7})\ \mathrm{s} = 1{,}4$ s. Das ist die **untere** Grenze, 30 s liegen darüber
+- **Sind 30 s auch fein genug?** Das beantwortet die Grenze nicht. Mit 10 s statt 30 s ändern sich die Temperaturen um höchstens 0,02 K, 30 s lösen den Verlauf also gut genug auf
 - **Wie träge ist die Heizung?** Die Wärmeabgabe an den Raum erreicht nach 1 h 65 %, nach 2 h 89 % und nach 4 h 99 % des stationären Werts von 100 W/m². Eine Fußbodenheizung im Estrich braucht also Stunden, bis sie voll heizt
 
 </div>

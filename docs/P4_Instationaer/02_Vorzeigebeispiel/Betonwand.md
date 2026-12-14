@@ -15,7 +15,7 @@ ersten 4 Stunden?
   <img src="../../images/p4_betonwand.excalidraw.png" alt="Schnitt durch eine 300 mm dicke Betonwand, innen links, außen rechts: Beton mit λ = 0,72 W/(m·K), ρ = 2300 kg/m³, c = 780 J/(kg·K), Start überall 20 °C; innen Raumluft 20 °C mit α = 8 W/(m²·K); außen Sonne 700 W/m² und Außenluft 20 °C mit α = 30 W/(m²·K); Modell in 2D als Streifen 300 mm mal 50 mm, oben und unten adiabat" class="no-lightbox">
 </figure>
 
-- **Eben (2D):** Die Wärme fließt nur durch die Wand, ein schmaler Streifen reicht. Seine Dicke ist hier egal, weil nur Temperaturen gefragt sind
+- **Eben (2D):** Die Wärme fließt nur durch die Wand, ein schmaler Streifen reicht. Seine Höhe (50 mm) und die Dicke senkrecht zur Bildebene (**Thickness**) sind hier egal, weil nur Temperaturen gefragt sind
 - **Netz:** 5 mm in Richtung des Wärmestroms, über die Höhe ein einziges Element (Bild und Schritte unten)
 - **Zeit:** 4 h (14 400 s) in Zeitschritten von 20 s. Warum Netz und Zeitschritt zusammenpassen müssen, zeigt das Kapitel [Zeitschritt und Netz](../Zeitschritt.md)
 - **Sonne:** 700 W/m² ist der Teil der Sonnenleistung, den die Wand aufnimmt
@@ -46,7 +46,7 @@ ersten 4 Stunden?
 !!! danger "Wichtig: Netz nur in Richtung des Wärmestroms fein"
     ![Zwei Netze desselben Streifens 300 mal 50 mm: überall 5 mm ergibt 600 Elemente; nur in Richtung des Wärmestroms 5 mm und über die Höhe ein Element ergibt 60 Elemente; die langen Kanten sind blau markiert (Element Size 5 mm), die kurzen Kanten magenta (Number of Divisions 1)](../../images/p4_netz_streifen.excalidraw.png){ .no-lightbox .off-glb }
 
-    Die Temperatur ändert sich nur über die Wanddicke. Über die Höhe reicht deshalb ein einziges Element: zehnmal weniger Elemente, dasselbe Ergebnis. Bei Hunderten von Zeitschritten spart das viel Rechenzeit.
+    Die Temperatur ändert sich nur über die Wanddicke. Über die Höhe reicht deshalb ein einziges Element: zehnmal weniger Elemente, dasselbe Ergebnis. Bei diesem kleinen Modell spart das nur wenige Sekunden, bei großen Modellen mit vielen Zeitschritten viel Rechenzeit und Speicher.
 
     1. `Rechtsklick Mesh → Insert → Sizing`, Auswahlfilter `Edge`, die beiden langen Kanten (oben und unten, im Bild blau) wählen: **Type** `Element Size` **5 mm** (0,005 m), **Behavior** `Hard`
     2. Ein zweites `Sizing` für die beiden kurzen Kanten (innen und außen, im Bild magenta): **Type** `Number of Divisions` **1**, **Behavior** `Hard`

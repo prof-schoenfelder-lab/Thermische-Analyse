@@ -19,8 +19,8 @@ Raumluft bei 20 °C:
 
 <div class="wandverlauf" data-art="tag"></div>
 
-- **Die Wand läuft den Randbedingungen hinterher:** Außen wird sie höchstens 37 °C warm, wenige Minuten nach dem höchsten Sonnenstand. Innen kommt das Maximum von 21 °C erst rund 9 Stunden später an
-- **Am Morgen ist die Wand nicht gleichmäßig warm:** außen 13 °C, innen knapp 20 °C
+- **Die Wand läuft den Randbedingungen hinterher:** Am ersten Tag wird sie außen höchstens 37 °C warm, wenige Minuten nach dem höchsten Sonnenstand. Innen kommt das Maximum von 21 °C erst rund 9 Stunden später an
+- **Am Morgen der folgenden Tage ist die Wand nicht gleichmäßig warm:** außen 13 °C, innen knapp 20 °C
 
 !!! success "Erkenntnis"
     Wenn sich die Randbedingungen schneller ändern, als das Bauteil ihnen
@@ -34,7 +34,7 @@ Raumluft bei 20 °C:
 <!-- Klickweg noch nicht in ANSYS geprüft, Bildschirmfoto folgt (Felix) -->
 
 - **Randbedingung als Tabelle:** Statt eines festen Werts bekommt die Randbedingung Wertepaare aus Zeit und Wert. Zwischen zwei Zeilen verläuft der Wert linear
-- **Wo:** Randbedingung im Strukturbaum anklicken, im `Detailfenster` am Wert (zum Beispiel **Magnitude** oder **Ambient Temperature**) auf den Pfeil klicken und `Tabular` wählen. Die Zeilen stehen dann im Fenster **Tabular Data**
+- **Wo:** Randbedingung im Strukturbaum anklicken, im `Detailfenster` am Wert (zum Beispiel **Magnitude** oder **Ambient Temperature**) auf den Pfeil klicken und `Tabular` wählen (je nach Größe heißt der Eintrag `Tabular (Time)`). Die Zeilen stehen dann im Fenster **Tabular Data**
 - **Jede Randbedingung einzeln:** Sonne und Außenluft bekommen je eine eigene Tabelle
 
 **Selbst rechnen:** im [Beispiel](02_Vorzeigebeispiel/Betonwand_Tagesverlauf.md) an der Betonwand.

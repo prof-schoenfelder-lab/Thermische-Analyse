@@ -6,7 +6,8 @@ title: "Übung 2: Gedämmte Außenwand im Tagesverlauf"
 
 Die Außenwand aus [Praktikum 1](../../P1_Einfuehrung/02_Vorzeigebeispiel/Aussenwand/index.md)
 hat die Dämmung außen. Wie reagiert sie auf denselben Tagesverlauf wie die
-Betonwand?
+Betonwand? Die Wärmeübergangskoeffizienten sind die aus dem Beispiel (Bild),
+nicht die aus Praktikum 1.
 
 ## Gegeben
 
@@ -28,7 +29,7 @@ Betonwand?
     - Beide Materialien brauchen Dichte und Wärmekapazität
     - Netz: `Sizing` mit 5 mm auf den vier langen Kanten, `Number of Divisions` 1 auf den drei kurzen Kanten (innen, Trennfuge, außen), `Face Meshing` auf beiden Flächen
 
-<!-- Sollwerte aus tools/sollwerte/p4_wand.py, Funktion stufen_2_und_3 (Netz 5 mm, Δt 60 s): außen 3 h 27,539, 6 h 43,078, 9 h 27,671, 12 h 12,133 °C; innen 12 h 20,134 °C (max 20,135 bei 12,5 h); Trennfuge 6 h 20,290, 9 h 20,438, 12 h 20,258 °C. Δt_min bei 5 mm: Kalksandstein 11,36 s, EPS 5,18 s. ANSYS (Journal p4_stufen23.wbjn, Felix 08.12.2026, SANSYS3, noch mit 600 Elementen): alle acht Werte auf drei Nachkommastellen gleich (dort mit Kontakt statt Share Topology), Trennfuge höchstens 20,446 °C -->
+<!-- Sollwerte aus tools/sollwerte/p4_wand.py, Funktion stufen_2_und_3 (Netz 5 mm, Δt 60 s): außen 3 h 27,539, 6 h 43,078 (ohne Tabellen 43,145, deshalb fragt c nach 3 h: ohne Sonnen-Tabelle rund 43, ohne Luft-Tabelle rund 4 K daneben), 9 h 27,671, 12 h 12,133 °C; innen 12 h 20,134 °C (max 20,135 bei 12,5 h); Trennfuge 6 h 20,290, 9 h 20,438, 12 h 20,258 °C. Δt_min bei 5 mm: Kalksandstein 11,36 s, EPS 5,18 s. ANSYS (Journal p4_stufen23.wbjn, Felix 08.12.2026, SANSYS3, noch mit 600 Elementen): alle acht Werte auf drei Nachkommastellen gleich (dort mit Kontakt statt Share Topology), Trennfuge höchstens 20,446 °C -->
 
 ## Gesucht
 
@@ -42,17 +43,17 @@ Betonwand?
 <div class="numeric-question" data-answer="5.2" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="a = λ / (ρ c) für EPS; Δt_min = Δx² / (4 a) mit Δx = 0,005 m">
 </div>
 
-### c) Temperatur der Außenoberfläche nach 6 h (21 600 s) in °C
+### c) Temperatur der Außenoberfläche nach 3 h (10 800 s) in °C
 
-<div class="numeric-question" data-answer="43.08" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="Zeile 21600 s; beide Tabellen wie im Beispiel?; Wärmestromdichte und Konvektion auf der Außenkante der Dämmung?; Dichte und Wärmekapazität bei beiden Materialien?">
+<div class="numeric-question" data-answer="27.54" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="Zeile 10800 s; beide Tabellen wie im Beispiel?; Wärmestromdichte und Konvektion auf der Außenkante der Dämmung?; Dichte und Wärmekapazität bei beiden Materialien?">
 </div>
 
 ### d) Temperatur der Innenoberfläche nach 12 h (43 200 s) in °C
 
-<div class="numeric-question" data-answer="20.13" data-tolerance="0.05" data-points="5" data-attempts="5" data-hints="Ergebnis Temperature auf der Innenkante, Zeile 43200 s; Konvektion innen 8 W/(m²·°C) mit 20 °C?">
+<div class="numeric-question" data-answer="20.13" data-tolerance="0.03" data-points="5" data-attempts="5" data-hints="Ergebnis Temperature auf der Innenkante, Zeile 43200 s; Konvektion innen 8 W/(m²·°C) mit 20 °C?">
 </div>
 
-### e) Außen wird diese Wand 43 °C warm, die Betonwand im selben Tagesverlauf nur 37 °C. Warum?
+### e) Nach 6 h ist diese Wand außen deutlich wärmer als die Betonwand im selben Tagesverlauf (dort 37 °C). Warum?
 
 <div class="multiple-choice-question" data-correct="A" data-points="5" data-attempts="1">
   <div class="mc-options">
@@ -77,9 +78,10 @@ Betonwand?
 
 - a) Kalksandstein: $a = 0{,}99 / (1800 \cdot 1000) = 5{,}5 \cdot 10^{-7}$ m²/s, $\Delta t_\mathrm{min} =$ **11,4 s**
 - b) EPS: $a = 0{,}035 / (20 \cdot 1450) = 1{,}21 \cdot 10^{-6}$ m²/s, $\Delta t_\mathrm{min} =$ **5,2 s**. Der Zeitschritt 60 s ist für beide Materialien groß genug
-- c) Nach 6 h **43,1 °C**, genau zum höchsten Sonnenstand. Die Oberfläche der Dämmung folgt den Randbedingungen fast ohne Verzug, nachts liegt sie bei 12,1 °C wie die Luft
+- c) Nach 3 h **27,5 °C**, nach 6 h 43,1 °C, genau zum höchsten Sonnenstand. Die Oberfläche der Dämmung folgt den Randbedingungen fast ohne Verzug, nachts liegt sie bei 12,1 °C wie die Luft
 - d) Nach 12 h **20,1 °C**. Innen kommt vom Tagesverlauf fast nichts an, bei der Betonwand waren es 20,9 °C
 - e) EPS leitet schlecht und speichert kaum: Die Sonnenleistung staut sich an der Oberfläche und geht fast ganz an die Außenluft zurück. Beton leitet sie nach innen weiter und speichert sie
+- **Zu Antwort B:** EPS hat tatsächlich die größere Temperaturleitfähigkeit (b). Sie sagt nur, wie schnell sich eine Temperaturänderung ausbreitet. Wie viel Wärme dabei fließt, bestimmt die Wärmeleitfähigkeit, und die ist bei EPS winzig
 - **Der Unterschied zur Betonwand:** Außen ist die gedämmte Wand immer nah am stationären Zustand der jeweiligen Stunde, innen passiert fast nichts. Die Zahlen aus dem Beispiel lassen sich also nicht auf diese Wand übertragen
 
 </div>

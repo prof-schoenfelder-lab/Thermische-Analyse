@@ -4,8 +4,9 @@ title: "Übung 3: Wie lange zählt der Start?"
 
 # Übung 3: Wie lange zählt der Start?
 
-Wenn man den richtigen Anfangszustand nicht kennt, rechnet man mehrere Tage und
-sieht nach, ab wann sich der Verlauf wiederholt. Hier an der Betonwand mit drei
+Wenn man den richtigen Anfangszustand nicht kennt und sich die Randbedingungen
+wiederholen, rechnet man mehrere Tage und sieht nach, ab wann sich der Verlauf
+wiederholt. Hier an der Betonwand mit drei
 gleichen Tagen und zwei verschiedenen Starts.
 
 ## Gegeben
@@ -29,7 +30,7 @@ gleichen Tagen und zwei verschiedenen Starts.
 | 259 200 s (72 h) | 0 | 12 |
 
 !!! tip "Rechenzeit"
-    Jede der beiden Rechnungen hat 4320 Zeitschritte und braucht einige Minuten (mit 60 Elementen deutlich weniger als mit 600). Die zweite Analyse als Kopie der ersten anlegen und nur die Anfangstemperatur ändern.
+    Jede der beiden Rechnungen hat 4320 Zeitschritte und braucht einige Minuten. Die zweite Analyse als Kopie der ersten anlegen und nur die Anfangstemperatur ändern.
 
 <!-- Sollwerte aus tools/sollwerte/p4_wand.py, Funktion stufen_2_und_3 (Netz 5 mm, Δt 60 s). Start 20 °C: innen 6 h 19,976, 24 h 19,907, 48 h 19,745, 72 h 19,725 °C; außen 6 h 37,140, 72 h 12,954 °C. Start 12 °C: innen 6 h 16,790, 24 h 19,239, 48 h 19,664, 72 h 19,716 °C; außen 6 h 36,054 °C. Unterschied innen 6 h 3,19, 24 h 0,67, 48 h 0,08, 72 h 0,01 K. ANSYS (Journal p4_stufen23.wbjn, Felix 08.12.2026, SANSYS3, noch mit 600 Elementen): alle elf Werte beider Rechnungen auf drei Nachkommastellen gleich, je 380 s Rechenzeit -->
 
@@ -77,11 +78,11 @@ gleichen Tagen und zwei verschiedenen Starts.
 |---|---|---|---|
 | 6 h | 20,0 °C | **16,8 °C** | 3,2 K |
 | 24 h | 19,9 °C | 19,2 °C | 0,7 K |
-| 48 h | 19,7 °C | 19,7 °C | 0,1 K |
-| 72 h | **19,7 °C** | **19,7 °C** | 0,0 K |
+| 48 h | 19,75 °C | 19,66 °C | 0,08 K |
+| 72 h | **19,73 °C** | **19,72 °C** | 0,01 K |
 
-- **Nach zwei Tagen** ist der Start bei dieser Wand vergessen. Wer nur den ersten Tag auswertet, bekommt je nach Start ein anderes Ergebnis
-- **Vorgehen für eigene Modelle:** so viele Tage rechnen, bis sich der Verlauf wiederholt, und erst den letzten Tag auswerten
+- **Nach zwei Tagen** liegt der Unterschied unter 0,1 K: Der Start ist bei dieser Wand vergessen. Wer nur den ersten Tag auswertet, bekommt je nach Start ein anderes Ergebnis
+- **Vorgehen für eigene Modelle mit wiederkehrenden Randbedingungen:** so viele Tage rechnen, bis sich der Verlauf wiederholt, und erst den letzten Tag auswerten
 - **Das gilt für diese Wand:** Ein dickeres oder besser gedämmtes Bauteil braucht länger
 
 </div>

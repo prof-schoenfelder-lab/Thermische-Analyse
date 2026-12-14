@@ -7,7 +7,7 @@ icon: material/help-box
 
 Dieselbe Wand wie im [ersten Beispiel](Betonwand.md). Dort waren Netz 5 mm und
 Zeitschritt 20 s vorgegeben. Hier zeigt sich, was passiert, wenn beide nicht
-zusammenpassen, und woher die beiden Werte kommen.
+zusammenpassen, und woher das Netz 5 mm kommt.
 
 ## 1 · Kleinster Zeitschritt von Hand
 
@@ -75,7 +75,7 @@ Für 4 h Sonne soll der Zeitschritt 20 s betragen.
 ### Lösung
 
 - **Netz 15 mm:** $\Delta t_\mathrm{min} = 0{,}015^2 / (4 \cdot 4{,}01 \cdot 10^{-7})\ \mathrm{s} =$ **140 s**. Der Zeitschritt 0,6 s ist mehr als 200-mal kleiner
-- **Unterschwingen:** Die kleinste Temperatur fällt auf **19,88 °C**, obwohl die Wand nur erwärmt wird. Der Fehler sitzt im äußersten Element, direkt hinter der beheizten Fläche
+- **Unterschwingen:** Die kleinste Temperatur fällt auf **19,88 °C** (nach 9 s), obwohl die Wand nur erwärmt wird. Der Fehler sitzt im äußersten Element, direkt hinter der beheizten Fläche
 - **Zeitschritt 20 s:** $\Delta x_\mathrm{max} = \sqrt{4 \cdot 4{,}01 \cdot 10^{-7} \cdot 20}\ \mathrm{m} =$ **5,67 mm**. Das nächste glatte Maß darunter ist 5 mm: So kommen die Werte aus dem ersten Beispiel zustande. Dort bleibt die kleinste Temperatur bei 20 °C
 - **Was hilft:** feineres Netz oder größerer Zeitschritt. Ein kleinerer Zeitschritt allein macht es schlimmer
 - **Reicht 5 mm mit 20 s?** Mit halbem Netz (2,5 mm) und passendem Zeitschritt (5 s) ändert sich die Außentemperatur nach 10 min um 0,04 K, nach 4 h um 0,001 K. Die Rechnung ist fein genug
