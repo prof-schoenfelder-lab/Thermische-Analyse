@@ -11,12 +11,14 @@ liefert Temperaturen, die es nicht geben kann.
 ## Das Beispiel: die Außenseite der Betonwand
 
 <figure style="text-align:center;">
-  <img src="../images/p4_ausschnitt.excalidraw.png" alt="Betonwand 300 mm aus dem ersten Beispiel, Start überall 20 °C, außen Sonne 700 W/m²; markiert sind die äußeren 90 mm, die das Diagramm zum Unterschwingen zeigt, und die äußeren 30 mm, die das Bild zur Regel zeigt" class="no-lightbox">
+  <img src="../images/p4_ausschnitt.excalidraw.png" alt="Betonwand 300 mm aus dem ersten Beispiel, Start überall 20 °C, außen Sonne 700 W/m², Netz aus 20 Elementen je 15 mm; rot umrandet die äußeren 90 mm, die die folgenden Bilder zeigen" class="no-lightbox">
 </figure>
 
-Dieselbe Wand wie im [Beispiel](02_Vorzeigebeispiel/Betonwand.md). Die Bilder
-dieser Seite zeigen nur den Streifen direkt hinter der Außenfläche, in den
-ersten Sekunden nach dem Einschalten der Sonne.
+Dieselbe Wand wie im [Beispiel](02_Vorzeigebeispiel/Betonwand.md), hier mit
+einem groben Netz: 20 Elemente je 15 mm. Spannend sind die ersten Sekunden nach
+dem Einschalten der Sonne. In dieser Zeit ändert sich die Temperatur nur direkt
+hinter der Außenfläche, deshalb zeigen die folgenden Bilder nur die äußeren
+90 mm (rot umrandet).
 
 ## Unterschwingen: kälter als die Anfangstemperatur
 
