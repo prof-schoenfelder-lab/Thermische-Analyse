@@ -23,8 +23,9 @@ nicht die aus Praktikum 1.
     - innen: Raumluft 20 °C, α = 8 W/(m²·K)
     - außen: Sonne und Außenluft nach dem Tagesverlauf aus dem [Beispiel](../02_Vorzeigebeispiel/Betonwand_Tagesverlauf.md#gegeben) (dieselben zwei Tabellen), α = 30 W/(m²·K)
     - oben und unten: adiabat
-4. **Netz:** wie im [ersten Beispiel](../02_Vorzeigebeispiel/Betonwand.md#1-modell-aufbauen), 5 mm in Richtung des Wärmestroms in beiden Schichten, ein Element über die Höhe
-5. **Zeit:** Start überall 20 °C, Dauer 24 h (86 400 s), Zeitschritt 60 s
+4. **Startbedingung:** überall 20 °C
+5. **Netz:** wie im [ersten Beispiel](../02_Vorzeigebeispiel/Betonwand.md#1-modell-aufbauen), 5 mm in Richtung des Wärmestroms in beiden Schichten, ein Element über die Höhe
+6. **Zeit:** Dauer 24 h (86 400 s), Zeitschritt 60 s
 
 !!! warning "Annahme im Modell"
     **Kein Putz:** Die Sonne trifft direkt auf die Dämmung. Ein Außenputz speichert etwas Wärme, die Oberfläche wird dann langsamer warm

@@ -21,8 +21,9 @@ ersten 4 Stunden?
     - innen: Raumluft 20 °C, α = 8 W/(m²·K)
     - außen: Sonne 700 W/m² (der Teil, den die Wand aufnimmt) und Außenluft 20 °C, α = 30 W/(m²·K)
     - oben und unten: adiabat
-4. **Netz:** 5 mm in Richtung des Wärmestroms, über die Höhe ein Element (Bild und Schritte unten)
-5. **Zeit:** Start überall 20 °C, Dauer 4 h (14 400 s), Zeitschritt 20 s. Warum Netz und Zeitschritt zusammenpassen müssen, zeigt [Zeitschritt und Netz](../Zeitschritt.md)
+4. **Startbedingung:** überall 20 °C
+5. **Netz:** 5 mm in Richtung des Wärmestroms, über die Höhe ein Element (Bild und Schritte unten)
+6. **Zeit:** Dauer 4 h (14 400 s), Zeitschritt 20 s. Warum Netz und Zeitschritt zusammenpassen müssen, zeigt [Zeitschritt und Netz](../Zeitschritt.md)
 
 !!! warning "Annahme im Modell"
     **Start überall 20 °C:** Eine Außenwand ist am Morgen außen kälter als innen. Die einheitliche Temperatur hält das erste Beispiel einfach. Was sie ausmacht, zeigt [Stufe 3](../Anfangszustand.md)

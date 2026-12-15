@@ -20,8 +20,9 @@ die Rohre. Wie lange dauert es, bis der Boden warm ist?
     - Rohr: Wasser 35 °C, α = 1000 W/(m²·K)
     - oben: Raumluft 20 °C, α = 10,8 W/(m²·K)
     - links und rechts (Symmetrie) und unten (Dämmung): adiabat
-4. **Netz:** global 2 mm (in Mechanical 0,002 m)
-5. **Zeit:** Start überall 20 °C, Dauer 4 h (14 400 s), Zeitschritt **30 s**
+4. **Startbedingung:** überall 20 °C
+5. **Netz:** global 2 mm (in Mechanical 0,002 m)
+6. **Zeit:** Dauer 4 h (14 400 s), Zeitschritt **30 s**
 
 Zum Vergleich der stationäre Zustand aus Praktikum 1: A **29,87 °C**, B **28,78 °C**.
 

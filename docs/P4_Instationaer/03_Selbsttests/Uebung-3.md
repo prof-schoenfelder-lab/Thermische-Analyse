@@ -14,8 +14,9 @@ gleichen Tagen und zwei verschiedenen Starts.
 1. **Geometrie:** die Betonwand aus dem [Beispiel zum Tagesverlauf](../02_Vorzeigebeispiel/Betonwand_Tagesverlauf.md#gegeben), Streifen 300 × 50 mm
 2. **Material:** Beton wie dort
 3. **Randbedingungen:** innen wie dort; außen der Tagesverlauf dreimal hintereinander (Tabelle)
-4. **Netz:** wie dort, 5 mm in Richtung des Wärmestroms, ein Element über die Höhe
-5. **Zeit:** Dauer 72 h (259 200 s), Zeitschritt 60 s. **Zwei Rechnungen:** Start überall **20 °C** und Start überall **12 °C**
+4. **Startbedingung:** zwei Rechnungen, einmal überall **20 °C** und einmal überall **12 °C**
+5. **Netz:** wie dort, 5 mm in Richtung des Wärmestroms, ein Element über die Höhe
+6. **Zeit:** Dauer 72 h (259 200 s), Zeitschritt 60 s
 
 | Zeit | Sonne in W/m² | Außenluft in °C |
 |---|---|---|

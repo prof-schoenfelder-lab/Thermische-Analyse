@@ -23,8 +23,9 @@ Welche der beiden Annahmen näher an der Wirklichkeit liegt, zeigt die Lösung.
 3. **Randbedingungen:**
     - Nacht (stationäre Rechnung): innen Raumluft 20 °C, α = 8 W/(m²·K); außen Außenluft 12 °C, α = 30 W/(m²·K), keine Sonne
     - Tag (instationäre Rechnung): derselbe Tagesverlauf wie im [Beispiel davor](Betonwand_Tagesverlauf.md#gegeben)
-4. **Netz:** wie bisher, 5 mm in Richtung des Wärmestroms, ein Element über die Höhe
-5. **Zeit:** Start aus dem Ergebnis der Nacht, Dauer 24 h (86 400 s), Zeitschritt 60 s
+4. **Startbedingung:** das Ergebnis der stationären Rechnung der Nacht
+5. **Netz:** wie bisher, 5 mm in Richtung des Wärmestroms, ein Element über die Höhe
+6. **Zeit:** Dauer 24 h (86 400 s), Zeitschritt 60 s
 
 ## 1 · Die Nacht stationär rechnen
 

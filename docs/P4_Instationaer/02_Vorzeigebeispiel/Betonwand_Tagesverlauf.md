@@ -21,8 +21,9 @@ wann innen?
     - innen: Raumluft 20 °C, α = 8 W/(m²·K)
     - außen: Sonne und Außenluft nach der Tabelle, α = 30 W/(m²·K). Zwischen den Zeilen verläuft der Wert linear (Bild in der [Theorie](../Tagesverlauf.md))
     - oben und unten: adiabat
-4. **Netz:** wie im ersten Beispiel, 5 mm in Richtung des Wärmestroms, ein Element über die Höhe
-5. **Zeit:** Start überall 20 °C, Dauer 24 h (86 400 s), Zeitschritt 60 s
+4. **Startbedingung:** überall 20 °C
+5. **Netz:** wie im ersten Beispiel, 5 mm in Richtung des Wärmestroms, ein Element über die Höhe
+6. **Zeit:** Dauer 24 h (86 400 s), Zeitschritt 60 s
 
 | Zeit | Sonne in W/m² | Außenluft in °C |
 |---|---|---|
