@@ -35,7 +35,7 @@ Zum Vergleich der stationäre Zustand aus Praktikum 1: A **29,87 °C**, B **28,7
     - `Rechtsklick Solution → Insert → Thermal → Temperature`
     - Auswahlfilter `Vertex`, den Eckpunkt A anklicken, im `Detailfenster` bei **Geometry** `Apply`
     - Genauso für B
-    - Nach dem Lösen steht der Verlauf in **Graph** und **Tabular Data**
+    - Nach dem Lösen zeigt **Graph** den Verlauf. Werte zu einer bestimmten Zeit über **Display Time** wie im [ersten Beispiel](../02_Vorzeigebeispiel/Betonwand.md#2-zeitverlauf-auswerten)
 
 <!-- Sollwerte aus tools/sollwerte/p4_fussbodenheizung.py (quadratische Dreiecke, Netz 2 mm, Δt 30 s): A 3600 s 27,444, 7200 s 29,067, 14400 s 29,778 °C; B 3600 s 24,849, 7200 s 27,476 °C; stationär A 29,865, B 28,774 °C. Mit Netz 1 mm weichen die Werte höchstens 0,008 K ab, mit Δt 10 s höchstens 0,02 K. Δt_min bei 2 mm: 1,43 s. ANSYS (Journal tools/ansys/p4, Felix 04.12.2026, SANSYS3): A 27,455 / 29,076 / 29,784 °C nach 1 / 2 / 4 h, B 24,857 / 27,484 °C nach 1 / 2 h (3854 Knoten, 1237 Elemente), 0,006 bis 0,011 K über dem eigenen Löser -->
 
@@ -43,17 +43,17 @@ Zum Vergleich der stationäre Zustand aus Praktikum 1: A **29,87 °C**, B **28,7
 
 ### a) Temperatur in A (über dem Rohr) nach 1 h in °C
 
-<div class="numeric-question" data-answer="27.44" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="Tabular Data, Zeile 3600 s; Initial Temperature Value 20 °C?; Konvektion im Rohr 1000 W/(m²·°C) mit 35 °C auf dem Halbkreis?; Dichte 2000 kg/m³ und Wärmekapazität 1000 J/(kg·K)?; Time Step 30 s?">
+<div class="numeric-question" data-answer="27.44" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="Display Time 3600 s; Initial Temperature Value 20 °C?; Konvektion im Rohr 1000 W/(m²·°C) mit 35 °C auf dem Halbkreis?; Dichte 2000 kg/m³ und Wärmekapazität 1000 J/(kg·K)?; Time Step 30 s?">
 </div>
 
 ### b) Temperatur in A nach 2 h in °C
 
-<div class="numeric-question" data-answer="29.07" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="Tabular Data, Zeile 7200 s">
+<div class="numeric-question" data-answer="29.07" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="Display Time 7200 s">
 </div>
 
 ### c) Temperatur in B (zwischen den Rohren) nach 1 h in °C
 
-<div class="numeric-question" data-answer="24.85" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="Ergebnis Temperature am Eckpunkt B, Zeile 3600 s; Symmetrielinien links und rechts ohne Randbedingung?">
+<div class="numeric-question" data-answer="24.85" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="Ergebnis Temperature am Eckpunkt B, Display Time 3600 s; Symmetrielinien links und rechts ohne Randbedingung?">
 </div>
 
 ### d) Ist der Zeitschritt 30 s für das Netz 2 mm zu klein?

@@ -54,17 +54,17 @@ Welche der beiden Annahmen näher an der Wirklichkeit liegt, zeigt die Lösung.
 
 ### Temperatur der Außenoberfläche nach 6 h (21 600 s) in °C
 
-<div class="numeric-question" data-answer="36.48" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="Zeile 21600 s der instationären Analyse; Initial Temperature auf Non-Uniform Temperature?; beide Tabellen eingetragen?">
+<div class="numeric-question" data-answer="36.48" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="Display Time 21600 s in der instationären Analyse; Initial Temperature auf Non-Uniform Temperature?; beide Tabellen eingetragen?">
 </div>
 
 ### Temperatur der Innenoberfläche nach 6 h in °C
 
-<div class="numeric-question" data-answer="18.40" data-tolerance="0.05" data-points="5" data-attempts="5" data-hints="Ergebnis Temperature auf der Innenkante der instationären Analyse, Zeile 21600 s">
+<div class="numeric-question" data-answer="18.40" data-tolerance="0.05" data-points="5" data-attempts="5" data-hints="Ergebnis Temperature auf der Innenkante der instationären Analyse, Display Time 21600 s">
 </div>
 
 ### Temperatur der Innenoberfläche nach 24 h (86 400 s) in °C
 
-<div class="numeric-question" data-answer="19.54" data-tolerance="0.05" data-points="5" data-attempts="5" data-hints="Letzte Zeile in Tabular Data">
+<div class="numeric-question" data-answer="19.54" data-tolerance="0.05" data-points="5" data-attempts="5" data-hints="Display Time Last (Ende der Rechnung)">
 </div>
 
 <div class="solution-images" markdown="1">

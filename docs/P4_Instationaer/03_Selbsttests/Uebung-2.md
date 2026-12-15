@@ -56,12 +56,12 @@ nicht die aus Praktikum 1.
 
 ### c) Temperatur der Außenoberfläche nach 3 h (10 800 s) in °C
 
-<div class="numeric-question" data-answer="27.54" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="Zeile 10800 s; beide Tabellen wie im Beispiel?; Wärmestromdichte und Konvektion auf der Außenkante der Dämmung?; Dichte und Wärmekapazität bei beiden Materialien?">
+<div class="numeric-question" data-answer="27.54" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="Display Time 10800 s; beide Tabellen wie im Beispiel?; Wärmestromdichte und Konvektion auf der Außenkante der Dämmung?; Dichte und Wärmekapazität bei beiden Materialien?">
 </div>
 
 ### d) Temperatur der Innenoberfläche nach 12 h (43 200 s) in °C
 
-<div class="numeric-question" data-answer="20.13" data-tolerance="0.03" data-points="5" data-attempts="5" data-hints="Ergebnis Temperature auf der Innenkante, Zeile 43200 s; Konvektion innen 8 W/(m²·°C) mit 20 °C?">
+<div class="numeric-question" data-answer="20.13" data-tolerance="0.03" data-points="5" data-attempts="5" data-hints="Ergebnis Temperature auf der Innenkante, Display Time 43200 s; Konvektion innen 8 W/(m²·°C) mit 20 °C?">
 </div>
 
 ### e) Nach 6 h ist diese Wand außen deutlich wärmer als die Betonwand im selben Tagesverlauf (dort 37 °C). Warum?

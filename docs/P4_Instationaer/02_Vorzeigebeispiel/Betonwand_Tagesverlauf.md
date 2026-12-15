@@ -53,17 +53,17 @@ wann innen?
 
 ### Temperatur der Außenoberfläche nach 6 h (21 600 s) in °C
 
-<div class="numeric-question" data-answer="37.14" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="In Tabular Data des Ergebnisses die Zeile 21600 s suchen; Tabelle der Sonne mit vier Zeilen, Wert bei 21600 s gleich 700?; Tabelle der Außenluft an der Konvektion außen, nicht innen?; Time Step 60 s?">
+<div class="numeric-question" data-answer="37.14" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="Display Time 21600 s; Tabelle der Sonne mit vier Zeilen, Wert bei 21600 s gleich 700?; Tabelle der Außenluft an der Konvektion außen, nicht innen?; Time Step 60 s?">
 </div>
 
 ### Temperatur der Außenoberfläche nach 12 h (43 200 s) in °C
 
-<div class="numeric-question" data-answer="16.44" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="Zeile 43200 s; Sonne ab 43200 s gleich 0, Außenluft 12 °C?">
+<div class="numeric-question" data-answer="16.44" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="Display Time 43200 s; Sonne ab 43200 s gleich 0, Außenluft 12 °C?">
 </div>
 
 ### Temperatur der Innenoberfläche nach 12 h in °C
 
-<div class="numeric-question" data-answer="20.86" data-tolerance="0.05" data-points="5" data-attempts="5" data-hints="Ergebnis Temperature auf der Innenkante, Zeile 43200 s">
+<div class="numeric-question" data-answer="20.86" data-tolerance="0.05" data-points="5" data-attempts="5" data-hints="Ergebnis Temperature auf der Innenkante, Display Time 43200 s">
 </div>
 
 ### Zum Nachdenken: Wann ist die Innenoberfläche am wärmsten?

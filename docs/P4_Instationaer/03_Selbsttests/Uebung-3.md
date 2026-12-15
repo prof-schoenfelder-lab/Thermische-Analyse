@@ -43,17 +43,17 @@ gleichen Tagen und zwei verschiedenen Starts.
 
 ### a) Start 20 °C: Temperatur der Innenoberfläche nach 72 h in °C
 
-<div class="numeric-question" data-answer="19.73" data-tolerance="0.05" data-points="5" data-attempts="5" data-hints="Letzte Zeile in Tabular Data; Tabellen mit zehn Zeilen bis 259200 s?; Step End Time 259200 s?">
+<div class="numeric-question" data-answer="19.73" data-tolerance="0.05" data-points="5" data-attempts="5" data-hints="Display Time Last (Ende der Rechnung); Tabellen mit zehn Zeilen bis 259200 s?; Step End Time 259200 s?">
 </div>
 
 ### b) Start 12 °C: Temperatur der Innenoberfläche nach 6 h (21 600 s) in °C
 
-<div class="numeric-question" data-answer="16.79" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="Initial Temperature Value 12 °C in der Kopie; Zeile 21600 s">
+<div class="numeric-question" data-answer="16.79" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="Initial Temperature Value 12 °C in der Kopie; Display Time 21600 s">
 </div>
 
 ### c) Start 12 °C: Temperatur der Innenoberfläche nach 72 h in °C
 
-<div class="numeric-question" data-answer="19.72" data-tolerance="0.05" data-points="5" data-attempts="5" data-hints="Letzte Zeile in Tabular Data der zweiten Analyse">
+<div class="numeric-question" data-answer="19.72" data-tolerance="0.05" data-points="5" data-attempts="5" data-hints="Display Time Last (Ende der Rechnung) in der zweiten Analyse">
 </div>
 
 ### d) Ab wann unterscheiden sich die beiden Rechnungen innen um weniger als 0,1 K?

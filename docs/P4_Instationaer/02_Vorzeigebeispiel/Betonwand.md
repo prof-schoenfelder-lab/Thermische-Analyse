@@ -72,7 +72,7 @@ ersten 4 Stunden?
     1. `Rechtsklick Solution → Insert → Thermal → Temperature`, im `Detailfenster` bei **Geometry** die Außenkante wählen
     2. Genauso ein zweites Ergebnis für die Innenkante
     3. Lösen
-    4. Ergebnis anklicken: Unter dem Grafikfenster zeigt **Graph** den Verlauf und **Tabular Data** für jeden Zeitschritt Minimum und Maximum auf der Kante
+    4. Ergebnis anklicken: Unter dem Grafikfenster zeigt **Graph** den Verlauf über die Zeit. Den Wert zu einer bestimmten Zeit liest man über **Display Time** ab (Kasten in Abschnitt 2)
 
 <!-- Sollwerte aus tools/sollwerte/p4_wand.py (1D, quadratische Elemente, konsistente Wärmekapazitätsmatrix, Rückwärts-Euler, Netz 5 mm, Δt 20 s; ein Element über die Höhe gibt bei regelmäßigem Netz dieselben Werte wie viele): außen 600 s 30,507, 1800 s 34,053, 3600 s 36,128, 7200 s 37,916, 14400 s 39,358 °C; innen 14400 s 20,107 °C; stationär außen 41,98, innen 25,07 °C. Der Löser trifft die ANSYS-Werte der alten Seite (61 Elemente, Δt 15 s: 22,149 °C nach 15 s, 24,386 nach 60 s, 34,084 nach 1815 s) auf drei Nachkommastellen. ANSYS (Journal tools/ansys/p4, Felix 04.12.2026, SANSYS3): alle sieben Werte auf drei Nachkommastellen gleich, 1941 Knoten, 600 Elemente -->
 
@@ -92,12 +92,12 @@ Die Außenoberfläche der Wand ist im 2D-Modell die Außenkante (rechts), die In
 
 ### Temperatur der Außenoberfläche nach 4 h (14 400 s) in °C
 
-<div class="numeric-question" data-answer="39.36" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="Letzte Zeile in Tabular Data; Step End Time 14400 s?; Density 2300 kg/m³ und Specific Heat Constant Pressure 780 J/(kg·K) beim Beton eingetragen?">
+<div class="numeric-question" data-answer="39.36" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="Display Time Last (Ende der Rechnung); Step End Time 14400 s?; Density 2300 kg/m³ und Specific Heat Constant Pressure 780 J/(kg·K) beim Beton eingetragen?">
 </div>
 
 ### Temperatur der Innenoberfläche nach 4 h in °C
 
-<div class="numeric-question" data-answer="20.11" data-tolerance="0.05" data-points="5" data-attempts="5" data-hints="Ergebnis Temperature auf der Innenkante, letzte Zeile in Tabular Data">
+<div class="numeric-question" data-answer="20.11" data-tolerance="0.05" data-points="5" data-attempts="5" data-hints="Ergebnis Temperature auf der Innenkante, Display Time Last (Ende der Rechnung)">
 </div>
 
 ## 3 · Mit dem stationären Zustand vergleichen
