@@ -107,6 +107,8 @@ extra_javascript:
       - "assets/js/konvektionsarten.js"
       - "assets/js/wandverlauf-daten.js"
       - "assets/js/wandverlauf.js"
+      - "assets/js/unterschwingen-daten.js"
+      - "assets/js/unterschwingen.js"
       - "assets/js/alpha-rechner.js"
       - "assets/js/wandschnitt-loeser.js"
       - "assets/js/wandschnitt-daten.js"

@@ -27,8 +27,19 @@ hinter der Außenfläche, deshalb zeigen die folgenden Bilder nur die äußeren
 </figure>
 
 - **Die Wand wird nur erwärmt**, trotzdem zeigt die Rechnung Stellen unter 20 °C. Das ist ein Fehler der Rechnung und heißt Unterschwingen (thermal undershoot)
-- **Ursache:** In einem kurzen Zeitschritt dringt die Wärme nur ein kleines Stück ein. Ist das Element viel größer, kann es diesen steilen Verlauf nicht abbilden und schwingt
 - **Wo:** an Flächen, an denen sich die Randbedingung plötzlich ändert, hier außen beim Einschalten der Sonne
+
+## Warum das Element schwingt
+
+Die Grafik zeigt die zwei äußeren Elemente nach zehn Zeitschritten. Schieben Sie
+den Zeitschritt von klein nach groß.
+
+<div class="unterschwingen"></div>
+
+- **Wirklich:** In einem kurzen Zeitschritt dringt die Wärme nur ein kleines Stück ein (roter Streifen). Dahinter ist die Wand noch 20 °C warm
+- **Das Element kann nur eine Parabel:** Mit Mittelknoten hat es drei Knoten, dazwischen verläuft die Temperatur als Parabel. Einen Verlauf „1 mm steil, 14 mm flach“ gibt es darin nicht
+- **Die Parabel hängt durch:** Sie muss am Rand hoch sein und darf trotzdem nur die wenige Wärme enthalten, die bisher angekommen ist. Das geht nur, wenn sie dahinter unter 20 °C fällt
+- **Großer Zeitschritt:** Die Wärme reicht über einen großen Teil des Elements. Diesen flachen Verlauf trifft die Parabel, nichts hängt durch
 
 ## Die Regel
 
