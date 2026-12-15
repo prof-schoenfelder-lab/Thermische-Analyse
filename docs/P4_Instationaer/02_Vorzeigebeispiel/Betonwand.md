@@ -15,15 +15,15 @@ ersten 4 Stunden?
   <img src="../../images/p4_betonwand.excalidraw.png" alt="Schnitt durch eine 300 mm dicke Betonwand, innen links, außen rechts: Beton mit λ = 0,72 W/(m·K), ρ = 2300 kg/m³, c = 780 J/(kg·K), Start überall 20 °C; innen Raumluft 20 °C mit α = 8 W/(m²·K); außen Sonne 700 W/m² und Außenluft 20 °C mit α = 30 W/(m²·K); Modell in 2D als Streifen 300 mm mal 50 mm, Höhe frei gewählt, oben und unten adiabat" class="no-lightbox">
 </figure>
 
-1. **Material** `Projektmenü → Engineering Data` Beton mit λ = 0,72 W/(m·K), ρ = 2300 kg/m³, c = 780 J/(kg·K)
-2. **Geometrie** `Projektmenü → Geometry` eben (2D), Streifen 300 × 50 mm
+1. **Material** <span class="ort-label">Engineering Data</span> Beton mit λ = 0,72 W/(m·K), ρ = 2300 kg/m³, c = 780 J/(kg·K)
+2. **Geometrie** <span class="ort-label">Geometry</span> eben (2D), Streifen 300 × 50 mm
     - Die Wärme fließt nur durch die Wand, die Höhe des Streifens ändert das Ergebnis nicht
     - ANSYS braucht trotzdem eine Fläche, also muss man eine Höhe wählen: hier 50 mm
     - Auch die Dicke senkrecht zur Bildebene (**Thickness**) ist egal
-3. **Netz** `Strukturbaum Mesh` 5 mm in Richtung des Wärmestroms, über die Höhe ein Element (Bild und Schritte unten)
-4. **Startbedingung** `Strukturbaum Initial Temperature` überall 20 °C
-5. **Zeit** `Strukturbaum Analysis Settings` Dauer 4 h (14 400 s), Zeitschritt 20 s. Warum Netz und Zeitschritt zusammenpassen müssen, zeigt [Zeitschritt und Netz](../Zeitschritt.md)
-6. **Randbedingungen** `Strukturbaum Transient Thermal`
+3. **Netz** <span class="ort-label">Mesh</span> 5 mm in Richtung des Wärmestroms, über die Höhe ein Element (Bild und Schritte unten)
+4. **Startbedingung** <span class="ort-label">Initial Temperature</span> überall 20 °C
+5. **Zeit** <span class="ort-label">Analysis Settings</span> Dauer 4 h (14 400 s), Zeitschritt 20 s. Warum Netz und Zeitschritt zusammenpassen müssen, zeigt [Zeitschritt und Netz](../Zeitschritt.md)
+6. **Randbedingungen** <span class="ort-label">Transient Thermal</span>
     - innen: Raumluft 20 °C, α = 8 W/(m²·K)
     - außen: Sonne 700 W/m² (der Teil, den die Wand aufnimmt) und Außenluft 20 °C, α = 30 W/(m²·K)
     - oben und unten: adiabat
