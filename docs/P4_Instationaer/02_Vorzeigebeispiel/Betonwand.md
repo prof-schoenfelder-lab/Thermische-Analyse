@@ -12,10 +12,13 @@ ersten 4 Stunden?
 ## Gegeben
 
 <figure style="text-align:center;">
-  <img src="../../images/p4_betonwand.excalidraw.png" alt="Schnitt durch eine 300 mm dicke Betonwand, innen links, außen rechts: Beton mit λ = 0,72 W/(m·K), ρ = 2300 kg/m³, c = 780 J/(kg·K), Start überall 20 °C; innen Raumluft 20 °C mit α = 8 W/(m²·K); außen Sonne 700 W/m² und Außenluft 20 °C mit α = 30 W/(m²·K); Modell in 2D als Streifen 300 mm mal 50 mm, oben und unten adiabat" class="no-lightbox">
+  <img src="../../images/p4_betonwand.excalidraw.png" alt="Schnitt durch eine 300 mm dicke Betonwand, innen links, außen rechts: Beton mit λ = 0,72 W/(m·K), ρ = 2300 kg/m³, c = 780 J/(kg·K), Start überall 20 °C; innen Raumluft 20 °C mit α = 8 W/(m²·K); außen Sonne 700 W/m² und Außenluft 20 °C mit α = 30 W/(m²·K); Modell in 2D als Streifen 300 mm mal 50 mm, Höhe frei gewählt, oben und unten adiabat" class="no-lightbox">
 </figure>
 
-1. **Geometrie:** Wand 300 mm dick, im Modell eben (2D) als Streifen 300 × 50 mm. Die Wärme fließt nur durch die Wand, deshalb sind Höhe und Dicke senkrecht zur Bildebene (**Thickness**) egal
+1. **Geometrie:** Wand 300 mm dick, im Modell eben (2D) als Streifen 300 × 50 mm
+    - Die Wärme fließt nur durch die Wand. Die Höhe des Streifens ändert das Ergebnis deshalb nicht
+    - ANSYS braucht trotzdem eine Fläche, also muss man eine Höhe wählen: hier 50 mm
+    - Auch die Dicke senkrecht zur Bildebene (**Thickness**) ist egal
 2. **Material:** Beton mit λ = 0,72 W/(m·K), ρ = 2300 kg/m³, c = 780 J/(kg·K)
 3. **Randbedingungen:**
     - innen: Raumluft 20 °C, α = 8 W/(m²·K)
