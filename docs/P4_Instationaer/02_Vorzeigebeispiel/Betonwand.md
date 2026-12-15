@@ -87,7 +87,7 @@ Die Außenoberfläche der Wand ist im 2D-Modell die Außenkante (rechts), die In
 
 ### Temperatur der Außenoberfläche nach 1 h (3600 s) in °C
 
-<div class="numeric-question" data-answer="36.13" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="Bei Display Time 3600 s eintragen, dann Retrieve This Result; Initial Temperature Value 20 °C statt 22 °C?; Heat Flux 700 W/m² und Konvektion beide auf der Außenkante?; Time Step 20 s und 60 Elemente über die Wanddicke?">
+<div class="numeric-question" data-answer="36.13" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="Bei Display Time 3600 s eintragen, dann Retrieve This Result; Wärmeleitfähigkeit 0,72 und Wärmekapazität 780 in Engineering Data vertauscht?; Initial Temperature Value 20 °C statt 22 °C?; Heat Flux 700 W/m² und Konvektion beide auf der Außenkante?; Time Step 20 s und 60 Elemente über die Wanddicke?">
 </div>
 
 ### Temperatur der Außenoberfläche nach 4 h (14 400 s) in °C
