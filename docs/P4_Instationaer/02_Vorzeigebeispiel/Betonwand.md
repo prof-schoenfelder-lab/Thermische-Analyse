@@ -73,17 +73,21 @@ ersten 4 Stunden?
     2. Genauso ein zweites Ergebnis für die Innenkante
     3. Lösen
     4. Ergebnis anklicken: Unter dem Grafikfenster zeigt **Graph** den Verlauf und **Tabular Data** für jeden Zeitschritt Minimum und Maximum auf der Kante
-    5. Für das Bild zu einem Zeitpunkt: im `Detailfenster` bei **Display Time** die Zeit eintragen, dann `Rechtsklick → Retrieve This Result`
 
 <!-- Sollwerte aus tools/sollwerte/p4_wand.py (1D, quadratische Elemente, konsistente Wärmekapazitätsmatrix, Rückwärts-Euler, Netz 5 mm, Δt 20 s; ein Element über die Höhe gibt bei regelmäßigem Netz dieselben Werte wie viele): außen 600 s 30,507, 1800 s 34,053, 3600 s 36,128, 7200 s 37,916, 14400 s 39,358 °C; innen 14400 s 20,107 °C; stationär außen 41,98, innen 25,07 °C. Der Löser trifft die ANSYS-Werte der alten Seite (61 Elemente, Δt 15 s: 22,149 °C nach 15 s, 24,386 nach 60 s, 34,084 nach 1815 s) auf drei Nachkommastellen. ANSYS (Journal tools/ansys/p4, Felix 04.12.2026, SANSYS3): alle sieben Werte auf drei Nachkommastellen gleich, 1941 Knoten, 600 Elemente -->
 
 ## 2 · Zeitverlauf auswerten
 
-Auf beiden Kanten sind Minimum und Maximum gleich: Die Temperatur ändert sich nur über die Wanddicke.
+Die Außenoberfläche der Wand ist im 2D-Modell die Außenkante (rechts), die Innenoberfläche die Innenkante (links). Auf beiden Kanten sind Minimum und Maximum gleich: Die Temperatur ändert sich nur über die Wanddicke.
+
+!!! danger "Neu: Wert zu einer bestimmten Zeit ablesen"
+    1. Ergebnis `Temperature` einfügen, bei **Geometry** die Außenkante wählen
+    2. Im `Detailfenster` bei **Display Time** (voreingestellt `Last`) die Zeit in Sekunden eintragen: **3600**
+    3. `Rechtsklick → Retrieve This Result`
 
 ### Temperatur der Außenoberfläche nach 1 h (3600 s) in °C
 
-<div class="numeric-question" data-answer="36.13" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="In Tabular Data die Zeile mit 3600 s suchen; Initial Temperature Value 20 °C statt 22 °C?; Heat Flux 700 W/m² und Konvektion beide auf der Außenkante?; Time Step 20 s und 60 Elemente über die Wanddicke?">
+<div class="numeric-question" data-answer="36.13" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="Bei Display Time 3600 s eintragen, dann Retrieve This Result; Initial Temperature Value 20 °C statt 22 °C?; Heat Flux 700 W/m² und Konvektion beide auf der Außenkante?; Time Step 20 s und 60 Elemente über die Wanddicke?">
 </div>
 
 ### Temperatur der Außenoberfläche nach 4 h (14 400 s) in °C
