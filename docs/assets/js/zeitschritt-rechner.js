@@ -56,9 +56,9 @@
       q('.zs-tmin').textContent = de(tmin) + ' s';
       q('.zs-xmax').textContent = de(xmax) + ' mm';
       var passt = w.dt >= tmin * 0.999;
-      u.textContent = passt
-        ? 'Passt: Der Zeitschritt ' + de(w.dt) + ' s ist nicht kleiner als Δt_min = ' + de(tmin) + ' s.'
-        : 'Passt nicht: Der Zeitschritt ' + de(w.dt) + ' s ist kleiner als Δt_min = ' + de(tmin) + ' s. Zeitschritt auf mindestens ' +
+      u.innerHTML = passt
+        ? 'Passt: Der Zeitschritt ' + de(w.dt) + ' s ist nicht kleiner als Δt<sub>min</sub> = ' + de(tmin) + ' s.'
+        : 'Passt nicht: Der Zeitschritt ' + de(w.dt) + ' s ist kleiner als Δt<sub>min</sub> = ' + de(tmin) + ' s. Zeitschritt auf mindestens ' +
           de(tmin) + ' s vergrößern oder Elemente auf höchstens ' + de(xmax) + ' mm verkleinern.';
       u.className = 'zs-urteil ' + (passt ? 'zs-gut' : 'zs-schlecht');
     }
