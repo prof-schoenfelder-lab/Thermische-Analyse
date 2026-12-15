@@ -18,14 +18,14 @@ Welche der beiden Annahmen näher an der Wirklichkeit liegt, zeigt die Lösung.
   <img src="../../images/p4_betonwand_nacht.excalidraw.png" alt="Betonwand 300 mm am Ende der Nacht, stationär: innen Raumluft 20 °C mit α = 8 W/(m²·K), außen Außenluft 12 °C mit α = 30 W/(m²·K), keine Sonne" class="no-lightbox">
 </figure>
 
-1. **Geometrie:** wie im [ersten Beispiel](Betonwand.md#gegeben), Streifen 300 × 50 mm
-2. **Material:** Beton wie im ersten Beispiel
-3. **Randbedingungen:**
+1. **Material** <span class="ort-label">Engineering Data</span> Beton wie im [ersten Beispiel](Betonwand.md#gegeben)
+2. **Geometrie** <span class="ort-label">Geometry</span> wie im ersten Beispiel, Streifen 300 × 50 mm
+3. **Netz** <span class="ort-label">Mesh</span> wie bisher, 5 mm in Richtung des Wärmestroms, ein Element über die Höhe
+4. **Startbedingung** <span class="ort-label">Initial Temperature</span> das Ergebnis der stationären Rechnung der Nacht
+5. **Zeit** <span class="ort-label">Analysis Settings</span> Dauer 24 h (86 400 s), Zeitschritt 60 s
+6. **Randbedingungen** <span class="ort-label">Steady-State Thermal und Transient Thermal</span>
     - Nacht (stationäre Rechnung): innen Raumluft 20 °C, α = 8 W/(m²·K); außen Außenluft 12 °C, α = 30 W/(m²·K), keine Sonne
     - Tag (instationäre Rechnung): derselbe Tagesverlauf wie im [Beispiel davor](Betonwand_Tagesverlauf.md#gegeben)
-4. **Startbedingung:** das Ergebnis der stationären Rechnung der Nacht
-5. **Netz:** wie bisher, 5 mm in Richtung des Wärmestroms, ein Element über die Höhe
-6. **Zeit:** Dauer 24 h (86 400 s), Zeitschritt 60 s
 
 ## 1 · Die Nacht stationär rechnen
 

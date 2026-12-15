@@ -15,15 +15,15 @@ wann innen?
   <img src="../../images/p4_betonwand_tag.excalidraw.png" alt="Betonwand 300 mm wie im ersten Beispiel, Start überall 20 °C, innen Raumluft 20 °C mit α = 8 W/(m²·K); außen Sonne und Außenluft nach dem Tagesverlauf, α = 30 W/(m²·K)" class="no-lightbox">
 </figure>
 
-1. **Geometrie:** wie im [ersten Beispiel](Betonwand.md#gegeben), Streifen 300 × 50 mm
-2. **Material:** Beton wie im ersten Beispiel
-3. **Randbedingungen:**
+1. **Material** <span class="ort-label">Engineering Data</span> Beton wie im [ersten Beispiel](Betonwand.md#gegeben)
+2. **Geometrie** <span class="ort-label">Geometry</span> wie im ersten Beispiel, Streifen 300 × 50 mm
+3. **Netz** <span class="ort-label">Mesh</span> wie im ersten Beispiel, 5 mm in Richtung des Wärmestroms, ein Element über die Höhe
+4. **Startbedingung** <span class="ort-label">Initial Temperature</span> überall 20 °C
+5. **Zeit** <span class="ort-label">Analysis Settings</span> Dauer 24 h (86 400 s), Zeitschritt 60 s
+6. **Randbedingungen** <span class="ort-label">Transient Thermal</span>
     - innen: Raumluft 20 °C, α = 8 W/(m²·K)
     - außen: Sonne und Außenluft nach der Tabelle, α = 30 W/(m²·K). Zwischen den Zeilen verläuft der Wert linear (Bild in der [Theorie](../Tagesverlauf.md))
     - oben und unten: adiabat
-4. **Startbedingung:** überall 20 °C
-5. **Netz:** wie im ersten Beispiel, 5 mm in Richtung des Wärmestroms, ein Element über die Höhe
-6. **Zeit:** Dauer 24 h (86 400 s), Zeitschritt 60 s
 
 | Zeit | Sonne in W/m² | Außenluft in °C |
 |---|---|---|

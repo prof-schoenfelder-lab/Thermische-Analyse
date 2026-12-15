@@ -11,12 +11,12 @@ gleichen Tagen und zwei verschiedenen Starts.
 
 ## Gegeben
 
-1. **Geometrie:** die Betonwand aus dem [Beispiel zum Tagesverlauf](../02_Vorzeigebeispiel/Betonwand_Tagesverlauf.md#gegeben), Streifen 300 × 50 mm
-2. **Material:** Beton wie dort
-3. **Randbedingungen:** innen wie dort; außen der Tagesverlauf dreimal hintereinander (Tabelle)
-4. **Startbedingung:** zwei Rechnungen, einmal überall **20 °C** und einmal überall **12 °C**
-5. **Netz:** wie dort, 5 mm in Richtung des Wärmestroms, ein Element über die Höhe
-6. **Zeit:** Dauer 72 h (259 200 s), Zeitschritt 60 s
+1. **Material** <span class="ort-label">Engineering Data</span> Beton, die Wand aus dem [Beispiel zum Tagesverlauf](../02_Vorzeigebeispiel/Betonwand_Tagesverlauf.md#gegeben)
+2. **Geometrie** <span class="ort-label">Geometry</span> wie dort, Streifen 300 × 50 mm
+3. **Netz** <span class="ort-label">Mesh</span> wie dort, 5 mm in Richtung des Wärmestroms, ein Element über die Höhe
+4. **Startbedingung** <span class="ort-label">Initial Temperature</span> zwei Rechnungen, einmal überall **20 °C** und einmal überall **12 °C**
+5. **Zeit** <span class="ort-label">Analysis Settings</span> Dauer 72 h (259 200 s), Zeitschritt 60 s
+6. **Randbedingungen** <span class="ort-label">Transient Thermal</span> innen wie dort; außen der Tagesverlauf dreimal hintereinander (Tabelle)
 
 | Zeit | Sonne in W/m² | Außenluft in °C |
 |---|---|---|
