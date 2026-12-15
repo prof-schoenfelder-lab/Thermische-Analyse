@@ -80,3 +80,28 @@ body[data-md-color-scheme="slate"] .unterschwingen { --us-rot: #ff6a45; --us-lin
 .unterschwingen .us-regler { display: flex; align-items: center; gap: .8em; font-size: .9em; }
 .unterschwingen .us-regler input { flex: 1; accent-color: var(--kurs-accent, #009ee3); cursor: pointer; }
 .unterschwingen .us-dt { min-width: 4em; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--kurs-head, #022541); }
+
+/* Zeitschritt-Rechner (P4 Zeitschritt und Netz, Präfix zs-): Aufbau wie der α-Rechner aus P2. */
+.zs-rechner {
+  display: grid; gap: .8rem; margin: 1.2em 0 1.6em; padding: 1rem 1.1rem;
+  background: var(--kurs-surface, #fff); border: 1px solid var(--kurs-line, #e2e8ec);
+  border-radius: var(--kurs-radius-md, .6rem); color: var(--kurs-text, #2e3639);
+}
+.zs-rechner .zs-kopf { font-weight: 600; color: var(--kurs-head, #022541); }
+.zs-rechner .zs-ein { display: grid; grid-template-columns: repeat(auto-fit, minmax(9em, 1fr)); gap: .6em .9em; align-items: end; }
+.zs-rechner .zs-feld { display: grid; gap: .2em; }
+.zs-rechner label, .zs-rechner .zs-einheit, .zs-rechner .zs-kachel span { font-size: .85em; color: var(--kurs-text-2, #566166); }
+.zs-rechner .zs-eingabe { display: flex; align-items: center; gap: .4em; }
+.zs-rechner .zs-einheit { white-space: nowrap; }
+.zs-rechner input {
+  width: 100%; min-width: 0; padding: .3em .5em; font: inherit; font-variant-numeric: tabular-nums;
+  color: inherit; background: var(--kurs-surface, #fff); border: 1px solid var(--kurs-line-2, #cdd6dc); border-radius: .35rem;
+}
+.zs-rechner input:focus-visible { outline: 2px solid var(--kurs-accent, #009ee3); outline-offset: 1px; }
+.zs-rechner input[aria-invalid="true"] { border-color: #e53009; }
+.zs-rechner .zs-kacheln { display: grid; grid-template-columns: repeat(auto-fit, minmax(13em, 1fr)); gap: .5em; }
+.zs-rechner .zs-kachel { display: grid; gap: .1em; padding: .4em .7em; background: var(--kurs-panel, #f2f6f9); border-radius: .4rem; }
+.zs-rechner .zs-kachel b { font-size: 1.1em; font-variant-numeric: tabular-nums; color: var(--kurs-head, #022541); }
+.zs-rechner .zs-urteil { margin: 0; font-weight: 600; }
+.zs-rechner .zs-gut { color: #00964e; }
+.zs-rechner .zs-schlecht { color: #e53009; }

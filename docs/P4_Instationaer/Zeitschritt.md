@@ -5,8 +5,10 @@ title: Zeitschritt und Netz
 # Zeitschritt und Netz: Was zusammenpassen muss
 
 Bei einer instationären Rechnung reicht es nicht, Netz und Zeitschritt einzeln
-fein zu wählen. Ein **zu kleiner** Zeitschritt auf einem **zu groben** Netz
-liefert Temperaturen, die es nicht geben kann.
+fein zu wählen: Beide müssen zueinander passen. Ist der Zeitschritt **zu klein
+für das Netz** (oder, dasselbe von der anderen Seite, das Netz **zu grob für
+den Zeitschritt**), liefert die Rechnung Temperaturen, die es nicht geben kann.
+Der umgekehrte Fall, ein feines Netz mit großem Zeitschritt, schwingt nicht.
 
 ## Das Beispiel: die Außenseite der Betonwand
 
@@ -39,7 +41,7 @@ Balken kürzer als der graue, ist der Zeitschritt zu klein für das Netz.
 <div class="unterschwingen"></div>
 
 - **Wirklich:** In einem kurzen Zeitschritt dringt die Wärme nur ein kleines Stück ein (roter Balken). Dahinter ist die Wand noch 20 °C warm
-- **Das Element kann nur eine Parabel:** Mit Mittelknoten hat es drei Knoten, dazwischen verläuft die Temperatur als Parabel. Einen Verlauf „1 mm steil, 14 mm flach“ gibt es darin nicht
+- **Das Element kann nur eine Parabel:** Die roten Punkte sind die Knoten, an ihnen rechnet ANSYS die Temperatur aus. Mit Mittelknoten hat ein Element in dieser Richtung drei davon (links, Mitte, rechts), dazwischen verläuft die Temperatur als Parabel. Einen Verlauf „1 mm steil, 14 mm flach“ gibt es darin nicht
 - **Die Parabel hängt durch:** Sie muss am Rand hoch sein und darf trotzdem nur die wenige Wärme enthalten, die bisher angekommen ist. Das geht nur, wenn sie dahinter unter 20 °C fällt
 - **Großer Zeitschritt:** Die Wärme reicht über einen großen Teil des Elements. Diesen flachen Verlauf trifft die Parabel, nichts hängt durch
 
@@ -69,6 +71,8 @@ $$
 Der Zeitschritt sollte also **nicht kleiner** sein als $\Delta t_\mathrm{min}$. Das
 ist ein Richtwert: Knapp darunter passiert noch nichts, weit darunter schwingt
 die Lösung. Wer kleinere Zeitschritte braucht, verfeinert zuerst das Netz.
+
+<div class="zs-rechner"></div>
 
 ## Vorgehen
 

@@ -33,7 +33,7 @@
       '<text class="us-t20" x="' + (X0 - 8) + '" text-anchor="end">20 °C</text>' +
       '<text class="us-tmax" x="' + (X0 - 8) + '" y="' + (YO + 18) + '" text-anchor="end"></text>' +
       '<line class="us-tick" x1="' + (X0 - 5) + '" x2="' + X0 + '" y1="' + (YO + 14) + '" y2="' + (YO + 14) + '"/>' +
-      '<path class="us-wahr us-k"/><path class="us-netz us-k"/><g class="us-knoten"></g>' +
+      '<path class="us-wahr us-k"/><path class="us-netz us-k"/><g class="us-knoten us-kk"></g>' +
       [80, 115, 150].map(function (y) {
         return '<path class="us-sonne" d="M' + (X1 + 44) + ' ' + y + 'L' + (X1 + 8) + ' ' + y + 'm8 -5l-8 5l8 5"/>';
       }).join('') +
@@ -41,6 +41,7 @@
       '<text class="us-sonne-t" x="' + (X1 + 52) + '" y="127">700 W/m²</text>' +
       '<path class="us-wahr" d="M' + (X1 + 14) + ' 190h26"/><text x="' + (X1 + 46) + '" y="194">wirklich</text>' +
       '<path class="us-netz" d="M' + (X1 + 14) + ' 212h26"/><text class="us-legende" x="' + (X1 + 46) + '" y="216"></text>' +
+      '<g class="us-knoten"><circle cx="' + (X1 + 27) + '" cy="234" r="4.5"/></g><text x="' + (X1 + 46) + '" y="238">Knoten</text>' +
       // die Regel als Balken im Maßstab der Achse darüber, beide beginnen an der Außenfläche
       '<rect class="us-b-el" y="' + (YB1 - 9) + '" height="14"/>' +
       '<text class="us-b-el-t" y="' + (YB1 + 3) + '" text-anchor="end"></text>' +
@@ -83,7 +84,7 @@
       q('.us-elemente').innerHTML = el;
       q('path.us-wahr.us-k').setAttribute('d', pfad(fein.map(function (Tf, j) { return [X(XA + 0.5 * j), Y(Tf)]; })));
       q('path.us-netz.us-k').setAttribute('d', pfad(netz));
-      q('.us-knoten').innerHTML = kn.map(function (Tk, j) {
+      q('.us-kk').innerHTML = kn.map(function (Tk, j) {
         return '<circle cx="' + X(XA + h / 2 * j) + '" cy="' + Y(Tk) + '" r="' + (h < 10 ? 3.5 : 4.5) + '"/>';
       }).join('');
       q('.us-legende').textContent = 'Netz ' + h + ' mm';
