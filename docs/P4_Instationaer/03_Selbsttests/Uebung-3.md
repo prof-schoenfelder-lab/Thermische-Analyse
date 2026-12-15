@@ -15,7 +15,9 @@ gleichen Tagen und zwei verschiedenen Starts.
 2. **Geometrie** <span class="ort-label">Geometry</span> wie dort, Streifen 300 × 50 mm
 3. **Netz** <span class="ort-label">Mesh</span> wie dort, 5 mm in Richtung des Wärmestroms, ein Element über die Höhe
 4. **Startbedingung** <span class="ort-label">Initial Temperature</span> zwei Rechnungen, einmal überall **20 °C** und einmal überall **12 °C**
-5. **Zeit** <span class="ort-label">Analysis Settings</span> Dauer 72 h (259 200 s), Zeitschritt 60 s
+5. **Zeit** <span class="ort-label">Analysis Settings</span>
+    - `Step End Time` (Dauer): 72 h (259 200 s)
+    - `Time Step` (Zeitschritt): 60 s
 6. **Randbedingungen** <span class="ort-label">Transient Thermal</span> innen wie dort; außen der Tagesverlauf dreimal hintereinander (Tabelle)
 
 | Zeit | Sonne in W/m² | Außenluft in °C |

@@ -22,7 +22,10 @@ ersten 4 Stunden?
     - Auch die Dicke senkrecht zur Bildebene (**Thickness**) ist egal
 3. **Netz** <span class="ort-label">Mesh</span> 5 mm in Richtung des Wärmestroms, über die Höhe ein Element (Bild und Schritte unten)
 4. **Startbedingung** <span class="ort-label">Initial Temperature</span> überall 20 °C
-5. **Zeit** <span class="ort-label">Analysis Settings</span> Dauer 4 h (14 400 s), Zeitschritt 20 s. Warum Netz und Zeitschritt zusammenpassen müssen, zeigt [Zeitschritt und Netz](../Zeitschritt.md)
+5. **Zeit** <span class="ort-label">Analysis Settings</span>
+    - `Step End Time` (Dauer): 4 h (14 400 s)
+    - `Time Step` (Zeitschritt): 20 s
+    - Warum Netz und Zeitschritt zusammenpassen müssen, zeigt [Zeitschritt und Netz](../Zeitschritt.md)
 6. **Randbedingungen** <span class="ort-label">Transient Thermal</span>
     - innen: Raumluft 20 °C, α = 8 W/(m²·K)
     - außen: Sonne 700 W/m² (der Teil, den die Wand aufnimmt) und Außenluft 20 °C, α = 30 W/(m²·K)

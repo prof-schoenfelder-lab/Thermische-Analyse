@@ -18,7 +18,9 @@ die Rohre. Wie lange dauert es, bis der Boden warm ist?
 2. **Geometrie** <span class="ort-label">Geometry</span> eben (2D) mit Symmetrie, halbes Rohr und halber Rohrabstand. Estrich 75 × 65 mm, Rohr Ø 16 mm, Mitte 20 mm über der Dämmung
 3. **Netz** <span class="ort-label">Mesh</span> global 2 mm (in Mechanical 0,002 m)
 4. **Startbedingung** <span class="ort-label">Initial Temperature</span> überall 20 °C
-5. **Zeit** <span class="ort-label">Analysis Settings</span> Dauer 4 h (14 400 s), Zeitschritt **30 s**
+5. **Zeit** <span class="ort-label">Analysis Settings</span>
+    - `Step End Time` (Dauer): 4 h (14 400 s)
+    - `Time Step` (Zeitschritt): **30 s**
 6. **Randbedingungen** <span class="ort-label">Transient Thermal</span>
     - Rohr: Wasser 35 °C, α = 1000 W/(m²·K)
     - oben: Raumluft 20 °C, α = 10,8 W/(m²·K)

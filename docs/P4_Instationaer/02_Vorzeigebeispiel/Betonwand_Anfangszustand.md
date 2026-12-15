@@ -22,7 +22,9 @@ Welche der beiden Annahmen näher an der Wirklichkeit liegt, zeigt die Lösung.
 2. **Geometrie** <span class="ort-label">Geometry</span> wie im ersten Beispiel, Streifen 300 × 50 mm
 3. **Netz** <span class="ort-label">Mesh</span> wie bisher, 5 mm in Richtung des Wärmestroms, ein Element über die Höhe
 4. **Startbedingung** <span class="ort-label">Initial Temperature</span> das Ergebnis der stationären Rechnung der Nacht
-5. **Zeit** <span class="ort-label">Analysis Settings</span> Dauer 24 h (86 400 s), Zeitschritt 60 s
+5. **Zeit** <span class="ort-label">Analysis Settings</span>
+    - `Step End Time` (Dauer): 24 h (86 400 s)
+    - `Time Step` (Zeitschritt): 60 s
 6. **Randbedingungen** <span class="ort-label">Steady-State Thermal und Transient Thermal</span>
     - Nacht (stationäre Rechnung): innen Raumluft 20 °C, α = 8 W/(m²·K); außen Außenluft 12 °C, α = 30 W/(m²·K), keine Sonne
     - Tag (instationäre Rechnung): derselbe Tagesverlauf wie im [Beispiel davor](Betonwand_Tagesverlauf.md#gegeben)

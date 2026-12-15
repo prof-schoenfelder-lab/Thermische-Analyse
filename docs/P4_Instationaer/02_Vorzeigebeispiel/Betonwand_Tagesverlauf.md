@@ -19,7 +19,9 @@ wann innen?
 2. **Geometrie** <span class="ort-label">Geometry</span> wie im ersten Beispiel, Streifen 300 × 50 mm
 3. **Netz** <span class="ort-label">Mesh</span> wie im ersten Beispiel, 5 mm in Richtung des Wärmestroms, ein Element über die Höhe
 4. **Startbedingung** <span class="ort-label">Initial Temperature</span> überall 20 °C
-5. **Zeit** <span class="ort-label">Analysis Settings</span> Dauer 24 h (86 400 s), Zeitschritt 60 s
+5. **Zeit** <span class="ort-label">Analysis Settings</span>
+    - `Step End Time` (Dauer): 24 h (86 400 s)
+    - `Time Step` (Zeitschritt): 60 s
 6. **Randbedingungen** <span class="ort-label">Transient Thermal</span>
     - innen: Raumluft 20 °C, α = 8 W/(m²·K)
     - außen: Sonne und Außenluft nach der Tabelle, α = 30 W/(m²·K). Zwischen den Zeilen verläuft der Wert linear (Bild in der [Theorie](../Tagesverlauf.md))
