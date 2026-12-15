@@ -20,6 +20,7 @@ die Rohre. Wie lange dauert es, bis der Boden warm ist?
 4. **Startbedingung** <span class="ort-label">Initial Temperature</span> überall 20 °C
 5. **Zeit** <span class="ort-label">Analysis Settings</span>
     - `Step End Time` (Dauer): 4 h (14 400 s)
+    - `Auto Time Stepping`: Off (fester Zeitschritt)
     - `Time Step` (Zeitschritt): **30 s**
 6. **Randbedingungen** <span class="ort-label">Transient Thermal</span>
     - Rohr: Wasser 35 °C, α = 1000 W/(m²·K)

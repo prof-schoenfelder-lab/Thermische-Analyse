@@ -21,6 +21,7 @@ wann innen?
 4. **Startbedingung** <span class="ort-label">Initial Temperature</span> überall 20 °C
 5. **Zeit** <span class="ort-label">Analysis Settings</span>
     - `Step End Time` (Dauer): 24 h (86 400 s)
+    - `Auto Time Stepping`: Off (fester Zeitschritt)
     - `Time Step` (Zeitschritt): 60 s
 6. **Randbedingungen** <span class="ort-label">Transient Thermal</span>
     - innen: Raumluft 20 °C, α = 8 W/(m²·K)

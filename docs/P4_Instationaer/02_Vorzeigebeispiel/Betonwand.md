@@ -24,6 +24,7 @@ ersten 4 Stunden?
 4. **Startbedingung** <span class="ort-label">Initial Temperature</span> überall 20 °C
 5. **Zeit** <span class="ort-label">Analysis Settings</span>
     - `Step End Time` (Dauer): 4 h (14 400 s)
+    - `Auto Time Stepping`: Off (fester Zeitschritt)
     - `Time Step` (Zeitschritt): 20 s
     - Warum Netz und Zeitschritt zusammenpassen müssen, zeigt [Zeitschritt und Netz](../Zeitschritt.md)
 6. **Randbedingungen** <span class="ort-label">Transient Thermal</span>
