@@ -33,18 +33,16 @@ hinter der Außenfläche, deshalb zeigen die folgenden Bilder nur die äußeren
 
 ## Warum das Element schwingt
 
-Die Grafik zeigt die äußeren 30 mm der Wand nach zehn Zeitschritten. Ändern
-Sie Elementgröße und Zeitschritt.
-Die zwei Balken unter dem Diagramm sind die Regel von unten: Ist der rote
-Balken kürzer als der graue, ist der Zeitschritt zu klein für das Netz.
+Schritt für Schritt am äußersten Element des groben Netzes:
+
+<div class="bilanzschritte"></div>
+
+Zum Ausprobieren: die äußeren 30 mm der Wand nach zehn Zeitschritten. Ändern
+Sie Elementgröße und Zeitschritt. Die zwei Balken unter dem Diagramm sind die
+Regel von unten: Ist der rote Balken kürzer als der graue, ist der Zeitschritt
+zu klein für das Netz.
 
 <div class="unterschwingen"></div>
-
-- **Wirklich:** In einem kurzen Zeitschritt dringt die Wärme nur ein kleines Stück ein (roter Balken). Dahinter ist die Wand noch 20 °C warm
-- **Das Element kann nur eine Parabel:** Die roten Punkte sind die Knoten, an ihnen rechnet ANSYS die Temperatur aus. Mit Mittelknoten hat ein Element in dieser Richtung drei davon (links, Mitte, rechts), dazwischen verläuft die Temperatur als Parabel. Einen Verlauf „1 mm steil, 14 mm flach“ gibt es darin nicht
-- **Jeder Knoten hat seine eigene Wärmebilanz:** Sie gilt nicht für den Punkt allein, sondern für das Stück Parabel um ihn herum. Am Randknoten kommt die Sonne an, er steigt
-- **Die Parabel hängt durch:** Am Mittelknoten ist noch keine Wärme angekommen. Seine Bilanz verlangt deshalb: Das Stück um ihn herum bleibt im Mittel bei 20 °C. Die Parabel steigt aber zum heißen Randknoten hin schon an. Damit das Mittel trotzdem stimmt, muss der Mittelknoten selbst unter 20 °C fallen
-- **Großer Zeitschritt:** Die Wärme reicht über einen großen Teil des Elements. Diesen flachen Verlauf trifft die Parabel, nichts hängt durch
 
 ## Die Regel
 

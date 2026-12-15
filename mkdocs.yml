@@ -109,6 +109,7 @@ extra_javascript:
       - "assets/js/wandverlauf.js"
       - "assets/js/unterschwingen-daten.js"
       - "assets/js/unterschwingen.js"
+      - "assets/js/bilanz-schritte.js"
       - "assets/js/zeitschritt-rechner.js"
       - "assets/js/alpha-rechner.js"
       - "assets/js/wandschnitt-loeser.js"

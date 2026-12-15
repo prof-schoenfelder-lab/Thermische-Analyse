@@ -35,8 +35,17 @@ if __name__ == "__main__":
             zeile.append([[round(float(v), 3) for v in g[t][-k:]] for t in zeiten(dt)])
             print(f"h {h:2d} mm  dt {dt:6.1f} s  kleinster Knoten in zehn Schritten {min(min(z) for z in zeile[-1]):.3f}")
         daten["grob"].append(zeile)
+    # Schrittbild „Warum das Element schwingt“: äußerstes Element 15 mm nach EINEM Zeitschritt, klein (0,6 s) und groß (140 s)
+    grob = pw.Wand([(0.3, *pw.BETON, 0.015)])
+    for name, dt in (("klein", 0.6), ("gross", 140.0)):
+        g = grob.instationaer(20.0, dt, dt, *pw.RB_BETON)[0]["ende"]
+        f = fein.instationaer(20.0, dt / 100, dt, *pw.RB_BETON)[0]["ende"]
+        daten[name] = {"dt": dt, "knoten": [round(float(v), 4) for v in g[-3:]],          # 285; 292,5; 300 mm
+                       "fein": [round(float(v), 4) for v in f[-301::5]]}                  # alle 0,25 mm
+        print(name, daten[name]["knoten"], "wirklich außen", daten[name]["fein"][-1])
     with open(ZIEL, "w", encoding="utf-8") as fh:
         fh.write("// Erzeugt von tools/sollwerte/p4_unterschwingen_daten.py, nicht von Hand ändern.\n"
                  "// Betonwand 300 mm, Start 20 °C, außen Sonne 700 W/m², äußere 30 mm: grob[Größe][Zeitschritt][Schritt] = Knoten,\n"
                  "// fein[Zeitschritt][Schritt] = sehr feines Netz alle 0,5 mm; h in mm, dt in s, a in m²/s.\n"
+                 "// klein, gross: äußerstes Element 15 mm nach einem Zeitschritt (Knoten und feines Netz alle 0,25 mm).\n"
                  "window.UNTERSCHWINGEN = " + json.dumps(daten, separators=(",", ":")) + ";\n")
