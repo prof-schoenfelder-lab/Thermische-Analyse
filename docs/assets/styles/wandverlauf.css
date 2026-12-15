@@ -64,6 +64,9 @@ body[data-md-color-scheme="slate"] .unterschwingen { --us-rot: #ff6a45; --us-lin
 .unterschwingen .us-unter-t { fill: var(--us-rot); font-weight: 600; }
 .unterschwingen .us-b-el { fill: var(--us-linie); opacity: .45; }
 .unterschwingen .us-b-tiefe { fill: var(--us-rot); }
+.unterschwingen .us-blink { animation: us-blink .7s ease-out; }
+@keyframes us-blink { 0% { stroke: var(--kurs-accent, #009ee3); stroke-width: 7; } 100% { stroke: var(--kurs-accent, #009ee3); stroke-width: 0; } }
+@media (prefers-reduced-motion: reduce) { .unterschwingen .us-blink { animation: none; } }
 .unterschwingen .us-b-el-t { font-weight: 600; }
 .unterschwingen .us-b-tiefe-t, .unterschwingen .us-b-rest, .unterschwingen .us-sonne-t { fill: var(--us-rot); font-weight: 600; }
 .unterschwingen text.us-innen { fill: #fff; }
@@ -137,6 +140,8 @@ body[data-md-color-scheme="slate"] .bilanzschritte { --bs-rot: #ff6a45; --bs-bla
 .bilanzschritte .bs-text { margin: 0; min-height: 4.6em; }
 .bilanzschritte .bs-leiste { display: flex; align-items: center; justify-content: space-between; gap: .8em; }
 .bilanzschritte .bs-stand { font-size: .9em; font-variant-numeric: tabular-nums; }
+.bilanzschritte .bs-mitte { display: flex; align-items: center; gap: .8em; }
+.bilanzschritte button.bs-nochmal { padding: .15em .7em; font-size: .85em; color: var(--kurs-text, #2e3639); background: var(--kurs-surface, #fff); border: 1px solid var(--kurs-line, #e2e8ec); }
 .bilanzschritte button {
   min-width: 6.5em; padding: .35em .9em; border: 0; border-radius: .4rem; cursor: pointer; font: inherit; font-weight: 600;
   color: #fff; background: var(--kurs-accent, #009ee3);

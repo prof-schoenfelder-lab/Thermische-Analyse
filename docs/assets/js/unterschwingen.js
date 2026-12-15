@@ -1,6 +1,7 @@
 // Unterschwingen (P4, Zeitschritt und Netz): Warum ein zu großes Element schwingt. Gezeigt sind die äußeren 30 mm der
 // Betonwand nach zehn Zeitschritten: dunkel der wirkliche Verlauf (sehr feines Netz), rot die Parabeln des
-// gewählten Netzes. Regler für Elementgröße und Zeitschritt (Felix 15.12.2026: kein Abspielen, es geht um den Zusammenhang). Darunter die Regel
+// gewählten Netzes. Regler für Elementgröße und Zeitschritt (Felix 15.12.2026: kein Abspielen, es geht um den Zusammenhang;
+// beim Verstellen gleitet das Bild in den neuen Stand, und der geänderte Balken blinkt kurz). Darunter die Regel
 // als Balkenvergleich: Elementgröße Δx gegen Eindringtiefe √(4·a·Δt).
 // Daten aus unterschwingen-daten.js (tools/sollwerte/p4_unterschwingen_daten.py). Einbinden: <div class="unterschwingen"></div>
 (function () {
@@ -67,13 +68,12 @@
       var letzte = D.grob[ih][it][D.n - 1], R = Math.max(D.fein[it][D.n - 1][60], letzte[letzte.length - 1]) - 20;
       var y20 = YU - 50;                                           // 20 °C liegt 50 px über der Achse
       function Y(T) { return y20 - (T - 20) / R * (y20 - YO - 14); }
-      var netz = [], tief = 99, e, s, T;
-      for (e = 0; e < ne; e++) {
-        for (s = 0; s <= 1.0001; s += 0.05) {
-          T = kn[2 * e] * (1 - s) * (1 - 2 * s) + kn[2 * e + 1] * 4 * s * (1 - s) + kn[2 * e + 2] * s * (2 * s - 1);
-          tief = Math.min(tief, T);
-          netz.push([X(XA + h * (e + s)), Y(T)]);
-        }
+      var netzY = [], tief = 99, e, s, T, j;                      // rote Kurve auf festem Raster (0,25 mm), damit sie gleiten kann
+      for (j = 0; j <= 120; j++) {
+        e = Math.min(ne - 1, Math.floor(j * 0.25 / h + 1e-9)); s = (j * 0.25 - e * h) / h;
+        T = kn[2 * e] * (1 - s) * (1 - 2 * s) + kn[2 * e + 1] * 4 * s * (1 - s) + kn[2 * e + 2] * s * (2 * s - 1);
+        tief = Math.min(tief, T);
+        netzY.push(Y(T));
       }
       q('.us-unter').setAttribute('y', y20); q('.us-unter').setAttribute('height', YU - y20);
       q('.us-null').setAttribute('y1', y20); q('.us-null').setAttribute('y2', y20);
@@ -82,19 +82,12 @@
       var el = '';
       for (e = 0; e <= ne; e++) el += '<line class="us-element" x1="' + X(XA + e * h) + '" y1="' + YO + '" x2="' + X(XA + e * h) + '" y2="' + YU + '"/>';
       q('.us-elemente').innerHTML = el;
-      q('path.us-wahr.us-k').setAttribute('d', pfad(fein.map(function (Tf, j) { return [X(XA + 0.5 * j), Y(Tf)]; })));
-      q('path.us-netz.us-k').setAttribute('d', pfad(netz));
-      q('.us-kk').innerHTML = kn.map(function (Tk, j) {
-        return '<circle cx="' + X(XA + h / 2 * j) + '" cy="' + Y(Tk) + '" r="' + (h < 10 ? 3.5 : 4.5) + '"/>';
-      }).join('');
       q('.us-legende').textContent = 'Netz ' + h + ' mm';
 
       // die Regel: Eindringtiefe je Zeitschritt gegen Elementgröße
       var tiefe = Math.sqrt(4 * D.a * dt) * 1000, dtmin = h * h * 1e-6 / (4 * D.a), ok = tiefe >= h * 0.999;
       var xe = X(XE - h), xt = X(Math.max(XA, XE - tiefe));
-      q('.us-b-el').setAttribute('x', xe); q('.us-b-el').setAttribute('width', X1 - xe);
       setzen(q('.us-b-el-t'), xe, 170); q('.us-b-el-t').textContent = 'Element Δx = ' + h + ' mm';
-      q('.us-b-tiefe').setAttribute('x', xt); q('.us-b-tiefe').setAttribute('width', Math.max(2, X1 - xt));
       setzen(q('.us-b-tiefe-t'), xt, 340);
       q('.us-b-tiefe-t').textContent = 'Wärme dringt je Zeitschritt √(4·a·Δt) = ' + zahl(tiefe) + ' mm ein';
       q('.us-b-rest').textContent = tiefe > 30 ? 'reicht weiter' : '';
@@ -106,6 +99,36 @@
       q('.us-w2').textContent = schwingt ? 'tiefster Wert im Netz ' + komma(tief, 2) + ' °C: schwingt' : 'nichts unter 20 °C';
       q('.us-w2').className = 'us-w2 ' + (schwingt ? 'us-schlecht' : 'us-gut');
       q('.us-zh').textContent = h + ' mm'; q('.us-zt').textContent = zahl(dt) + ' s';
+
+      // Kurven und Balken gleiten vom alten in den neuen Stand
+      var ziel = { netz: netzY, fein: fein.map(Y), bal: [xe, xt] }, von = stand || ziel, id = ++lauf, t0 = null, DAUER = 450;
+      function malen(u) {
+        function m(a, b) { return a + (b - a) * u; }
+        var ny = ziel.netz.map(function (y, i) { return m(von.netz[i], y); });
+        var a = m(von.bal[0], xe), b = m(von.bal[1], xt);
+        q('path.us-wahr.us-k').setAttribute('d', pfad(ziel.fein.map(function (y, i) { return [X(XA + 0.5 * i), m(von.fein[i], y)]; })));
+        q('path.us-netz.us-k').setAttribute('d', pfad(ny.map(function (y, i) { return [X(XA + 0.25 * i), y]; })));
+        q('.us-kk').innerHTML = kn.map(function (Tk, i) {          // Knoten des neuen Netzes, sie fahren mit der Kurve mit
+          return '<circle cx="' + X(XA + h / 2 * i) + '" cy="' + ny[Math.round(h * 2 * i)].toFixed(1) + '" r="' + (h < 10 ? 3.5 : 4.5) + '"/>';
+        }).join('');
+        q('.us-b-el').setAttribute('x', a); q('.us-b-el').setAttribute('width', X1 - a);
+        q('.us-b-tiefe').setAttribute('x', b); q('.us-b-tiefe').setAttribute('width', Math.max(2, X1 - b));
+        stand = { netz: ny, fein: ziel.fein.map(function (y, i) { return m(von.fein[i], y); }), bal: [a, b] };
+      }
+      if (ruhig || von === ziel) { malen(1); return; }
+      function tick(t) {
+        if (id !== lauf) return;
+        if (t0 === null) t0 = t;
+        var v = Math.min(1, (t - t0) / DAUER);
+        malen(1 - (1 - v) * (1 - v));
+        if (v < 1) window.requestAnimationFrame(tick); else lauf++;
+      }
+      window.requestAnimationFrame(tick);
+      window.setTimeout(function () { if (id === lauf) { lauf++; malen(1); } }, DAUER + 400);   // Tab im Hintergrund: fertiges Bild
+    }
+    var stand = null, lauf = 0, ruhig = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function blinken(sel) {                                        // zeigt, welcher Balken sich durch den Regler ändert
+      var b = q(sel); b.classList.remove('us-blink'); void b.getBoundingClientRect(); b.classList.add('us-blink');
     }
     // Beschriftung links neben dem Balken; ist dort kein Platz, weiß in den Balken
     function setzen(t, x, platz) {
@@ -113,8 +136,8 @@
       t.setAttribute('x', innen ? x + 8 : x - 8); t.setAttribute('text-anchor', innen ? 'start' : 'end');
       t.classList.toggle('us-innen', innen);
     }
-    rh.addEventListener('input', zeigen);
-    rt.addEventListener('input', zeigen);
+    rh.addEventListener('input', function () { zeigen(); blinken('.us-b-el'); });
+    rt.addEventListener('input', function () { zeigen(); blinken('.us-b-tiefe'); });
     zeigen();
   }
 
