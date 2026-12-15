@@ -62,14 +62,19 @@ body[data-md-color-scheme="slate"] .unterschwingen { --us-rot: #ff6a45; --us-lin
 .unterschwingen .us-null { stroke: var(--us-wahr); stroke-width: 1.2; stroke-dasharray: 6 5; }
 .unterschwingen .us-unter { fill: var(--us-rot); opacity: .1; }
 .unterschwingen .us-unter-t { fill: var(--us-rot); font-weight: 600; }
-.unterschwingen .us-b-el { fill: var(--us-linie); opacity: .45; }
-.unterschwingen .us-b-tiefe { fill: var(--us-rot); }
-.unterschwingen .us-blink { animation: us-blink .7s ease-out; }
-@keyframes us-blink { 0% { stroke: var(--kurs-accent, #009ee3); stroke-width: 7; } 100% { stroke: var(--kurs-accent, #009ee3); stroke-width: 0; } }
-@media (prefers-reduced-motion: reduce) { .unterschwingen .us-blink { animation: none; } }
+.unterschwingen .us-streifen { fill: var(--us-rot); opacity: .13; }
+.unterschwingen .us-b-tiefe { stroke: var(--us-rot); stroke-width: 4; }
+.unterschwingen .us-b-tiefe-t, .unterschwingen .us-sonne-t { fill: var(--us-rot); font-weight: 600; }
+.unterschwingen .us-aussen { fill: none; stroke-width: 3; }
+.unterschwingen .us-b-el { stroke-width: 4; }
+.unterschwingen .us-el-gut { stroke: var(--us-gut); }
+.unterschwingen .us-el-schlecht { stroke: var(--us-rot); }
 .unterschwingen .us-b-el-t { font-weight: 600; }
-.unterschwingen .us-b-tiefe-t, .unterschwingen .us-b-rest, .unterschwingen .us-sonne-t { fill: var(--us-rot); font-weight: 600; }
-.unterschwingen text.us-innen { fill: #fff; }
+.unterschwingen text.us-f-gut { fill: var(--us-gut); }
+.unterschwingen text.us-f-schlecht { fill: var(--us-rot); }
+.unterschwingen .us-blink { animation: us-blink .7s ease-out; }
+@keyframes us-blink { 0% { stroke: var(--kurs-accent, #009ee3); stroke-width: 9; } 100% { stroke: var(--kurs-accent, #009ee3); stroke-width: 0; } }
+@media (prefers-reduced-motion: reduce) { .unterschwingen .us-blink { animation: none; } }
 .unterschwingen .us-formel { margin: 0; text-align: center; font-variant-numeric: tabular-nums; }
 .unterschwingen .us-name { min-width: 8.5em; }
 .unterschwingen .us-zahl { min-width: 5em; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--kurs-head, #022541); }

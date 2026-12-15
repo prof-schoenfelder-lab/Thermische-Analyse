@@ -1,13 +1,15 @@
 // Unterschwingen (P4, Zeitschritt und Netz): Warum ein zu großes Element schwingt. Gezeigt sind die äußeren 30 mm der
 // Betonwand nach zehn Zeitschritten: dunkel der wirkliche Verlauf (sehr feines Netz), rot die Parabeln des
-// gewählten Netzes. Regler für Elementgröße und Zeitschritt (Felix 15.12.2026: kein Abspielen, es geht um den Zusammenhang;
+// gewählten Netzes. Im Diagramm selbst steht die Regel (Felix 15.12.2026): getönter Streifen = so weit dringt die Wärme in einem
+// Zeitschritt ein, √(4·a·Δt); das äußerste Element ist grün umrandet, wenn der Streifen es ganz überdeckt, sonst rot.
+// Regler für Elementgröße und Zeitschritt (Felix 15.12.2026: kein Abspielen, es geht um den Zusammenhang;
 // beim Verstellen gleitet das Bild in den neuen Stand, und der geänderte Balken blinkt kurz). Darunter die Regel
-// als Balkenvergleich: Elementgröße Δx gegen Eindringtiefe √(4·a·Δt).
+// als Formelzeile mit Zahlen.
 // Daten aus unterschwingen-daten.js (tools/sollwerte/p4_unterschwingen_daten.py). Einbinden: <div class="unterschwingen"></div>
 (function () {
   'use strict';
 
-  var X0 = 70, X1 = 600, YO = 34, YU = 240, XA = 270, XE = 300, YB1 = 284, YB2 = 312;
+  var X0 = 70, X1 = 600, YO = 34, YU = 240, XA = 270, XE = 300, YS = YO - 7, YE = YU + 30;
 
   function komma(v, n) { return v.toFixed(n).replace('.', ','); }
   function zahl(v) { return komma(v, v < 10 ? 1 : 0); }
@@ -18,10 +20,11 @@
     var D = window.UNTERSCHWINGEN;
     if (!D) { box.textContent = 'Die Daten der Grafik fehlen.'; return; }
     box.innerHTML =
-      '<svg viewBox="0 0 720 336" role="img" aria-label="Äußere 30 mm der Betonwand nach zehn Zeitschritten. ' +
+      '<svg viewBox="0 0 720 296" role="img" aria-label="Äußere 30 mm der Betonwand nach zehn Zeitschritten. ' +
       'Ist die Eindringtiefe der Wärme je Zeitschritt viel kleiner als das Element, kann das Element den steilen ' +
       'Verlauf nur als Parabel darstellen, und die hängt unter 20 Grad durch. Ist die Eindringtiefe mindestens so ' +
       'groß wie das Element, passt die Parabel.">' +
+      '<rect class="us-streifen" y="' + YO + '" height="' + (YU - YO) + '"/>' +
       '<rect class="us-unter" x="' + X0 + '" width="' + (X1 - X0) + '"/>' +
       '<text class="us-unter-t" x="' + (X0 + 10) + '" y="' + (YU - 9) + '">unter 20 °C: unmöglich</text>' +
       '<g class="us-elemente"></g>' +
@@ -43,12 +46,12 @@
       '<path class="us-wahr" d="M' + (X1 + 14) + ' 190h26"/><text x="' + (X1 + 46) + '" y="194">wirklich</text>' +
       '<path class="us-netz" d="M' + (X1 + 14) + ' 212h26"/><text class="us-legende" x="' + (X1 + 46) + '" y="216"></text>' +
       '<g class="us-knoten"><circle cx="' + (X1 + 27) + '" cy="234" r="4.5"/></g><text x="' + (X1 + 46) + '" y="238">Knoten</text>' +
-      // die Regel als Balken im Maßstab der Achse darüber, beide beginnen an der Außenfläche
-      '<rect class="us-b-el" y="' + (YB1 - 9) + '" height="14"/>' +
-      '<text class="us-b-el-t" y="' + (YB1 + 3) + '" text-anchor="end"></text>' +
-      '<rect class="us-b-tiefe" y="' + (YB2 - 9) + '" height="14"/>' +
-      '<text class="us-b-tiefe-t" y="' + (YB2 + 3) + '" text-anchor="end"></text>' +
-      '<text class="us-b-rest" x="' + (X1 + 8) + '" y="' + (YB2 + 3) + '"></text>' +
+      // die Regel im Diagramm: Streifen der Eindringtiefe (oben beschriftet) und das äußerste Element (unten beschriftet)
+      '<rect class="us-aussen" y="' + YO + '" height="' + (YU - YO) + '"/>' +
+      '<line class="us-b-tiefe" y1="' + YS + '" y2="' + YS + '" x2="' + X1 + '"/>' +
+      '<text class="us-b-tiefe-t" x="' + X1 + '" y="' + (YS - 8) + '" text-anchor="end"></text>' +
+      '<line class="us-b-el" y1="' + YE + '" y2="' + YE + '" x2="' + X1 + '"/>' +
+      '<text class="us-b-el-t" x="' + X1 + '" y="' + (YE + 17) + '" text-anchor="end"></text>' +
       '</svg>' +
       '<p class="us-formel"></p>' +
       '<p class="us-werte"><span class="us-w0"></span><span class="us-w2"></span></p>' +
@@ -87,13 +90,15 @@
       // die Regel: Eindringtiefe je Zeitschritt gegen Elementgröße
       var tiefe = Math.sqrt(4 * D.a * dt) * 1000, dtmin = h * h * 1e-6 / (4 * D.a), ok = tiefe >= h * 0.999;
       var xe = X(XE - h), xt = X(Math.max(XA, XE - tiefe));
-      setzen(q('.us-b-el-t'), xe, 170); q('.us-b-el-t').textContent = 'Element Δx = ' + h + ' mm';
-      setzen(q('.us-b-tiefe-t'), xt, 340);
-      q('.us-b-tiefe-t').textContent = 'Wärme dringt je Zeitschritt √(4·a·Δt) = ' + zahl(tiefe) + ' mm ein';
-      q('.us-b-rest').textContent = tiefe > 30 ? 'reicht weiter' : '';
+      q('.us-b-tiefe-t').textContent = 'In einem Zeitschritt dringt die Wärme √(4·a·Δt) = ' + zahl(tiefe) + ' mm ein';
+      q('.us-b-el-t').textContent = 'äußerstes Element, ' + h + ' mm: ' + (ok ? 'ganz erwärmt' : 'nur zum Teil erwärmt');
+      q('.us-b-el-t').setAttribute('class', 'us-b-el-t ' + (ok ? 'us-f-gut' : 'us-f-schlecht'));
+      q('.us-aussen').setAttribute('class', 'us-aussen ' + (ok ? 'us-el-gut' : 'us-el-schlecht'));
+      q('.us-b-el').setAttribute('class', 'us-b-el ' + (ok ? 'us-el-gut' : 'us-el-schlecht'));
       q('.us-formel').innerHTML = 'Δt<sub>min</sub> = Δx² / (4·a) = (' + h + ' mm)² / (4 · 0,40 mm²/s) = <b>' + zahl(dtmin) +
         ' s</b>, gewählt Δt = <b>' + zahl(dt) + ' s</b>: <span class="' + (ok ? 'us-gut' : 'us-schlecht') + '">' +
-        (ok ? 'Regel erfüllt' : 'Zeitschritt zu klein für dieses Netz') + '</span>';
+        (ok ? 'Zeitschritt und Netz passen zusammen' : 'Zeitschritt und Netz passen nicht zusammen') + '</span>' +
+        (ok ? '' : '<br>Ausweg: Zeitschritt ab <b>' + zahl(dtmin) + ' s</b> oder Elemente bis <b>' + zahl(tiefe) + ' mm</b>');
       var schwingt = tief < 19.995;
       q('.us-w0').textContent = 'nach ' + k + ' Zeitschritten (' + zahl(k * dt) + ' s)';
       q('.us-w2').textContent = schwingt ? 'tiefster Wert im Netz ' + komma(tief, 2) + ' °C: schwingt' : 'nichts unter 20 °C';
@@ -111,8 +116,8 @@
         q('.us-kk').innerHTML = kn.map(function (Tk, i) {          // Knoten des neuen Netzes, sie fahren mit der Kurve mit
           return '<circle cx="' + X(XA + h / 2 * i) + '" cy="' + ny[Math.round(h * 2 * i)].toFixed(1) + '" r="' + (h < 10 ? 3.5 : 4.5) + '"/>';
         }).join('');
-        q('.us-b-el').setAttribute('x', a); q('.us-b-el').setAttribute('width', X1 - a);
-        q('.us-b-tiefe').setAttribute('x', b); q('.us-b-tiefe').setAttribute('width', Math.max(2, X1 - b));
+        q('.us-b-el').setAttribute('x1', a); q('.us-aussen').setAttribute('x', a); q('.us-aussen').setAttribute('width', X1 - a);
+        q('.us-b-tiefe').setAttribute('x1', b); q('.us-streifen').setAttribute('x', b); q('.us-streifen').setAttribute('width', X1 - b);
         stand = { netz: ny, fein: ziel.fein.map(function (y, i) { return m(von.fein[i], y); }), bal: [a, b] };
       }
       if (ruhig || von === ziel) { malen(1); return; }
@@ -127,17 +132,11 @@
       window.setTimeout(function () { if (id === lauf) { lauf++; malen(1); } }, DAUER + 400);   // Tab im Hintergrund: fertiges Bild
     }
     var stand = null, lauf = 0, ruhig = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function blinken(sel) {                                        // zeigt, welcher Balken sich durch den Regler ändert
+    function blinken(sel) {                                        // zeigt, was sich durch den Regler ändert
       var b = q(sel); b.classList.remove('us-blink'); void b.getBoundingClientRect(); b.classList.add('us-blink');
     }
-    // Beschriftung links neben dem Balken; ist dort kein Platz, weiß in den Balken
-    function setzen(t, x, platz) {
-      var innen = x - 8 < platz;
-      t.setAttribute('x', innen ? x + 8 : x - 8); t.setAttribute('text-anchor', innen ? 'start' : 'end');
-      t.classList.toggle('us-innen', innen);
-    }
-    rh.addEventListener('input', function () { zeigen(); blinken('.us-b-el'); });
-    rt.addEventListener('input', function () { zeigen(); blinken('.us-b-tiefe'); });
+    rh.addEventListener('input', function () { zeigen(); blinken('.us-aussen'); });
+    rt.addEventListener('input', function () { zeigen(); blinken('.us-streifen'); });
     zeigen();
   }
 

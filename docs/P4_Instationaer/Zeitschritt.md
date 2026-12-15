@@ -38,9 +38,10 @@ Schritt für Schritt am äußersten Element des groben Netzes:
 <div class="bilanzschritte"></div>
 
 Zum Ausprobieren: die äußeren 30 mm der Wand nach zehn Zeitschritten. Ändern
-Sie Elementgröße und Zeitschritt. Die zwei Balken unter dem Diagramm sind die
-Regel von unten: Ist der rote Balken kürzer als der graue, ist der Zeitschritt
-zu klein für das Netz.
+Sie Elementgröße und Zeitschritt. Der getönte Streifen zeigt, wie weit die
+Wärme in einem Zeitschritt eindringt. Überdeckt er das äußerste Element ganz
+(grüner Rahmen), passen Zeitschritt und Netz zusammen. Endet er mitten im
+Element (roter Rahmen), hilft ein größerer Zeitschritt oder ein feineres Netz.
 
 <div class="unterschwingen"></div>
 
