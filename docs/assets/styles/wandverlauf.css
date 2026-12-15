@@ -62,9 +62,18 @@ body[data-md-color-scheme="slate"] .unterschwingen { --us-rot: #ff6a45; --us-lin
 .unterschwingen .us-null { stroke: var(--us-wahr); stroke-width: 1.2; stroke-dasharray: 6 5; }
 .unterschwingen .us-unter { fill: var(--us-rot); opacity: .1; }
 .unterschwingen .us-unter-t { fill: var(--us-rot); font-weight: 600; }
-.unterschwingen .us-tiefe { fill: var(--us-rot); opacity: .16; }
-.unterschwingen .us-mass { stroke: var(--us-rot); stroke-width: 3; }
-.unterschwingen .us-mass-t, .unterschwingen .us-sonne-t { fill: var(--us-rot); font-weight: 600; }
+.unterschwingen .us-b-el { fill: var(--us-linie); opacity: .45; }
+.unterschwingen .us-b-tiefe { fill: var(--us-rot); }
+.unterschwingen .us-b-el-t { font-weight: 600; }
+.unterschwingen .us-b-tiefe-t, .unterschwingen .us-b-rest, .unterschwingen .us-sonne-t { fill: var(--us-rot); font-weight: 600; }
+.unterschwingen text.us-innen { fill: #fff; }
+.unterschwingen .us-formel { margin: 0; text-align: center; font-variant-numeric: tabular-nums; }
+.unterschwingen .us-name { min-width: 8.5em; }
+.unterschwingen .us-zahl { min-width: 5em; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--kurs-head, #022541); }
+.unterschwingen .us-knopf {
+  min-width: 8.5em; padding: .35em .9em; border: 0; border-radius: .4rem; cursor: pointer; font: inherit; font-weight: 600;
+  color: #fff; background: var(--kurs-accent, #009ee3);
+}
 .unterschwingen .us-sonne { stroke: var(--us-rot); stroke-width: 2; }
 .unterschwingen .us-wahr { stroke: var(--us-wahr); stroke-width: 2; }
 .unterschwingen .us-netz { stroke: var(--us-rot); stroke-width: 3; }

@@ -31,12 +31,14 @@ hinter der Außenfläche, deshalb zeigen die folgenden Bilder nur die äußeren
 
 ## Warum das Element schwingt
 
-Die Grafik zeigt die zwei äußeren Elemente nach zehn Zeitschritten. Schieben Sie
-den Zeitschritt von klein nach groß.
+Die Grafik zeigt die äußeren 30 mm der Wand in den ersten zehn Zeitschritten.
+Wählen Sie Elementgröße und Zeitschritt und lassen Sie die Schritte ablaufen.
+Die zwei Balken unter dem Diagramm sind die Regel von unten: Ist der rote
+Balken kürzer als der graue, ist der Zeitschritt zu klein für das Netz.
 
 <div class="unterschwingen"></div>
 
-- **Wirklich:** In einem kurzen Zeitschritt dringt die Wärme nur ein kleines Stück ein (roter Streifen). Dahinter ist die Wand noch 20 °C warm
+- **Wirklich:** In einem kurzen Zeitschritt dringt die Wärme nur ein kleines Stück ein (roter Balken). Dahinter ist die Wand noch 20 °C warm
 - **Das Element kann nur eine Parabel:** Mit Mittelknoten hat es drei Knoten, dazwischen verläuft die Temperatur als Parabel. Einen Verlauf „1 mm steil, 14 mm flach“ gibt es darin nicht
 - **Die Parabel hängt durch:** Sie muss am Rand hoch sein und darf trotzdem nur die wenige Wärme enthalten, die bisher angekommen ist. Das geht nur, wenn sie dahinter unter 20 °C fällt
 - **Großer Zeitschritt:** Die Wärme reicht über einen großen Teil des Elements. Diesen flachen Verlauf trifft die Parabel, nichts hängt durch
