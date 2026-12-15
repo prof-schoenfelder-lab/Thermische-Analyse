@@ -55,10 +55,10 @@ Analyse
 Material
 {: .nz-titel }
 
-Zusätzlich Dichte und spezifische Wärmekapazität: Sie legen fest, wie viel Wärme das Material speichert
+Zusätzlich Dichte (`Density`, Gruppe `Physical Properties`) und spezifische Wärmekapazität (`Specific Heat Constant Pressure`, Gruppe `Thermal`): Sie legen fest, wie viel Wärme das Material speichert
 </div>
 <div class="nz-bild" markdown>
-![Engineering Data, beim Beton sind Density mit 2300 kg/m³ und Specific Heat mit 780 J/(kg·K) markiert](images/p4_neu_2.png){ .no-lightbox .off-glb }
+![Engineering Data, beim Beton sind Density mit 2300 kg/m³ und Specific Heat Constant Pressure mit 780 J/(kg·K) markiert](images/p4_neu_2.png){ .no-lightbox .off-glb }
 </div>
 </div>
 <div class="nz-zeile" markdown>

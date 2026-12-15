@@ -15,18 +15,20 @@ ersten 4 Stunden?
   <img src="../../images/p4_betonwand.excalidraw.png" alt="Schnitt durch eine 300 mm dicke Betonwand, innen links, außen rechts: Beton mit λ = 0,72 W/(m·K), ρ = 2300 kg/m³, c = 780 J/(kg·K), Start überall 20 °C; innen Raumluft 20 °C mit α = 8 W/(m²·K); außen Sonne 700 W/m² und Außenluft 20 °C mit α = 30 W/(m²·K); Modell in 2D als Streifen 300 mm mal 50 mm, Höhe frei gewählt, oben und unten adiabat" class="no-lightbox">
 </figure>
 
-1. **Geometrie:** Wand 300 mm dick, im Modell eben (2D) als Streifen 300 × 50 mm
-    - Die Wärme fließt nur durch die Wand. Die Höhe des Streifens ändert das Ergebnis deshalb nicht
-    - ANSYS braucht trotzdem eine Fläche, also muss man eine Höhe wählen: hier 50 mm
-    - Auch die Dicke senkrecht zur Bildebene (**Thickness**) ist egal
-2. **Material:** Beton mit λ = 0,72 W/(m·K), ρ = 2300 kg/m³, c = 780 J/(kg·K)
-3. **Randbedingungen:**
-    - innen: Raumluft 20 °C, α = 8 W/(m²·K)
-    - außen: Sonne 700 W/m² (der Teil, den die Wand aufnimmt) und Außenluft 20 °C, α = 30 W/(m²·K)
-    - oben und unten: adiabat
-4. **Startbedingung:** überall 20 °C
-5. **Netz:** 5 mm in Richtung des Wärmestroms, über die Höhe ein Element (Bild und Schritte unten)
-6. **Zeit:** Dauer 4 h (14 400 s), Zeitschritt 20 s. Warum Netz und Zeitschritt zusammenpassen müssen, zeigt [Zeitschritt und Netz](../Zeitschritt.md)
+In der Reihenfolge, in der man die Angaben in ANSYS braucht:
+
+| | Was | Wo in ANSYS | Angabe |
+|---|---|---|---|
+| 1 | **Material** | `Engineering Data` | Beton: λ = 0,72 W/(m·K), ρ = 2300 kg/m³, c = 780 J/(kg·K) |
+| 2 | **Geometrie** | `SpaceClaim` | eben (2D), Streifen 300 × 50 mm |
+| 3 | **Netz** | Mechanical, `Mesh` | 5 mm in Richtung des Wärmestroms, über die Höhe ein Element |
+| 4 | **Startbedingung** | Mechanical, `Initial Temperature` | überall 20 °C |
+| 5 | **Zeit** | Mechanical, `Analysis Settings` | Dauer 4 h (14 400 s), Zeitschritt 20 s |
+| 6 | **Randbedingungen** | Mechanical, `Transient Thermal` | innen: Raumluft 20 °C, α = 8 W/(m²·K)<br>außen: Sonne 700 W/m² und Außenluft 20 °C, α = 30 W/(m²·K)<br>oben und unten: adiabat |
+
+- **Höhe 50 mm:** Die Wärme fließt nur durch die Wand, die Höhe des Streifens ändert das Ergebnis nicht. ANSYS braucht trotzdem eine Fläche, also muss man eine Höhe wählen. Auch die Dicke senkrecht zur Bildebene (**Thickness**) ist egal
+- **Sonne 700 W/m²:** der Teil der Sonnenleistung, den die Wand aufnimmt
+- **Netz und Zeitschritt** müssen zusammenpassen, siehe [Zeitschritt und Netz](../Zeitschritt.md)
 
 !!! warning "Annahme im Modell"
     **Start überall 20 °C:** Eine Außenwand ist am Morgen außen kälter als innen. Die einheitliche Temperatur hält das erste Beispiel einfach. Was sie ausmacht, zeigt [Stufe 3](../Anfangszustand.md)
@@ -36,9 +38,9 @@ ersten 4 Stunden?
 !!! danger "Neu: vier Dinge für die instationäre Rechnung"
     1. **Analyse:** im Projektmenü `Transient Thermal` statt `Steady-State Thermal`
     2. **Material:** in `Engineering Data` beim Beton
-        - wie bisher `Isotropic Thermal Conductivity` **0,72** W m⁻¹ C⁻¹
-        - neu `Density` **2300** kg m⁻³
-        - neu `Specific Heat` **780** J kg⁻¹ C⁻¹
+        - wie bisher `Isotropic Thermal Conductivity` **0,72** W m⁻¹ C⁻¹ (Toolbox, Gruppe `Thermal`)
+        - neu `Density` **2300** kg m⁻³ (Gruppe `Physical Properties`)
+        - neu `Specific Heat Constant Pressure` **780** J kg⁻¹ C⁻¹ (Gruppe `Thermal`)
     3. **Anfangstemperatur:** im Strukturbaum `Initial Temperature` anklicken, **Initial Temperature Value** **20** °C (voreingestellt sind 22 °C)
     4. **Zeit:** `Analysis Settings` anklicken
         - **Step End Time** **14400** s
@@ -84,7 +86,7 @@ Auf beiden Kanten sind Minimum und Maximum gleich: Die Temperatur ändert sich n
 
 ### Temperatur der Außenoberfläche nach 4 h (14 400 s) in °C
 
-<div class="numeric-question" data-answer="39.36" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="Letzte Zeile in Tabular Data; Step End Time 14400 s?; Density 2300 kg/m³ und Specific Heat 780 J/(kg·K) beim Beton eingetragen?">
+<div class="numeric-question" data-answer="39.36" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="Letzte Zeile in Tabular Data; Step End Time 14400 s?; Density 2300 kg/m³ und Specific Heat Constant Pressure 780 J/(kg·K) beim Beton eingetragen?">
 </div>
 
 ### Temperatur der Innenoberfläche nach 4 h in °C
