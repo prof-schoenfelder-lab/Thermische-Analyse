@@ -70,10 +70,6 @@ body[data-md-color-scheme="slate"] .unterschwingen { --us-rot: #ff6a45; --us-lin
 .unterschwingen .us-formel { margin: 0; text-align: center; font-variant-numeric: tabular-nums; }
 .unterschwingen .us-name { min-width: 8.5em; }
 .unterschwingen .us-zahl { min-width: 5em; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--kurs-head, #022541); }
-.unterschwingen .us-knopf {
-  min-width: 8.5em; padding: .35em .9em; border: 0; border-radius: .4rem; cursor: pointer; font: inherit; font-weight: 600;
-  color: #fff; background: var(--kurs-accent, #009ee3);
-}
 .unterschwingen .us-sonne { stroke: var(--us-rot); stroke-width: 2; }
 .unterschwingen .us-wahr { stroke: var(--us-wahr); stroke-width: 2; }
 .unterschwingen .us-netz { stroke: var(--us-rot); stroke-width: 3; }

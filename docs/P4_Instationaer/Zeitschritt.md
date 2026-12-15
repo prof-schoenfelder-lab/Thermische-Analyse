@@ -31,8 +31,8 @@ hinter der Außenfläche, deshalb zeigen die folgenden Bilder nur die äußeren
 
 ## Warum das Element schwingt
 
-Die Grafik zeigt die äußeren 30 mm der Wand in den ersten zehn Zeitschritten.
-Wählen Sie Elementgröße und Zeitschritt und lassen Sie die Schritte ablaufen.
+Die Grafik zeigt die äußeren 30 mm der Wand nach zehn Zeitschritten. Ändern
+Sie Elementgröße und Zeitschritt.
 Die zwei Balken unter dem Diagramm sind die Regel von unten: Ist der rote
 Balken kürzer als der graue, ist der Zeitschritt zu klein für das Netz.
 

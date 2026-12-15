@@ -1,6 +1,6 @@
 // Unterschwingen (P4, Zeitschritt und Netz): Warum ein zu großes Element schwingt. Gezeigt sind die äußeren 30 mm der
-// Betonwand in den ersten zehn Zeitschritten: dunkel der wirkliche Verlauf (sehr feines Netz), rot die Parabeln des
-// gewählten Netzes. Regler für Elementgröße und Zeitschritt, Knopf zum Abspielen der zehn Schritte. Darunter die Regel
+// Betonwand nach zehn Zeitschritten: dunkel der wirkliche Verlauf (sehr feines Netz), rot die Parabeln des
+// gewählten Netzes. Regler für Elementgröße und Zeitschritt (Felix 15.12.2026: kein Abspielen, es geht um den Zusammenhang). Darunter die Regel
 // als Balkenvergleich: Elementgröße Δx gegen Eindringtiefe √(4·a·Δt).
 // Daten aus unterschwingen-daten.js (tools/sollwerte/p4_unterschwingen_daten.py). Einbinden: <div class="unterschwingen"></div>
 (function () {
@@ -17,7 +17,7 @@
     var D = window.UNTERSCHWINGEN;
     if (!D) { box.textContent = 'Die Daten der Grafik fehlen.'; return; }
     box.innerHTML =
-      '<svg viewBox="0 0 720 336" role="img" aria-label="Äußere 30 mm der Betonwand in den ersten zehn Zeitschritten. ' +
+      '<svg viewBox="0 0 720 336" role="img" aria-label="Äußere 30 mm der Betonwand nach zehn Zeitschritten. ' +
       'Ist die Eindringtiefe der Wärme je Zeitschritt viel kleiner als das Element, kann das Element den steilen ' +
       'Verlauf nur als Parabel darstellen, und die hängt unter 20 Grad durch. Ist die Eindringtiefe mindestens so ' +
       'groß wie das Element, passt die Parabel.">' +
@@ -55,16 +55,13 @@
       '<span class="us-zahl us-zh"></span></div>' +
       '<div class="us-regler"><span class="us-name">Zeitschritt Δt</span>' +
       '<input type="range" class="us-rt" min="0" max="' + (D.dt.length - 1) + '" step="1" value="0" aria-label="Zeitschritt">' +
-      '<span class="us-zahl us-zt"></span></div>' +
-      '<div class="us-regler"><button type="button" class="us-knopf">Abspielen</button>' +
-      '<input type="range" class="us-rk" min="1" max="' + D.n + '" step="1" value="' + D.n + '" aria-label="Zahl der Zeitschritte">' +
-      '<span class="us-zahl us-zk"></span></div>';
+      '<span class="us-zahl us-zt"></span></div>';
 
     function q(s) { return box.querySelector(s); }
-    var rh = q('.us-rh'), rt = q('.us-rt'), rk = q('.us-rk'), knopf = q('.us-knopf'), uhr = null;
+    var rh = q('.us-rh'), rt = q('.us-rt');
 
     function zeigen() {
-      var ih = +rh.value, it = +rt.value, k = +rk.value, h = D.h[ih], dt = D.dt[it];
+      var ih = +rh.value, it = +rt.value, k = D.n, h = D.h[ih], dt = D.dt[it];   // Stand nach zehn Zeitschritten
       var kn = D.grob[ih][it][k - 1], fein = D.fein[it][k - 1], ne = 30 / h;
       var letzte = D.grob[ih][it][D.n - 1], R = Math.max(D.fein[it][D.n - 1][60], letzte[letzte.length - 1]) - 20;
       var y20 = YU - 50;                                           // 20 °C liegt 50 px über der Achse
@@ -104,10 +101,10 @@
         ' s</b>, gewählt Δt = <b>' + zahl(dt) + ' s</b>: <span class="' + (ok ? 'us-gut' : 'us-schlecht') + '">' +
         (ok ? 'Regel erfüllt' : 'Zeitschritt zu klein für dieses Netz') + '</span>';
       var schwingt = tief < 19.995;
-      q('.us-w0').textContent = 'nach ' + k + (k === 1 ? ' Zeitschritt' : ' Zeitschritten') + ' (' + zahl(k * dt) + ' s)';
+      q('.us-w0').textContent = 'nach ' + k + ' Zeitschritten (' + zahl(k * dt) + ' s)';
       q('.us-w2').textContent = schwingt ? 'tiefster Wert im Netz ' + komma(tief, 2) + ' °C: schwingt' : 'nichts unter 20 °C';
       q('.us-w2').className = 'us-w2 ' + (schwingt ? 'us-schlecht' : 'us-gut');
-      q('.us-zh').textContent = h + ' mm'; q('.us-zt').textContent = zahl(dt) + ' s'; q('.us-zk').textContent = 'Schritt ' + k;
+      q('.us-zh').textContent = h + ' mm'; q('.us-zt').textContent = zahl(dt) + ' s';
     }
     // Beschriftung links neben dem Balken; ist dort kein Platz, weiß in den Balken
     function setzen(t, x, platz) {
@@ -115,16 +112,6 @@
       t.setAttribute('x', innen ? x + 8 : x - 8); t.setAttribute('text-anchor', innen ? 'start' : 'end');
       t.classList.toggle('us-innen', innen);
     }
-    function halt() { if (uhr) { clearInterval(uhr); uhr = null; knopf.textContent = 'Abspielen'; } }
-    knopf.addEventListener('click', function () {
-      if (uhr) { halt(); return; }
-      rk.value = 1; zeigen(); knopf.textContent = 'Anhalten';
-      uhr = setInterval(function () {
-        if (+rk.value >= D.n) { halt(); return; }
-        rk.value = +rk.value + 1; zeigen();
-      }, 600);
-    });
-    rk.addEventListener('input', function () { halt(); zeigen(); });
     rh.addEventListener('input', zeigen);
     rt.addEventListener('input', zeigen);
     zeigen();
