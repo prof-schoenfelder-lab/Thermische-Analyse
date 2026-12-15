@@ -12,12 +12,12 @@ nicht die aus Praktikum 1.
 ## Gegeben
 
 <figure style="text-align:center;">
-  <img src="../../images/p4_aussenwand_tag.excalidraw.png" alt="Schnitt durch die Außenwand, innen links, außen rechts: Kalksandstein 175 mm mit λ = 0,99 W/(m·K), ρ = 1800 kg/m³, c = 1000 J/(kg·K) und EPS 140 mm mit λ = 0,035 W/(m·K), ρ = 20 kg/m³, c = 1450 J/(kg·K); Start überall 20 °C; innen Raumluft 20 °C mit α = 8 W/(m²·K); außen Sonne und Außenluft nach dem Tagesverlauf, α = 30 W/(m²·K)" class="no-lightbox">
+  <img src="../../images/p4_aussenwand_tag.excalidraw.png" alt="Schnitt durch die Außenwand, innen links, außen rechts: Kalksandstein 175 mm mit ρ = 1800 kg/m³, λ = 0,99 W/(m·K), c = 1000 J/(kg·K) und EPS 140 mm mit ρ = 20 kg/m³, λ = 0,035 W/(m·K), c = 1450 J/(kg·K); Start überall 20 °C; innen Raumluft 20 °C mit α = 8 W/(m²·K); außen Sonne und Außenluft nach dem Tagesverlauf, α = 30 W/(m²·K)" class="no-lightbox">
 </figure>
 
 1. **Material** <span class="ort-label">Engineering Data</span>
-    - Kalksandstein: λ = 0,99 W/(m·K), ρ = 1800 kg/m³, c = 1000 J/(kg·K)
-    - EPS: λ = 0,035 W/(m·K), ρ = 20 kg/m³, c = 1450 J/(kg·K)
+    - Kalksandstein: ρ = 1800 kg/m³, λ = 0,99 W/(m·K), c = 1000 J/(kg·K)
+    - EPS: ρ = 20 kg/m³, λ = 0,035 W/(m·K), c = 1450 J/(kg·K)
 2. **Geometrie** <span class="ort-label">Geometry</span> eben (2D), zwei Streifen nebeneinander: innen Kalksandstein 175 × 50 mm, außen EPS 140 × 50 mm
 3. **Netz** <span class="ort-label">Mesh</span> wie im [ersten Beispiel](../02_Vorzeigebeispiel/Betonwand.md#1-modell-aufbauen), 5 mm in Richtung des Wärmestroms in beiden Schichten, ein Element über die Höhe
 4. **Startbedingung** <span class="ort-label">Initial Temperature</span> überall 20 °C

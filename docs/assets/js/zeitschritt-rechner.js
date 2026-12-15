@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  var FELDER = [['lam', 'Wärmeleitfähigkeit λ', 'W/(m·K)', '0,72'], ['rho', 'Dichte ρ', 'kg/m³', '2300'],
+  var FELDER = [['rho', 'Dichte ρ', 'kg/m³', '2300'], ['lam', 'Wärmeleitfähigkeit λ', 'W/(m·K)', '0,72'],   // Reihenfolge wie in Engineering Data
                 ['c', 'Wärmekapazität c', 'J/(kg·K)', '780'], ['dx', 'Elementgröße Δx', 'mm', '5'],
                 ['dt', 'Zeitschritt Δt', 's', '20']];
 

@@ -12,10 +12,10 @@ ersten 4 Stunden?
 ## Gegeben
 
 <figure style="text-align:center;">
-  <img src="../../images/p4_betonwand.excalidraw.png" alt="Schnitt durch eine 300 mm dicke Betonwand, innen links, außen rechts: Beton mit λ = 0,72 W/(m·K), ρ = 2300 kg/m³, c = 780 J/(kg·K), Start überall 20 °C; innen Raumluft 20 °C mit α = 8 W/(m²·K); außen Sonne 700 W/m² und Außenluft 20 °C mit α = 30 W/(m²·K); Modell in 2D als Streifen 300 mm mal 50 mm, Höhe frei gewählt, oben und unten adiabat" class="no-lightbox">
+  <img src="../../images/p4_betonwand.excalidraw.png" alt="Schnitt durch eine 300 mm dicke Betonwand, innen links, außen rechts: Beton mit ρ = 2300 kg/m³, λ = 0,72 W/(m·K), c = 780 J/(kg·K), Start überall 20 °C; innen Raumluft 20 °C mit α = 8 W/(m²·K); außen Sonne 700 W/m² und Außenluft 20 °C mit α = 30 W/(m²·K); Modell in 2D als Streifen 300 mm mal 50 mm, Höhe frei gewählt, oben und unten adiabat" class="no-lightbox">
 </figure>
 
-1. **Material** <span class="ort-label">Engineering Data</span> Beton mit λ = 0,72 W/(m·K), ρ = 2300 kg/m³, c = 780 J/(kg·K)
+1. **Material** <span class="ort-label">Engineering Data</span> Beton mit ρ = 2300 kg/m³, λ = 0,72 W/(m·K), c = 780 J/(kg·K)
 2. **Geometrie** <span class="ort-label">Geometry</span> eben (2D), Streifen 300 × 50 mm
     - Die Wärme fließt nur durch die Wand, die Höhe des Streifens ändert das Ergebnis nicht
     - ANSYS braucht trotzdem eine Fläche, also muss man eine Höhe wählen: hier 50 mm
@@ -40,8 +40,8 @@ ersten 4 Stunden?
 !!! danger "Neu: vier Dinge für die instationäre Rechnung"
     1. **Analyse:** im Projektmenü `Transient Thermal` statt `Steady-State Thermal`
     2. **Material:** in `Engineering Data` beim Beton
-        - wie bisher `Isotropic Thermal Conductivity` **0,72** W m⁻¹ C⁻¹ (Toolbox, Gruppe `Thermal`)
-        - neu `Density` **2300** kg m⁻³ (Gruppe `Physical Properties`)
+        - neu `Density` **2300** kg m⁻³ (Toolbox, Gruppe `Physical Properties`)
+        - wie bisher `Isotropic Thermal Conductivity` **0,72** W m⁻¹ C⁻¹ (Gruppe `Thermal`)
         - neu `Specific Heat Constant Pressure` **780** J kg⁻¹ C⁻¹ (Gruppe `Thermal`)
     3. **Anfangstemperatur:** im Strukturbaum `Initial Temperature` anklicken, **Initial Temperature Value** **20** °C (voreingestellt sind 22 °C)
     4. **Zeit:** `Analysis Settings` anklicken

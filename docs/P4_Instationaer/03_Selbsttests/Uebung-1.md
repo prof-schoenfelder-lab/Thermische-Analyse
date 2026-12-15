@@ -11,10 +11,10 @@ die Rohre. Wie lange dauert es, bis der Boden warm ist?
 ## Gegeben
 
 <figure style="text-align:center;">
-  <img src="../../images/p4_fussbodenheizung.excalidraw.png" alt="Halbmodell der Fußbodenheizung: Zementestrich 75 mm breit und 65 mm hoch mit λ = 1,4 W/(m·K), ρ = 2000 kg/m³, c = 1000 J/(kg·K), Start überall 20 °C; halbes Rohr Ø 16 mm auf der linken Symmetrielinie, Mitte 20 mm über der Dämmung, Wasser 35 °C mit α = 1000 W/(m²·K); oben Raumluft 20 °C mit α = 10,8 W/(m²·K); links und rechts Symmetrie, unten Dämmung, alle drei adiabat; Punkt A an der Oberfläche über dem Rohr, Punkt B an der Oberfläche zwischen den Rohren" class="no-lightbox">
+  <img src="../../images/p4_fussbodenheizung.excalidraw.png" alt="Halbmodell der Fußbodenheizung: Zementestrich 75 mm breit und 65 mm hoch mit ρ = 2000 kg/m³, λ = 1,4 W/(m·K), c = 1000 J/(kg·K), Start überall 20 °C; halbes Rohr Ø 16 mm auf der linken Symmetrielinie, Mitte 20 mm über der Dämmung, Wasser 35 °C mit α = 1000 W/(m²·K); oben Raumluft 20 °C mit α = 10,8 W/(m²·K); links und rechts Symmetrie, unten Dämmung, alle drei adiabat; Punkt A an der Oberfläche über dem Rohr, Punkt B an der Oberfläche zwischen den Rohren" class="no-lightbox">
 </figure>
 
-1. **Material** <span class="ort-label">Engineering Data</span> Zementestrich mit λ = 1,4 W/(m·K), ρ = 2000 kg/m³, c = 1000 J/(kg·K)
+1. **Material** <span class="ort-label">Engineering Data</span> Zementestrich mit ρ = 2000 kg/m³, λ = 1,4 W/(m·K), c = 1000 J/(kg·K)
 2. **Geometrie** <span class="ort-label">Geometry</span> eben (2D) mit Symmetrie, halbes Rohr und halber Rohrabstand. Estrich 75 × 65 mm, Rohr Ø 16 mm, Mitte 20 mm über der Dämmung
 3. **Netz** <span class="ort-label">Mesh</span> global 2 mm (in Mechanical 0,002 m)
 4. **Startbedingung** <span class="ort-label">Initial Temperature</span> überall 20 °C
