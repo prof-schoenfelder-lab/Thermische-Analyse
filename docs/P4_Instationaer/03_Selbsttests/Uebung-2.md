@@ -15,9 +15,16 @@ nicht die aus Praktikum 1.
   <img src="../../images/p4_aussenwand_tag.excalidraw.png" alt="Schnitt durch die Außenwand, innen links, außen rechts: Kalksandstein 175 mm mit λ = 0,99 W/(m·K), ρ = 1800 kg/m³, c = 1000 J/(kg·K) und EPS 140 mm mit λ = 0,035 W/(m·K), ρ = 20 kg/m³, c = 1450 J/(kg·K); Start überall 20 °C; innen Raumluft 20 °C mit α = 8 W/(m²·K); außen Sonne und Außenluft nach dem Tagesverlauf, α = 30 W/(m²·K)" class="no-lightbox">
 </figure>
 
-- **Tagesverlauf** wie im [Beispiel](../02_Vorzeigebeispiel/Betonwand_Tagesverlauf.md#gegeben): dieselben zwei Tabellen
-- **Netz** wie im [ersten Beispiel](../02_Vorzeigebeispiel/Betonwand.md#1-modell-aufbauen): 5 mm in Richtung des Wärmestroms in beiden Schichten, ein Element über die Höhe
-- **Zeit:** 24 h (86 400 s), Zeitschritt 60 s
+1. **Geometrie:** eben (2D), zwei Streifen nebeneinander: innen Kalksandstein 175 × 50 mm, außen EPS 140 × 50 mm
+2. **Material:**
+    - Kalksandstein: λ = 0,99 W/(m·K), ρ = 1800 kg/m³, c = 1000 J/(kg·K)
+    - EPS: λ = 0,035 W/(m·K), ρ = 20 kg/m³, c = 1450 J/(kg·K)
+3. **Randbedingungen:**
+    - innen: Raumluft 20 °C, α = 8 W/(m²·K)
+    - außen: Sonne und Außenluft nach dem Tagesverlauf aus dem [Beispiel](../02_Vorzeigebeispiel/Betonwand_Tagesverlauf.md#gegeben) (dieselben zwei Tabellen), α = 30 W/(m²·K)
+    - oben und unten: adiabat
+4. **Netz:** wie im [ersten Beispiel](../02_Vorzeigebeispiel/Betonwand.md#1-modell-aufbauen), 5 mm in Richtung des Wärmestroms in beiden Schichten, ein Element über die Höhe
+5. **Zeit:** Start überall 20 °C, Dauer 24 h (86 400 s), Zeitschritt 60 s
 
 !!! warning "Annahme im Modell"
     **Kein Putz:** Die Sonne trifft direkt auf die Dämmung. Ein Außenputz speichert etwas Wärme, die Oberfläche wird dann langsamer warm

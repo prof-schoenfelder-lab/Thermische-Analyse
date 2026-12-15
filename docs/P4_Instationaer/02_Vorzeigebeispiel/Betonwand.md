@@ -15,10 +15,14 @@ ersten 4 Stunden?
   <img src="../../images/p4_betonwand.excalidraw.png" alt="Schnitt durch eine 300 mm dicke Betonwand, innen links, außen rechts: Beton mit λ = 0,72 W/(m·K), ρ = 2300 kg/m³, c = 780 J/(kg·K), Start überall 20 °C; innen Raumluft 20 °C mit α = 8 W/(m²·K); außen Sonne 700 W/m² und Außenluft 20 °C mit α = 30 W/(m²·K); Modell in 2D als Streifen 300 mm mal 50 mm, oben und unten adiabat" class="no-lightbox">
 </figure>
 
-- **Eben (2D):** Die Wärme fließt nur durch die Wand, ein schmaler Streifen reicht. Seine Höhe (50 mm) und die Dicke senkrecht zur Bildebene (**Thickness**) sind hier egal, weil nur Temperaturen gefragt sind
-- **Netz:** 5 mm in Richtung des Wärmestroms, über die Höhe ein einziges Element (Bild und Schritte unten)
-- **Zeit:** 4 h (14 400 s) in Zeitschritten von 20 s. Warum Netz und Zeitschritt zusammenpassen müssen, zeigt das Kapitel [Zeitschritt und Netz](../Zeitschritt.md)
-- **Sonne:** 700 W/m² ist der Teil der Sonnenleistung, den die Wand aufnimmt
+1. **Geometrie:** Wand 300 mm dick, im Modell eben (2D) als Streifen 300 × 50 mm. Die Wärme fließt nur durch die Wand, deshalb sind Höhe und Dicke senkrecht zur Bildebene (**Thickness**) egal
+2. **Material:** Beton mit λ = 0,72 W/(m·K), ρ = 2300 kg/m³, c = 780 J/(kg·K)
+3. **Randbedingungen:**
+    - innen: Raumluft 20 °C, α = 8 W/(m²·K)
+    - außen: Sonne 700 W/m² (der Teil, den die Wand aufnimmt) und Außenluft 20 °C, α = 30 W/(m²·K)
+    - oben und unten: adiabat
+4. **Netz:** 5 mm in Richtung des Wärmestroms, über die Höhe ein Element (Bild und Schritte unten)
+5. **Zeit:** Start überall 20 °C, Dauer 4 h (14 400 s), Zeitschritt 20 s. Warum Netz und Zeitschritt zusammenpassen müssen, zeigt [Zeitschritt und Netz](../Zeitschritt.md)
 
 !!! warning "Annahme im Modell"
     **Start überall 20 °C:** Eine Außenwand ist am Morgen außen kälter als innen. Die einheitliche Temperatur hält das erste Beispiel einfach. Was sie ausmacht, zeigt [Stufe 3](../Anfangszustand.md)
@@ -27,7 +31,10 @@ ersten 4 Stunden?
 
 !!! danger "Neu: vier Dinge für die instationäre Rechnung"
     1. **Analyse:** im Projektmenü `Transient Thermal` statt `Steady-State Thermal`
-    2. **Material:** in `Engineering Data` beim Beton zusätzlich `Density` **2300** kg m⁻³ und `Specific Heat` **780** J kg⁻¹ C⁻¹
+    2. **Material:** in `Engineering Data` beim Beton
+        - wie bisher `Isotropic Thermal Conductivity` **0,72** W m⁻¹ C⁻¹
+        - neu `Density` **2300** kg m⁻³
+        - neu `Specific Heat` **780** J kg⁻¹ C⁻¹
     3. **Anfangstemperatur:** im Strukturbaum `Initial Temperature` anklicken, **Initial Temperature Value** **20** °C (voreingestellt sind 22 °C)
     4. **Zeit:** `Analysis Settings` anklicken
         - **Step End Time** **14400** s

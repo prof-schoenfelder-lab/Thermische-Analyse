@@ -14,10 +14,16 @@ die Rohre. Wie lange dauert es, bis der Boden warm ist?
   <img src="../../images/p4_fussbodenheizung.excalidraw.png" alt="Halbmodell der Fußbodenheizung: Zementestrich 75 mm breit und 65 mm hoch mit λ = 1,4 W/(m·K), ρ = 2000 kg/m³, c = 1000 J/(kg·K), Start überall 20 °C; halbes Rohr Ø 16 mm auf der linken Symmetrielinie, Mitte 20 mm über der Dämmung, Wasser 35 °C mit α = 1000 W/(m²·K); oben Raumluft 20 °C mit α = 10,8 W/(m²·K); links und rechts Symmetrie, unten Dämmung, alle drei adiabat; Punkt A an der Oberfläche über dem Rohr, Punkt B an der Oberfläche zwischen den Rohren" class="no-lightbox">
 </figure>
 
-- **Eben (2D) mit Symmetrie:** halbes Rohr und halber Rohrabstand
-- **Netz** global 2 mm (in Mechanical 0,002 m)
-- **Zeit:** 4 h (14 400 s), Zeitschritt **30 s**
-- **Stationär** (aus Praktikum 1): A **29,87 °C**, B **28,78 °C**
+1. **Geometrie:** eben (2D) mit Symmetrie, halbes Rohr und halber Rohrabstand. Estrich 75 × 65 mm, Rohr Ø 16 mm, Mitte 20 mm über der Dämmung
+2. **Material:** Zementestrich mit λ = 1,4 W/(m·K), ρ = 2000 kg/m³, c = 1000 J/(kg·K)
+3. **Randbedingungen:**
+    - Rohr: Wasser 35 °C, α = 1000 W/(m²·K)
+    - oben: Raumluft 20 °C, α = 10,8 W/(m²·K)
+    - links und rechts (Symmetrie) und unten (Dämmung): adiabat
+4. **Netz:** global 2 mm (in Mechanical 0,002 m)
+5. **Zeit:** Start überall 20 °C, Dauer 4 h (14 400 s), Zeitschritt **30 s**
+
+Zum Vergleich der stationäre Zustand aus Praktikum 1: A **29,87 °C**, B **28,78 °C**.
 
 ## Hinweise
 
