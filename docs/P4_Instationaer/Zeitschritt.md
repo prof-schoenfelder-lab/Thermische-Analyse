@@ -30,6 +30,8 @@ hinter der Außenfläche, deshalb zeigen die folgenden Bilder nur die äußeren
 
 - **Die Wand wird nur erwärmt**, trotzdem zeigt die Rechnung Stellen unter 20 °C. Das ist ein Fehler der Rechnung und heißt Unterschwingen (thermal undershoot)
 - **Wo:** an Flächen, an denen sich die Randbedingung plötzlich ändert, hier außen beim Einschalten der Sonne
+- **Beim Kühlen umgekehrt:** Dann zeigt die Rechnung Stellen über der Anfangstemperatur
+- **In ANSYS ablesen:** Ergebnis `Temperature` anklicken, im `Detailfenster` unter **Minimum Value Over Time** steht bei **Minimum** der kleinste Wert über alle Zeitschritte (beim Kühlen **Maximum Value Over Time**)
 
 ## Warum das Element schwingt
 
