@@ -45,7 +45,7 @@ Welche der beiden Annahmen näher an der Wirklichkeit liegt, zeigt die Lösung.
 ## 2 · Den Tag instationär anschließen
 
 !!! danger "Neu: Lösung an die instationäre Rechnung übergeben"
-    1. Im Projektmenü `Rechtsklick Solution` der stationären Analyse `→ Transfer Data To New → Transient Thermal`
+    1. Im Projektmenü `Transient Thermal` aus der Toolbox auf die Zelle **Solution** der stationären Analyse ziehen
     2. Das **Setup** der neuen Analyse öffnen: Im Strukturbaum steht die `Transient Thermal` unter der `Steady-State Thermal`
     3. `Initial Temperature` anklicken: Dort steht jetzt `Non-Uniform Temperature` mit der stationären Analyse als Quelle
     4. In der neuen `Transient Thermal` alles neu anlegen wie im Beispiel zum Tagesverlauf, denn aus der stationären Analyse kommt nur die Anfangstemperatur: Konvektion innen, Konvektion außen und Wärmestromdichte mit den beiden Tabellen, `Analysis Settings` mit **Step End Time** **86400** s, **Auto Time Stepping** `Off`, **Time Step** **60** s, dazu die Temperatur-Ergebnisse für Außen- und Innenkante
