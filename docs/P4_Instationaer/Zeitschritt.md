@@ -45,6 +45,11 @@ Element (roter Rahmen), hilft ein größerer Zeitschritt oder ein feineres Netz.
 
 <div class="unterschwingen"></div>
 
+Die Regel ist ein vorsichtiger Richtwert: Die Wärme dringt nicht bis zu einer
+scharfen Grenze ein, sondern klingt nach innen ab. Oft schwingt die Rechnung
+deshalb schon bei etwas kleineren Zeitschritten nicht mehr (rot umrandet, aber
+nichts unter 20 °C). Wer die Regel einhält, liegt auf der sicheren Seite.
+
 ## Die Regel
 
 <figure style="text-align:center;">
