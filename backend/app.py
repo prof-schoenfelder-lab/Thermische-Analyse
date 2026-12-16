@@ -1025,13 +1025,14 @@ def anwesende():
 # Kursnavigation im Dashboard: Aufbau und Teilaufgaben aus assets/kursnav.json der Kursseite
 # (scripts/kursnav_hook.py), WO = {Seite: [Leute, davon mit gehobener Hand]}, AUF = {Frage: [Ampel, Text]}.
 # DURCH = {f: Fragen, l: [[Praktikum, Nummern der abgeschlossenen Fragen] je Person]}, siehe durch_liste.
-# Vor jedem Seitennamen die Zahl der Leute, dahinter nur, was auffällt; der Name ist grün, wenn
+# Vor jedem Seitennamen die Zahl der Leute in einem Feld, das mit der Zahl breiter wird, dahinter nur, was auffällt; der Name ist grün, wenn
 # mindestens 80 % mit der Seite durch sind, mit Haken bei allen (ohne optionale Fragen). Zuerst das meistbesuchte Praktikum mit
 # allen Seiten, dann von den übrigen nur Seiten mit Leuten oder Problemen. Ohne die Datei eine einfache Liste.
 NAV_JS = """
 (function(){
 var WO=%s,ziel=document.getElementById("wo"),AUF=%s,DURCH=%s;
 var LEUTE=DURCH.l.map(function(x){var o={};x[1].forEach(function(i){o[DURCH.f[i]]=1});return{p:x[0],o:o}});
+var MAX=Object.keys(WO).reduce(function(a,u){return Math.max(a,WO[u][0])},1),JE=Math.min(.75,4.6/Math.max(1,MAX-1));
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 function summe(k){return k.u!==undefined?(WO[k.u]||[0])[0]:k.k.reduce(function(a,x){return a+summe(x)},0)}
 function fragen(k){return(k.f||[]).map(function(f){var q=k.u.replace(/\\/$/,"")+":"+f[0];return{q:q,n:f[1],t:f[2],a:AUF[q]}})}
@@ -1043,7 +1044,7 @@ function seite(k){
 var n=WO[k.u]||[0,0],fs=fragen(k),z=el("div","wo-s"),hier=LEUTE.filter(function(x){return x.p===k.u.split("/")[0]});
 var pflicht=fs.filter(function(f){return!/optional/i.test(f.t)}),alle=hier.length,fertig=!pflicht.length?0:
 hier.filter(function(x){return pflicht.every(function(f){return x.o[f.q]})}).length;
-z.appendChild(el("span","wo-n"+(n[0]?" da":""),n[0]||""));
+var sp=el("div","wo-sp");if(n[0]){var f=el("span","wo-n",n[0]);f.style.width=(1.7+JE*(n[0]-1))+"rem";sp.appendChild(f)}z.appendChild(sp);
 var r=el("div","wo-r"),durch=fertig>0&&fertig===alle,fast=fertig>=0.8*alle&&fertig>0;r.appendChild(el("span","wo-t"+(fast?" durch":n[0]||fs.some(hakt)?"":" leer"),k.t+(durch?" \u2713":"")));
 if(fertig&&!durch)r.appendChild(el("span","wo-f",fertig+"/"+alle+" fertig"));
 if(n[1])r.appendChild(el("span","wo-m hand",n[1]===1?"Hand gehoben":n[1]+" Hände gehoben"));
@@ -1157,7 +1158,7 @@ def wo_html(db, answers, rows, today_raw, midnight):
                 '<p class="empty">Gerade hat niemand eine Kursseite offen.</p></section>')
     js = [json.dumps(x, ensure_ascii=False).replace("<", "\\u003c") for x in (wo, ampel, durch_liste(answers, rows, today_raw, da))]
     return ('<section class="card"><h2>Wer ist gerade wo, und wo hakt es?</h2><div id="wo" class="wo"></div>'
-            '<p class="wo-l"><span class="wo-n da">3</span>Leute auf der Seite<span class="wo-t durch">Name</span>fast alle durch, ✓ alle'
+            '<p class="wo-l"><span class="wo-n">3</span>Leute auf der Seite<span class="wo-t durch">Name</span>fast alle durch, ✓ alle'
             '<span class="wo-m orange">viele falsch</span><span class="wo-m rot">noch niemand richtig</span></p>'
             '</section><script>%s</script>'
             % (NAV_JS % (js[0], js[1], js[2], SITE_URL)))
@@ -1525,11 +1526,11 @@ b.next{background:var(--accent);color:var(--btn-fg)}
 .wo-k+.wo-k,.wo-p1+.wo-p1{margin-top:1rem}
 .wo-kopf{display:flex;align-items:baseline;gap:.6rem;font-weight:700;color:var(--head);padding-bottom:.3rem;border-bottom:1px solid var(--line)}
 .wo-kopf b{color:var(--accent-ink)}
-.wo-h{margin:.7rem 0 .15rem 2.5rem;font-size:.8rem;font-weight:700;color:var(--text3)}
+.wo-h{margin:.7rem 0 .15rem 6.9rem;font-size:.8rem;font-weight:700;color:var(--text3)}
 .wo-s{display:flex;align-items:flex-start;gap:.6rem;padding:.14rem 0}
-.wo-n{flex:none;width:1.9rem;height:1.4rem;line-height:1.4rem;border-radius:99px;text-align:center;font-size:.85rem;font-weight:700;
-font-variant-numeric:tabular-nums}
-.wo-n.da{background:var(--accent);color:var(--btn-fg)}
+.wo-sp{flex:none;width:6.3rem;display:flex;justify-content:flex-end}
+.wo-n{flex:none;min-width:1.7rem;height:1.4rem;line-height:1.4rem;border-radius:99px;text-align:center;font-size:.85rem;font-weight:700;
+font-variant-numeric:tabular-nums;background:var(--accent);color:var(--btn-fg)}
 .wo-r{display:flex;flex-wrap:wrap;align-items:center;gap:.15rem .6rem;min-width:0;line-height:1.4rem}
 .wo-t.leer{color:var(--text3)}
 .wo-t.durch{color:var(--ok);font-weight:600}
