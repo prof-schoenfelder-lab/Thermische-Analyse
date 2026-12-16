@@ -538,7 +538,7 @@ def main():
         # ---- Wo hakt es? Ampel je Teilaufgabe ---------------------------------------------------
         def ampel():
             t = requests.get(BACKEND + "/dashboard", params=K).text
-            return json.loads(re.search(r",AUF=(.*?),max=0;", t).group(1))
+            return json.loads(re.search(r",AUF=(.*?),DURCH=", t).group(1))
 
         def antwort(wer, frage, *werte):
             for w in werte:
@@ -567,6 +567,13 @@ def main():
         check("ampel: Auswahlfrage zählt ohne Zahlenwerte", ampel()[M] ==
               ["rot", "noch niemand richtig, 2 Personen dran"], str(ampel()))
         t = requests.get(BACKEND + "/dashboard", params=K).text
+        d = json.loads(re.search(r",DURCH=(.*?);\n", t).group(1))
+        je_person = sorted(sorted(d["f"][i] for i in f) for _, f in d["l"])
+        check("durch: gelöst zählt, offene Versuche nicht, ohne Pseudonym",
+              je_person == [[F], [F], [F]] and "h1" not in json.dumps(d), str(d))
+        antwort("h1", M, ["a"], ["a"])
+        d = json.loads(re.search(r",DURCH=(.*?);\n", requests.get(BACKEND + "/dashboard", params=K).text).group(1))
+        check("durch: aufgebrauchte Versuche zählen", sorted(len(f) for _, f in d["l"]) == [1, 1, 2], str(d))
         check("dashboard: Statistiken zugeklappt", "<details" in t and "<details class=\"card\" open" not in t)
 
     finally:
