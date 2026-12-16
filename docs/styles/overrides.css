@@ -226,3 +226,14 @@ html:root .md-typeset .ph-reset .md-button { font-size: .68rem; padding: .3em .9
   margin: 0 .35em 0 .15em; padding: .05em .5em; font-size: .72em; font-weight: 400; letter-spacing: .01em; white-space: nowrap;
   color: var(--kurs-text-2, #566166); border: 1px solid var(--kurs-line-2, #cdd6dc); border-radius: 1em; vertical-align: .1em;
 }
+
+/* Formelkarten in der Zusammenfassung (P4): Name klein darüber, Formel groß. nur-spickzettel: Textfassung der Formeln,
+   die auf der Seite ausgeblendet ist und nur auf den Spickzettel übernommen wird. */
+.md-typeset .kern-formeln { display: flex; flex-wrap: wrap; gap: .7rem; margin: .8rem 0; }
+.md-typeset .kern-formeln > span {
+  flex: 1 1 10rem; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: .5rem;
+  padding: .7rem .8rem; font-size: 1.1em; background: var(--kurs-surface, #fff);
+  border: 1px solid var(--kurs-line-2, #cdd6dc); border-radius: .4rem;
+}
+.md-typeset .kern-formeln > span > span:first-child { font-size: .72em; color: var(--kurs-text-2, #566166); }
+.md-typeset li.nur-spickzettel { display: none; }

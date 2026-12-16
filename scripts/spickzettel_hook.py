@@ -14,7 +14,7 @@ from html import unescape
 _BLOCK = re.compile(r'<div class="steps"[^>]*data-spickzettel="ja"[^>]*>')
 _DIV = re.compile(r'<div\b|</div>')
 _SCHRITT = re.compile(r'<div class="step">\s*<p class="step-title"[^>]*>(.*?)</p>(.*?)</div>', re.S)
-_ABSATZ = re.compile(r'<p>(.*?)</p>|<li>(.*?)</li>', re.S)   # Absätze und Stichpunkte
+_ABSATZ = re.compile(r'<p>(.*?)</p>|<li(?: class="nur-spickzettel")?>(.*?)</li>', re.S)   # Absätze und Stichpunkte, auch die auf der Seite ausgeblendeten
 _MERKE = re.compile(r'<div class="admonition merke">\s*<p class="admonition-title">(.*?)</p>(.*?)</div>', re.S)
 _PUNKT = re.compile(r'<li class="task-list-item"><input type="checkbox"[^>]*>\s*(.*?)</li>', re.S)
 CHECKLISTE = "00_FAQ/Fehler_checkliste/"
