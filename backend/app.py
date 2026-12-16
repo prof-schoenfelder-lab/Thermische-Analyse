@@ -1631,7 +1631,7 @@ def pool_status(db):
         idle = now_ts - r["updated_at"]
         if pk and ptotal and psolved >= ptotal:
             skey, status = "done", '<b class="done">Praktikum fertig</b>'
-        elif r["best"] <= 0 and r["attempts"] >= allowed:
+        elif r["best"] <= 0 and 1 < allowed <= r["attempts"]:  # ein falscher Klick bei nur einem Versuch ist kein Aufgeben
             skey, status = "alarm", '<b class="alarm">aufgegeben, Hilfe anbieten</b>'
         elif r["best"] <= 0 and r["attempts"] >= 3:
             skey, status = "warn", '<b class="warn">hängt, %d. Versuch</b>' % r["attempts"]
