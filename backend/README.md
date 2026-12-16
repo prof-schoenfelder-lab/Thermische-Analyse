@@ -140,7 +140,7 @@ nicht, Bedienung, Verständnis) und ob es meist schnell geht.
 
 Die **Hilfe-App** unter `https://<backend-host>/thermo/hilfe/` zeigt auf dem Handy
 die nächste Anfrage mit Raum und Platz, eine Raumkarte, „Hilfe empfohlen“
-(wer hängt oder aufgegeben hat) und „Erledigt, nächster“. Einmal den
+(wer hängt oder aufgegeben hat; Fragen mit nur einem Versuch zählen nicht) und „Erledigt, nächster“. Einmal den
 Dashboard-Schlüssel eingeben, dann in Safari „Zum Home-Bildschirm“; aus der App
 vom Home-Bildschirm lassen sich Benachrichtigungen einschalten (Web-Push, iPhone
 ab iOS 16.4, die Uhr spiegelt sie). Den VAPID-Schlüssel legt das Backend selbst

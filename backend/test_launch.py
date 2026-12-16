@@ -112,6 +112,7 @@ def main():
             "/T/Ueb:q0": {"answer": 7.378, "tolerance": 0.1, "points": 5, "attempts": 5,
                           "diagnose": [{"value": 7.747, "hint": "Material zugeordnet?"}]},
             "/T/Ueb:mc0": {"correct": ["a", "c"], "points": 4, "attempts": 3},
+            "/T/Ein:mc0": {"correct": ["a"], "points": 1, "attempts": 1},
         }, f)
     env = dict(os.environ,
                ANSWERS_PATH=os.path.join(tmp, "answers.json"),
@@ -354,12 +355,14 @@ def main():
                     ("test-aufgegeben", "/T/Ueb:q0", time.time()))
         tdb.execute("INSERT INTO results (pseudonym, qid, best, max, attempts, updated_at) VALUES (?, ?, 0, 5, 3, ?)",
                     ("test-haengt", "/T/Ueb:q0", time.time()))
+        tdb.execute("INSERT INTO results (pseudonym, qid, best, max, attempts, updated_at) VALUES (?, ?, 0, 1, 1, ?)",
+                    ("test-einversuch", "/T/Ein:mc0", time.time()))
         tdb.commit()
         r = requests.get(BACKEND + "/api/hilfe", headers=HK).json()
-        check("hilfe: empfohlen mit aufgegeben vor hängt",
+        check("hilfe: empfohlen mit aufgegeben vor hängt, ohne Fragen mit einem Versuch",
               [(x["aufgegeben"], x["versuche"], x["frage"]) for x in r["empfohlen"]] == [(True, 5, "T Ueb · Frage 1"), (False, 3, "T Ueb · Frage 1")]
               and r["empfohlen"][0]["label"].startswith("…"), str(r["empfohlen"]))
-        tdb.execute("DELETE FROM results WHERE pseudonym IN ('test-aufgegeben', 'test-haengt')")
+        tdb.execute("DELETE FROM results WHERE pseudonym IN ('test-aufgegeben', 'test-haengt', 'test-einversuch')")
         tdb.commit()
         tdb.close()
         r = requests.post(BACKEND + "/api/hilfe/schalter", headers=HK, json={"an": False}).json()
@@ -406,8 +409,8 @@ def main():
             last = ags_received[-1]
             check("AGS userId is original sub", last.get("userId") == "opal-user-13", str(last))
             check("AGS scoreGiven = total points", last.get("scoreGiven") == 18, str(last))
-            # (5+1) q0 + (4+1) mc0
-            check("AGS scoreMaximum incl. Bonus", last.get("scoreMaximum") == 11, str(last))
+            # (5+1) q0 + (4+1) mc0 + (1+1) Ein:mc0
+            check("AGS scoreMaximum incl. Bonus", last.get("scoreMaximum") == 13, str(last))
             check("AGS grading complete", last.get("gradingProgress") == "FullyGraded")
 
         # ---- Sollwert-Korrektur im Dashboard und Nachwertung ---------------
