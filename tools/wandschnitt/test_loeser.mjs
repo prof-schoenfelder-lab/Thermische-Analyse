@@ -4,7 +4,8 @@
 //
 // Sollwerte: Außenecke aus tools/sollwerte/p1_uebungen.py (scikit-fem, P2-Dreiecke) und ANSYS (Felix, 20.10.2026),
 // Wärmestrom innen mit scikit-fem auf demselben Netz nachgerechnet (9,6775 W/m bei 4 und 6 mm Netzweite),
-// 1D-Wand gegen die Handrechnung mit Widerständen in Reihe.
+// 1D-Wand gegen die Handrechnung mit Widerständen in Reihe, Kreise und Rotationssymmetrie gegen die Formeln für Rohr
+// und Zylinder. Beispiele aus dem Praktikum: Sollwert und Toleranz wie auf der Kursseite.
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -18,7 +19,8 @@ const pruefe = (name, ok, info = '') => {
 };
 const nahe = (a, b, tol) => Math.abs(a - b) <= tol;
 const vorlage = id => D.VORLAGEN.find(v => v.id === id).modell();
-const rechne = m => L.rechnen(m, D.BIBLIOTHEK);
+const rechne = m => L.rechnen(D.normalisieren(m), D.BIBLIOTHEK);
+const strom = (e, id) => e.auswertung.find(z => z.id === id).strom;
 
 // Außenecke (P1 Übung 2)
 {
@@ -103,14 +105,107 @@ const wand1d = (hi, he, unendlich) => ({
   pruefe('Balkonplatte: Energiebilanz', Math.abs(ohne.bilanz) < 1e-6 && Math.abs(mit.bilanz) < 1e-6, ohne.bilanz.toExponential(1));
 }
 
+// Beispiele aus dem Praktikum gegen die Werte der Kursseite (Toleranz der Selbsttests)
+{
+  const soll = (name, wert, ziel, tol, stellen = 2) => pruefe(`${name}: ${ziel} ± ${tol}`, nahe(wert, ziel, tol), wert.toFixed(stellen));
+  const T = (e, x, y) => L.sonde(e, x, y).T;
+  let e = rechne(vorlage('aussenwand-a'));
+  soll('P1 Außenwand a), q in W/m²', strom(e, 'raum'), 7.1826, 0.0005, 4);
+  soll('P1 Außenwand a), Trennfuge', T(e, 140, 500), 18.73, 0.005);
+  e = rechne(vorlage('altbau'));
+  soll('P1 Übung 1, q in W/m²', strom(e, 'raum'), 6.37, 0.05);
+  soll('P1 Übung 1, U-Wert', e.psi.elemente[0].U, 0.212, 0.002, 4);
+  soll('P1 Übung 1, Oberfläche innen', T(e, 505, 500), 19.17, 0.05);
+  e = rechne(vorlage('fussbodenheizung'));
+  soll('P1 Übung 3, über dem Rohr', T(e, 0, 65), 29.87, 0.15);
+  soll('P1 Übung 3, zwischen den Rohren', T(e, -75, 65), 28.78, 0.15);
+  soll('P1 Übung 3, q in W/m²', -strom(e, 'raum') / 0.15, 100.2, 3);
+  const ohneStrahlung = vorlage('heizungsrohr');
+  ohneStrahlung.bereiche[0].eps = 0;
+  soll('P2 Übung 1 a), nur Konvektion, W/m', strom(rechne(ohneStrahlung), 'wasser'), 26.38, 0.4);
+  e = rechne(vorlage('heizungsrohr'));
+  soll('P2 Übung 1 b), mit Strahlung, W/m', strom(e, 'wasser'), 49.09, 0.7);
+  soll('P2 Übung 1 c), Anteil Strahlung in %', 100 * e.auswertung.find(z => z.id === 'keller').strahlung / strom(e, 'keller'), 46.7, 1);
+  soll('P2 Übung 1 d), gedämmt, W/m', strom(rechne(vorlage('heizungsrohr-daemmung')), 'wasser'), 9.8, 0.3);
+  e = rechne(vorlage('erdkabel'));
+  soll('P2 Übung 3 a), Leiter', e.tMax, 57.72, 0.8);
+  soll('P2 Übung 3, Wärmequelle in W/m', e.quelle, 35.6, 0.3);
+  soll('P2 Übung 3 b), Leiter', rechne(vorlage('erdkabel-sand')).tMax, 95.67, 1.2);
+  soll('P3 Fernwärmerohr, W/m', strom(rechne(vorlage('fernwaermerohr')), 'vorlauf'), 19.46, 0.1);
+  soll('P3 Fernwärmerohr, zweimal die Hälfte, W/m', 2 * strom(rechne(vorlage('fernwaermerohr-halb')), 'vorlauf'), 19.48, 0.1);
+  soll('P3 Pufferspeicher, W', strom(rechne(vorlage('pufferspeicher')), 'wasser'), 77.275, 0.1);
+  e = rechne(vorlage('vor-ruecklauf'));
+  soll('P3 Übung 1, Vorlauf, W/m', strom(e, 'vorlauf'), 18.55, 0.4);
+  soll('P3 Übung 1, Rücklauf, W/m', strom(e, 'ruecklauf'), 9.46, 0.25);
+  e = rechne(vorlage('balkonplatte'));
+  soll('P3 Übung 2, Wärmestrom, W/m', -strom(e, 'aussen'), 35.92, 0.7);
+  soll('P3 Übung 2, ψ_e ohne Trennung', e.psi.psiAussen, 0.931, 0.02, 3);
+  soll('P3 Übung 2, ψ_e mit Trennung', rechne(vorlage('balkonplatte-trennung')).psi.psiAussen, 0.234, 0.01, 3);
+  const schimmel = vorlage('balkonplatte');
+  for (const b of schimmel.bereiche) if (b.rolle === 'innen') b.h = 4;
+  e = rechne(schimmel);
+  soll('P3 Übung 2 d), Ecke mit R_si 0,25', e.frsi[0].tMin, 13.66, 0.1);
+  soll('P3 Übung 2 e), f_Rsi', e.frsi[0].wert, 0.746, 0.007, 3);
+  soll('P3 Übung 3 a), Flansch ohne Kappe, W', strom(rechne(vorlage('flansch')), 'wasser'), 35.03, 0.5);
+  soll('P3 Übung 3 b), Flansch mit Kappe, W', strom(rechne(vorlage('flansch-kappe')), 'wasser'), 13.77, 0.2);
+  e = rechne(vorlage('betonwand-nacht'));
+  soll('P4 Nacht, innen', T(e, 0, 300), 18.261, 0.001, 3);
+  soll('P4 Nacht, außen', T(e, 300, 300), 12.464, 0.001, 3);
+  e = rechne(vorlage('betonwand-sonne'));
+  soll('P4 Sonne stationär, innen', T(e, 0, 300), 25.07, 0.01);
+  soll('P4 Sonne stationär, außen', T(e, 300, 300), 41.98, 0.01);
+}
+pruefe('Alle Vorlagen: Energiebilanz und höchstens 10 000 Knoten', D.VORLAGEN.every(v => {
+  const e = rechne(v.modell());
+  return e.ok && e.knoten <= 10000 && Math.abs(e.bilanz) < 1e-3 && e.auswertung.length === v.modell().bereiche.length;
+}), `${D.VORLAGEN.length} Vorlagen`);
+
+// Kreise und Rotation gegen Formeln
+{
+  // Rohr, innen 80 °C, außen 10 °C: Φ/L = 2π λ ΔT / ln(da/di); der Kreis liegt schräg im Raster und füllt das Rechteck nicht aus
+  const ring = (x, y, netz) => rechne({
+    netz, bereiche: [{ id: 'i', T: 80, unendlich: true }, { id: 'a', T: 10, unendlich: true }], eigeneStoffe: [{ id: 'm', lambda: 0.5 }],
+    rechtecke: [{ art: 'luft', bereich: 'a', x0: 0, x1: 300, y0: 0, y1: 260 }, { form: 'kreis', art: 'material', stoff: 'm', x, y, d: 200 }, { form: 'kreis', art: 'luft', bereich: 'i', x, y, d: 80 }],
+  });
+  const ziel = 2 * Math.PI * 0.5 * 70 / Math.log(200 / 80);
+  const werte = [[150, 130, 20], [137.3, 121.9, 20], [150, 130, 5]].map(a => strom(ring(...a), 'i'));
+  pruefe('Kreisring: Wärmestrom wie die Formel (0,5 %)', werte.every(w => nahe(w / ziel, 1, 0.005)), `${werte.map(w => w.toFixed(2)).join(', ')} gegen ${ziel.toFixed(2)} W/m`);
+
+  // Rotation: dieselbe Rohrwand als Halbschnitt, Stück von 500 mm Länge, dazu Konvektion außen
+  const rohr = rechne({
+    form: 'rotation', netz: 10, bereiche: [{ id: 'i', T: 80, unendlich: true }, { id: 'a', T: 10, h: 12 }], eigeneStoffe: [{ id: 'm', lambda: 0.5 }],
+    rechtecke: [{ art: 'luft', bereich: 'i', x0: 0, x1: 40, y0: 0, y1: 500 }, { art: 'luft', bereich: 'a', x0: 100, x1: 150, y0: 0, y1: 500 }, { art: 'material', stoff: 'm', x0: 40, x1: 100, y0: 0, y1: 500 }],
+  });
+  const zielRohr = 70 / (Math.log(100 / 40) / (2 * Math.PI * 0.5 * 0.5) + 1 / (12 * 2 * Math.PI * 0.1 * 0.5));
+  pruefe('Rotationssymmetrisches Rohr wie die Formel (0,1 %)', nahe(strom(rohr, 'i') / zielRohr, 1, 0.001), `${strom(rohr, 'i').toFixed(3)} gegen ${zielRohr.toFixed(3)} W`);
+  pruefe('Rotation: Fläche außen 2πrL', nahe(rohr.auswertung.find(z => z.id === 'a').flaeche, 2 * Math.PI * 0.1 * 0.5, 1e-9));
+
+  // Vollzylinder mit Wärmequelle: T(0) − T(R) = q R² / (4 λ)
+  const stab = rechne({
+    form: 'rotation', netz: 2, bereiche: [{ id: 'a', T: 20, unendlich: true }], eigeneStoffe: [{ id: 'm', lambda: 2 }],
+    rechtecke: [{ art: 'luft', bereich: 'a', x0: 50, x1: 70, y0: 0, y1: 100 }, { art: 'material', stoff: 'm', x0: 0, x1: 50, y0: 0, y1: 100, quelle: 40000 }],
+  });
+  pruefe('Zylinder mit Wärmequelle: Mitte wie die Formel', nahe(L.sonde(stab, 0, 50).T, 20 + 40000 * 0.05 ** 2 / (4 * 2), 0.05), L.sonde(stab, 0, 50).T.toFixed(3) + ' gegen 32,5 °C');
+
+  // Strahlung zwischen Platte und Umgebung ohne Konvektion: Handrechnung über q = λ/d (Ti − T) = ε σ (T⁴ − Ts⁴)
+  const platte = rechne({
+    netz: 20, bereiche: [{ id: 'i', T: 100, unendlich: true }, { id: 'a', T: 20, h: 0, eps: 0.8, Ts: 0 }], eigeneStoffe: [{ id: 'm', lambda: 1 }],
+    rechtecke: [{ art: 'luft', bereich: 'i', x0: -50, x1: 0, y0: 0, y1: 100 }, { art: 'luft', bereich: 'a', x0: 200, x1: 250, y0: 0, y1: 100 }, { art: 'material', stoff: 'm', x0: 0, x1: 200, y0: 0, y1: 100 }],
+  });
+  const To = L.sonde(platte, 200, 50).T, qStrahl = 0.8 * 5.670374419e-8 * ((To + 273.15) ** 4 - 273.15 ** 4);
+  pruefe('Nur Strahlung: Leitung und Strahlung im Gleichgewicht', nahe(qStrahl, (100 - To) / 0.2, 1e-4), `${To.toFixed(3)} °C, ${qStrahl.toFixed(5)} gegen ${((100 - To) / 0.2).toFixed(5)} W/m², ${platte.schritte} Schritte`);
+}
+
 // Fehlerfälle
 {
   const m = vorlage('aussenecke');
   m.rechtecke.push({ art: 'material', stoff: 'ks1800', x0: 2000, x1: 2100, y0: 2000, y1: 2100 });
   const e = rechne(m);
-  pruefe('Material ohne Luftbereich wird gemeldet', !e.ok && /keinen Luftbereich/.test(e.fehler[0]), e.ok ? 'kein Fehler' : e.fehler[0]);
+  pruefe('Material ohne Umgebung wird gemeldet', !e.ok && /keine Umgebung/.test(e.fehler[0]), e.ok ? 'kein Fehler' : e.fehler[0]);
   const e2 = rechne(Object.assign(vorlage('aussenecke'), { rechtecke: [] }));
   pruefe('Modell ohne Material wird gemeldet', !e2.ok, e2.ok ? 'kein Fehler' : e2.fehler[0]);
+  const e3 = rechne(Object.assign(vorlage('aussenecke'), { form: 'rotation' }));
+  pruefe('Rotation: Rechteck links der Drehachse wird gemeldet', !e3.ok && /Drehachse/.test(e3.fehler[0]), e3.ok ? 'kein Fehler' : e3.fehler[0]);
 }
 
 // Modell im Link: hin und zurück
@@ -118,6 +213,16 @@ const wand1d = (hi, he, unendlich) => ({
   const m = D.normalisieren(vorlage('balkonplatte-trennung'));
   const text = await D.kodieren(m), zurueck = await D.dekodieren(text);
   pruefe('Link hin und zurück', JSON.stringify(zurueck) === JSON.stringify(m), `${text.length} Zeichen`);
+  const laengen = [];
+  for (const v of D.VORLAGEN) {
+    const a = D.normalisieren(v.modell()), b = await D.kodieren(a);
+    laengen.push(b.length);
+    if (JSON.stringify(await D.dekodieren(b)) !== JSON.stringify(a)) pruefe('Link ' + v.id, false);
+  }
+  pruefe('Links aller Vorlagen', true, `höchstens ${Math.max(...laengen)} Zeichen`);
+  // Modell aus der ersten Fassung (Stand 30.11.2026) ohne die neuen Felder
+  const alt = D.normalisieren({ version: 1, netz: 20, grenze: null, bereiche: [{ id: 'a', name: 'Luft', rolle: 'innen', T: 20, h: 4, vorlage: 'rsi025', unendlich: false }], rechtecke: [{ art: 'luft', bereich: 'a', x0: 0, x1: 10, y0: 0, y1: 10 }], sonden: [], eigeneStoffe: [] });
+  pruefe('Alte Links bleiben lesbar', !('form' in alt) && !('eps' in alt.bereiche[0]) && alt.rechtecke[0].x1 === 10);
 }
 
 console.log(fehlerZahl ? `\n${fehlerZahl} Test(s) fehlgeschlagen` : '\nAlle Tests bestanden');
