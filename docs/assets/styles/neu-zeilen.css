@@ -1,0 +1,19 @@
+/* Zeilen „Was neu ist“ (P4 Theorie, Präfix nz-): links Nummer, Titel und ein Satz, rechts ein kleiner Bildausschnitt. */
+.nz-liste { display: grid; gap: .7rem; margin: 1.2em 0 1.6em; }
+.nz-zeile {
+  display: grid; grid-template-columns: 2.6rem minmax(12rem, 1fr) minmax(0, 21rem); gap: 1rem; align-items: center;
+  padding: .8rem 1rem; background: var(--kurs-surface, #fff); border: 1px solid var(--kurs-line, #e2e8ec);
+  border-radius: var(--kurs-radius-md, .6rem);
+}
+.nz-nr {
+  width: 2.3rem; height: 2.3rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 1.15em;
+  color: #fff; background: var(--kurs-accent, #009ee3);
+}
+.nz-text p { margin: 0; }
+.nz-text .nz-titel { font-size: 1.2em; font-weight: 700; color: var(--kurs-head, #022541); margin-bottom: .15em; }
+.nz-bild p { margin: 0; }
+.nz-bild img { display: block; width: 100%; height: auto; border: 0; border-radius: .3rem; }
+@media (max-width: 44rem) {
+  .nz-zeile { grid-template-columns: 2.6rem 1fr; }
+  .nz-bild { grid-column: 1 / -1; }
+}

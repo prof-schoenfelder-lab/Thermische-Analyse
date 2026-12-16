@@ -1,0 +1,155 @@
+/* Wandverlauf (P4 Theorie, Präfix wv-): Farben aus den Kurs-Tokens, hell und dunkel. */
+.wandverlauf {
+  --wv-aussen: #e53009; --wv-innen: #009ee3; --wv-wand: #e2e5e8; --wv-linie: #2e3639; --wv-stat: #022541;
+  display: grid; gap: .6rem; margin: 1.2em 0 1.6em; padding: 1rem 1.1rem;
+  background: var(--kurs-panel, #f2f6f9); border: 1px solid var(--kurs-line, #e2e8ec);
+  border-radius: var(--kurs-radius-md, .6rem); color: var(--kurs-text, #2e3639);
+}
+body[data-md-color-scheme="slate"] .wandverlauf {
+  --wv-aussen: #ff6a45; --wv-innen: #4fc3f7; --wv-wand: #33404a; --wv-linie: #c9d3d9; --wv-stat: #c9d3d9;
+}
+.wandverlauf svg { width: 100%; height: auto; background: var(--kurs-surface, #fff); border-radius: .4rem; }
+.wandverlauf text { font: 12px "Source Sans 3", "Source Sans Pro", sans-serif; fill: currentColor; }
+.wandverlauf .wv-titel { font-size: 14px; font-weight: 600; fill: var(--kurs-head, #022541); }
+.wandverlauf .wv-wand { fill: var(--wv-wand); stroke: var(--wv-linie); stroke-width: 1; }
+.wandverlauf .wv-achse { stroke: var(--wv-linie); stroke-width: 1.2; }
+.wandverlauf path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.wandverlauf .wv-stat { stroke: var(--wv-stat); stroke-width: 1.3; stroke-dasharray: 6 5; }
+.wandverlauf .wv-stat-t { fill: var(--wv-stat); }
+.wandverlauf .wv-profil { stroke: var(--wv-aussen); stroke-width: 3; }
+.wandverlauf .wv-sonne { stroke: var(--wv-aussen); stroke-width: 2; }
+.wandverlauf .wv-sonne-t { fill: var(--wv-aussen); }
+.wandverlauf .wv-werte { display: flex; justify-content: center; gap: 2em; margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.wandverlauf .wv-ta { color: var(--wv-aussen); }
+.wandverlauf .wv-ti { color: var(--wv-innen); }
+.wandverlauf .wv-aussen { stroke: var(--wv-aussen); }
+.wandverlauf .wv-innen { stroke: var(--wv-innen); }
+.wandverlauf .wv-blass { stroke-width: 1.2; opacity: .3; }
+.wandverlauf .wv-kurve { stroke-width: 3; }
+.wandverlauf .wv-start { stroke-width: 1.6; stroke-dasharray: 5 5; }
+.wandverlauf .wv-profil.wv-innen { stroke: var(--wv-innen); }
+.wandverlauf .wv-raum { stroke: var(--wv-linie); stroke-width: 1; stroke-dasharray: 2 4; opacity: .7; }
+.wandverlauf .wv-raum-t { opacity: .8; }
+.wandverlauf .wv-nacht { fill: var(--wv-linie); opacity: .1; }
+.wandverlauf .wv-jetzt { stroke: var(--wv-linie); stroke-width: 1; stroke-dasharray: 2 4; opacity: .6; }
+.wandverlauf circle.wv-pa { fill: var(--wv-aussen); stroke: var(--kurs-surface, #fff); stroke-width: 1.5; }
+.wandverlauf circle.wv-pi { fill: var(--wv-innen); stroke: var(--kurs-surface, #fff); stroke-width: 1.5; }
+.wandverlauf .wv-regler { display: flex; align-items: center; gap: .8em; font-size: .9em; }
+.wandverlauf .wv-regler input { flex: 1; accent-color: var(--kurs-accent, #009ee3); cursor: pointer; }
+.wandverlauf .wv-knopf {
+  min-width: 6.5em; padding: .35em .9em; border: 0; border-radius: .4rem; cursor: pointer; font: inherit; font-weight: 600;
+  color: #fff; background: var(--kurs-accent, #009ee3);
+}
+.wandverlauf .wv-zurueck {
+  padding: .35em .9em; border: 1px solid var(--kurs-line, #e2e8ec); border-radius: .4rem; cursor: pointer; font: inherit;
+  color: var(--kurs-text, #2e3639); background: var(--kurs-surface, #fff);
+}
+.wandverlauf .wv-zeit { min-width: 8.5em; text-align: right; font-variant-numeric: tabular-nums; color: var(--kurs-head, #022541); }
+
+/* Unterschwingen (P4 Zeitschritt und Netz, Präfix us-): Grafik zum Ausprobieren, gleiche Farben wie der Wandverlauf. */
+.unterschwingen {
+  --us-rot: #e53009; --us-linie: #2e3639; --us-wahr: #022541; --us-gut: #00964e;
+  display: grid; gap: .6rem; margin: 1.2em 0 1.6em; padding: 1rem 1.1rem;
+  background: var(--kurs-panel, #f2f6f9); border: 1px solid var(--kurs-line, #e2e8ec);
+  border-radius: var(--kurs-radius-md, .6rem); color: var(--kurs-text, #2e3639);
+}
+body[data-md-color-scheme="slate"] .unterschwingen { --us-rot: #ff6a45; --us-linie: #c9d3d9; --us-wahr: #c9d3d9; --us-gut: #4cc38a; }
+.unterschwingen svg { width: 100%; height: auto; background: var(--kurs-surface, #fff); border-radius: .4rem; }
+.unterschwingen text { font: 13px "Source Sans 3", "Source Sans Pro", sans-serif; fill: currentColor; }
+.unterschwingen path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.unterschwingen .us-achse, .unterschwingen .us-tick { stroke: var(--us-linie); stroke-width: 1.2; }
+.unterschwingen .us-element { stroke: var(--us-linie); stroke-width: 1; stroke-dasharray: 5 5; opacity: .55; }
+.unterschwingen .us-null { stroke: var(--us-wahr); stroke-width: 1.2; stroke-dasharray: 6 5; }
+.unterschwingen .us-unter { fill: var(--us-rot); opacity: .1; }
+.unterschwingen .us-unter-t { fill: var(--us-rot); font-weight: 600; }
+.unterschwingen .us-streifen { fill: var(--us-rot); opacity: .13; }
+.unterschwingen .us-b-tiefe { stroke: var(--us-rot); stroke-width: 4; }
+.unterschwingen .us-b-tiefe-t, .unterschwingen .us-sonne-t { fill: var(--us-rot); font-weight: 600; }
+.unterschwingen .us-aussen { fill: none; stroke-width: 3; }
+.unterschwingen .us-b-el { stroke-width: 4; }
+.unterschwingen .us-el-gut { stroke: var(--us-gut); }
+.unterschwingen .us-el-schlecht { stroke: var(--us-rot); }
+.unterschwingen .us-b-el-t { font-weight: 600; }
+.unterschwingen text.us-f-gut { fill: var(--us-gut); }
+.unterschwingen text.us-f-schlecht { fill: var(--us-rot); }
+.unterschwingen .us-blink { animation: us-blink .7s ease-out; }
+@keyframes us-blink { 0% { stroke: var(--kurs-accent, #009ee3); stroke-width: 9; } 100% { stroke: var(--kurs-accent, #009ee3); stroke-width: 0; } }
+@media (prefers-reduced-motion: reduce) { .unterschwingen .us-blink { animation: none; } }
+.unterschwingen .us-formel { margin: 0; text-align: center; font-variant-numeric: tabular-nums; }
+.unterschwingen .us-name { min-width: 8.5em; }
+.unterschwingen .us-zahl { min-width: 5em; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--kurs-head, #022541); }
+.unterschwingen .us-sonne { stroke: var(--us-rot); stroke-width: 2; }
+.unterschwingen .us-wahr { stroke: var(--us-wahr); stroke-width: 2; }
+.unterschwingen .us-netz { stroke: var(--us-rot); stroke-width: 3; }
+.unterschwingen .us-knoten circle { fill: var(--us-rot); stroke: var(--kurs-surface, #fff); stroke-width: 1.5; }
+.unterschwingen .us-werte { display: flex; flex-wrap: wrap; justify-content: center; gap: .2em 2em; margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.unterschwingen .us-schlecht { color: var(--us-rot); }
+.unterschwingen .us-gut { color: var(--us-gut); }
+.unterschwingen .us-regler { display: flex; align-items: center; gap: .8em; font-size: .9em; }
+.unterschwingen .us-regler input { flex: 1; accent-color: var(--kurs-accent, #009ee3); cursor: pointer; }
+.unterschwingen .us-dt { min-width: 4em; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--kurs-head, #022541); }
+
+/* Zeitschritt-Rechner (P4 Zeitschritt und Netz, Präfix zs-): Aufbau wie der α-Rechner aus P2. */
+.zs-rechner {
+  display: grid; gap: .8rem; margin: 1.2em 0 1.6em; padding: 1rem 1.1rem;
+  background: var(--kurs-surface, #fff); border: 1px solid var(--kurs-line, #e2e8ec);
+  border-radius: var(--kurs-radius-md, .6rem); color: var(--kurs-text, #2e3639);
+}
+.zs-rechner .zs-kopf { font-weight: 600; color: var(--kurs-head, #022541); }
+.zs-rechner .zs-ein { display: grid; grid-template-columns: repeat(auto-fit, minmax(9em, 1fr)); gap: .6em .9em; align-items: end; }
+.zs-rechner .zs-feld { display: grid; gap: .2em; }
+.zs-rechner label, .zs-rechner .zs-einheit, .zs-rechner .zs-kachel span { font-size: .85em; color: var(--kurs-text-2, #566166); }
+.zs-rechner .zs-eingabe { display: flex; align-items: center; gap: .4em; }
+.zs-rechner .zs-einheit { white-space: nowrap; }
+.zs-rechner input {
+  width: 100%; min-width: 0; padding: .3em .5em; font: inherit; font-variant-numeric: tabular-nums;
+  color: inherit; background: var(--kurs-surface, #fff); border: 1px solid var(--kurs-line-2, #cdd6dc); border-radius: .35rem;
+}
+.zs-rechner input:focus-visible { outline: 2px solid var(--kurs-accent, #009ee3); outline-offset: 1px; }
+.zs-rechner input[aria-invalid="true"] { border-color: #e53009; }
+.zs-rechner .zs-kacheln { display: grid; grid-template-columns: repeat(auto-fit, minmax(13em, 1fr)); gap: .5em; }
+.zs-rechner .zs-kachel { display: grid; gap: .1em; padding: .4em .7em; background: var(--kurs-panel, #f2f6f9); border-radius: .4rem; }
+.zs-rechner .zs-kachel b { font-size: 1.1em; font-variant-numeric: tabular-nums; color: var(--kurs-head, #022541); }
+.zs-rechner .zs-urteil { margin: 0; font-weight: 600; }
+.zs-rechner .zs-gut { color: #00964e; }
+.zs-rechner .zs-schlecht { color: #e53009; }
+
+/* Schrittbild „Warum das Element schwingt“ (P4 Zeitschritt und Netz, Präfix bs-). */
+.bilanzschritte {
+  --bs-rot: #e53009; --bs-blau: #009ee3; --bs-linie: #2e3639; --bs-wahr: #022541;
+  display: grid; gap: .6rem; margin: 1.2em 0 1.6em; padding: 1rem 1.1rem;
+  background: var(--kurs-panel, #f2f6f9); border: 1px solid var(--kurs-line, #e2e8ec);
+  border-radius: var(--kurs-radius-md, .6rem); color: var(--kurs-text, #2e3639);
+}
+body[data-md-color-scheme="slate"] .bilanzschritte { --bs-rot: #ff6a45; --bs-blau: #4fc3f7; --bs-linie: #c9d3d9; --bs-wahr: #c9d3d9; }
+.bilanzschritte svg { width: 100%; height: auto; background: var(--kurs-surface, #fff); border-radius: .4rem; }
+.bilanzschritte text { font: 13px "Source Sans 3", "Source Sans Pro", sans-serif; fill: currentColor; }
+.bilanzschritte .bs-klein { font-size: 12px; opacity: .85; }
+.bilanzschritte path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.bilanzschritte .bs-element { fill: none; stroke: var(--bs-linie); stroke-width: 1.2; }
+.bilanzschritte .bs-unter { fill: var(--bs-rot); opacity: .07; }
+.bilanzschritte .bs-unter-t { fill: var(--bs-rot); opacity: .8; }
+.bilanzschritte .bs-null { stroke: var(--bs-wahr); stroke-width: 1.2; stroke-dasharray: 6 5; }
+.bilanzschritte .bs-sonne { stroke: var(--bs-rot); stroke-width: 2; }
+.bilanzschritte .bs-sonne-t, .bilanzschritte .bs-plus-t { fill: var(--bs-rot); font-weight: 600; }
+.bilanzschritte .bs-minus-t { fill: var(--bs-blau); font-weight: 600; }
+.bilanzschritte .bs-wahr { stroke: var(--bs-wahr); stroke-width: 2.2; }
+.bilanzschritte .bs-wahr-t { fill: var(--bs-wahr); font-weight: 600; }
+.bilanzschritte .bs-hyp { stroke: var(--bs-rot); stroke-width: 2.5; stroke-dasharray: 7 6; }
+.bilanzschritte .bs-netz { stroke: var(--bs-rot); stroke-width: 3; }
+.bilanzschritte path.bs-plus { fill: var(--bs-rot); opacity: .3; }
+.bilanzschritte path.bs-minus { fill: var(--bs-blau); opacity: .4; }
+.bilanzschritte path.bs-gewicht { fill: var(--bs-linie); opacity: .22; }
+.bilanzschritte .bs-knoten { fill: var(--bs-rot); stroke: var(--kurs-surface, #fff); stroke-width: 2; }
+.bilanzschritte .bs-wert { fill: var(--bs-rot); font-weight: 600; }
+.bilanzschritte .bs-text { margin: 0; min-height: 4.6em; }
+.bilanzschritte .bs-leiste { display: flex; align-items: center; justify-content: space-between; gap: .8em; }
+.bilanzschritte .bs-stand { font-size: .9em; font-variant-numeric: tabular-nums; }
+.bilanzschritte .bs-mitte { display: flex; align-items: center; gap: .8em; }
+.bilanzschritte button.bs-nochmal { padding: .15em .7em; font-size: .85em; color: var(--kurs-text, #2e3639); background: var(--kurs-surface, #fff); border: 1px solid var(--kurs-line, #e2e8ec); }
+.bilanzschritte button {
+  min-width: 6.5em; padding: .35em .9em; border: 0; border-radius: .4rem; cursor: pointer; font: inherit; font-weight: 600;
+  color: #fff; background: var(--kurs-accent, #009ee3);
+}
+.bilanzschritte button.bs-zurueck { color: var(--kurs-text, #2e3639); background: var(--kurs-surface, #fff); border: 1px solid var(--kurs-line, #e2e8ec); }
+.bilanzschritte button:disabled { opacity: .4; cursor: default; }

@@ -220,3 +220,9 @@
 /* „Fortschritt zurücksetzen“ unter den Abzeichen: klein und unauffällig */
 html:root .md-typeset .ph-reset { margin-top: 2.4rem; font-size: .68rem; color: var(--kurs-text-3, var(--md-default-fg-color--light)); }
 html:root .md-typeset .ph-reset .md-button { font-size: .68rem; padding: .3em .9em; margin-right: .5rem; }
+
+/* Dezentes Label hinter einem Stichwort der Aufgabenstellung: wo in ANSYS die Angabe hingehört (P4, Felix 15.12.2026) */
+.md-typeset .ort-label {
+  margin: 0 .35em 0 .15em; padding: .05em .5em; font-size: .72em; font-weight: 400; letter-spacing: .01em; white-space: nowrap;
+  color: var(--kurs-text-2, #566166); border: 1px solid var(--kurs-line-2, #cdd6dc); border-radius: 1em; vertical-align: .1em;
+}
