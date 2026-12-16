@@ -173,12 +173,12 @@
       modell: () => fernwaerme(-3000, [['vorlauf', 'Vorlauf', 0, 80]]),
     },
     {
-      id: 'fernwaermerohr-halb', ausschnitt: [-100, 900, -1500, 250], gruppe: P3, titel: 'Beispiel eben: Fernwärmerohr, rechte Hälfte', seite: 'P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr_2D/',
+      id: 'fernwaermerohr-halb', ausschnitt: [-100, 900, -1500, 250], gruppe: P3, titel: 'Beispiel: Fernwärmerohr, rechte Hälfte', seite: 'P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr_2D/',
       text: 'Nur die rechte Hälfte, die Symmetrielinie links ist adiabat. Der Wärmestrom gilt für das halbe Rohr.',
       modell: () => fernwaerme(0, [['vorlauf', 'Vorlauf', 0, 80]]),
     },
     {
-      id: 'pufferspeicher', gruppe: P3, titel: 'Beispiel rotationssymmetrisch: Pufferspeicher', seite: 'P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Pufferspeicher/',
+      id: 'pufferspeicher', gruppe: P3, titel: 'Beispiel: Pufferspeicher (Rotation)', seite: 'P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Pufferspeicher/',
       text: 'Halbschnitt durch die Dämmung eines Speichers mit 800 l, Drehachse links. Wasser 65 °C, oben und rechts Raumluft (α 8), unten adiabat. Wärmeströme für den ganzen Umfang.',
       modell: () => ({
         form: 'rotation', netz: 20, grenze: null, eigeneStoffe: [eigen('vlies', 'Vlies', 0.038)],
@@ -213,12 +213,12 @@
       modell: () => flansch(true),
     },
     {
-      id: 'betonwand-nacht', gruppe: P4, titel: 'Betonwand: stationäre Nacht (Anfangszustand)', seite: 'P4_Instationaer/02_Vorzeigebeispiel/Betonwand_Anfangszustand/',
+      id: 'betonwand-nacht', gruppe: P4, titel: 'Betonwand: Nacht (Anfangszustand)', seite: 'P4_Instationaer/02_Vorzeigebeispiel/Betonwand_Anfangszustand/',
       text: 'Betonwand 300 mm, innen 20 °C (α 8), außen 12 °C (α 30), keine Sonne. Das ist der Anfangszustand für den Tag. Den Zeitverlauf rechnet dieses Werkzeug nicht.',
       modell: () => betonwand(umg('aussen', 'Außenluft', 'aussen', 12, 30)),
     },
     {
-      id: 'betonwand-sonne', gruppe: P4, titel: 'Betonwand in der Sonne: stationärer Endzustand', seite: 'P4_Instationaer/02_Vorzeigebeispiel/Betonwand/',
+      id: 'betonwand-sonne', gruppe: P4, titel: 'Betonwand: Sonne, stationärer Endzustand', seite: 'P4_Instationaer/02_Vorzeigebeispiel/Betonwand/',
       text: 'Dieselbe Wand mit 700 W/m² Sonne außen und 20 °C auf beiden Seiten. So warm würde sie, wenn die Sonne dauernd schiene. Nach den 4 Stunden des Beispiels ist sie noch nicht so weit.',
       modell: () => betonwand(umg('aussen', 'Außenluft und Sonne', 'aussen', 20, 30, { q: 700 })),
     },
@@ -231,11 +231,12 @@
     const text = (v, d) => (typeof v === 'string' && v ? v.slice(0, 120) : d);
     // Nur gesetzte Zusatzwerte behalten, dann bleiben Links kurz
     const mitWerten = (o, werte) => { for (const k in werte) if (werte[k]) o[k] = werte[k]; return o; };
+    const einmal = liste => liste.filter((q, i) => liste.findIndex(p => p.id === q.id) === i);      // doppelte Kennungen in Dateien von Hand
     return mitWerten({
       version: 1,
       netz: Math.min(200, Math.max(2, zahl(m.netz, 20))),
       grenze: zahl(m.grenze, null),
-      bereiche: m.bereiche.map((b, i) => {
+      bereiche: einmal(m.bereiche.map((b, i) => {
         const r = {
           id: text(b.id, 'b' + i), name: text(b.name, 'Umgebung ' + (i + 1)),
           rolle: ['innen', 'aussen', 'sonstige'].includes(b.rolle) ? b.rolle : 'sonstige',
@@ -244,7 +245,7 @@
         const eps = Math.min(1, Math.max(0, zahl(b.eps, 0))), Ts = zahl(b.Ts, null);
         if (eps && Ts !== null) r.Ts = Ts;
         return mitWerten(r, { eps, q: zahl(b.q, 0) });
-      }),
+      })),
       rechtecke: m.rechtecke.map(r => {
         const fuellung = r.art === 'luft' ? { art: 'luft', bereich: text(r.bereich, '') } : mitWerten({ art: 'material', stoff: text(r.stoff, '') }, { quelle: zahl(r.quelle, 0) });
         if (r.form === 'kreis') return Object.assign({ form: 'kreis' }, fuellung, { x: zahl(r.x, 0), y: zahl(r.y, 0), d: Math.max(0, zahl(r.d, 0)) });
@@ -252,7 +253,7 @@
         return Object.assign(fuellung, { x0: Math.min(x0, x1), x1: Math.max(x0, x1), y0: Math.min(y0, y1), y1: Math.max(y0, y1) });
       }),
       sonden: (Array.isArray(m.sonden) ? m.sonden : []).map((s, i) => ({ name: text(s.name, 'S' + (i + 1)), x: zahl(s.x, 0), y: zahl(s.y, 0) })),
-      eigeneStoffe: (Array.isArray(m.eigeneStoffe) ? m.eigeneStoffe : []).map((s, i) => ({ id: text(s.id, 'eigen' + i), name: text(s.name, 'Eigenes Material'), lambda: zahl(s.lambda, 1) })),
+      eigeneStoffe: einmal((Array.isArray(m.eigeneStoffe) ? m.eigeneStoffe : []).map((s, i) => ({ id: text(s.id, 'eigen' + i), name: text(s.name, 'Eigenes Material'), lambda: zahl(s.lambda, 1) }))),
     }, { form: m.form === 'rotation' ? 'rotation' : '' });
   }
 

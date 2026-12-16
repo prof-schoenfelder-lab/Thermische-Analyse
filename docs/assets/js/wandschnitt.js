@@ -16,6 +16,8 @@
   const dz = v => de(v, Math.abs(v) >= 100 ? 1 : Math.abs(v) >= 10 ? 2 : 3);
   const zahl = s => parseFloat(String(s).replace(',', '.'));
   const ganz = v => Math.round(v * 1000) / 1000;
+  const stellen4 = v => (Math.abs(v) < 1 && Math.abs(v) >= 1e-6 ? +v.toPrecision(4) : ganz(v));      // im Zahlenfeld, kleine Werte mit vier gültigen Stellen
+  const lam = v => String(stellen4(v)).replace('.', ',');
   const istKreis = r => r.form === 'kreis';
   const kasten = r => (istKreis(r) ? { x0: r.x - r.d / 2, x1: r.x + r.d / 2, y0: r.y - r.d / 2, y1: r.y + r.d / 2 } : r);
 
@@ -38,6 +40,7 @@
     const opt = { baender: true, isolinien: true, netz: false, mass: 'aussen' };
     const ansicht = { s: 1, ox: 0, oy: 0, w: 0, h: 0 };
     const verlauf = [], aufgeklappt = new Set();
+    let schonen = false;      // ein Link hat das eigene Modell abgelöst: im Speicher bleibt es, bis jemand etwas ändert
     let markiert = null, griff = null, griffUnter = null, druck = null;
 
     const stoffe = () => {
@@ -89,7 +92,8 @@
     ui.umgebungen = el('div', { class: 'ws-liste' });
     ui.stoffe = el('div', { class: 'ws-liste' });
     const karte = (titel, ...inhalt) => el('section', { class: 'ws-karte' }, el('div', { class: 'ws-kartentitel' }, titel), inhalt);
-    const text = t => el('div', { class: 'ws-text', text: t });
+    const text = t => el('div', { class: 'ws-text', text: t }), achtung = t => el('div', { class: 'ws-text ws-achtung', text: t });
+    const mm = v => `${String(ganz(v)).replace('.', ',').replace('-', '−')} mm`;
     ui.aufbau = el('div', { class: 'ws-aufbau', role: 'tabpanel' },
       karte('Flächen', el('label', { class: 'ws-feld' }, 'Schnitt', ui.schnitt), ui.flaechen,
         el('div', { class: 'ws-knoepfe' }, knopf('+ Rechteck', () => flaecheNeu()), knopf('+ Kreis', () => flaecheNeu('kreis'))),
@@ -127,8 +131,14 @@
     reiterWaehlen('ergebnisse');
 
     // ---------- Modell ändern ----------
+    // Ab der ersten Änderung gilt der Link in der Adresse nicht mehr, sonst lädt ein Neuladen ihn wieder
+    function linkVorbei() {
+      schonen = false;
+      if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    }
     // Stand vor einer Änderung für „Rückgängig“ merken, mit dem Ausschnitt
-    function merken() {
+    function merken(ausLink) {
+      if (!ausLink) linkVorbei();
       verlauf.push(JSON.stringify({ modell, vorlageId, geaendert, ansicht }));
       if (verlauf.length > 100) verlauf.shift();
     }
@@ -139,7 +149,6 @@
     }
     function nachAenderung(listenNeu) {
       geaendert = true;
-      if (location.hash) history.replaceState(null, '', location.pathname + location.search);   // sonst lädt ein Neuladen wieder den Link
       rechnenSpaeter(listenNeu);
     }
     let geplant = false, listenFaellig = false;
@@ -150,7 +159,8 @@
       requestAnimationFrame(() => { geplant = false; rechnenJetzt(); });
     }
     function rechnenJetzt() {
-      erg = L.rechnen(modell, D.BIBLIOTHEK);
+      try { erg = L.rechnen(modell, D.BIBLIOTHEK); }
+      catch (e) { erg = { ok: false, fehler: ['Diese Anordnung lässt sich nicht rechnen. Verschieben Sie die letzte Fläche ein wenig oder nehmen Sie die Änderung zurück.'] }; }
       iso = null; feld = null;
       if (listenFaellig) { listenFaellig = false; listen(); } else werteNachfuehren();
       kopfzeile();
@@ -196,6 +206,8 @@
     function rueckgaengig() {
       if (!verlauf.length) return;
       const s = JSON.parse(verlauf.pop()), breite = ansicht.w;
+      griff = griffUnter = druck = markiert = null;
+      linkVorbei();
       modell = s.modell; vorlageId = s.vorlageId; geaendert = s.geaendert;
       if (s.ansicht.w === breite) { Object.assign(ansicht, s.ansicht); ui.bild.style.height = ansicht.h + 'px'; } else einpassen(null, true);
       listenFaellig = true;
@@ -244,14 +256,14 @@
       return inp;
     }
     // Zahlenfeld: lesen liefert den Wert aus dem Modell, schreiben setzt ihn (leer: auch null); die Liste wird dabei nicht neu aufgebaut
-    function zahlenfeld(key, lesen, schreiben, { leer, ...attrs }) {
+    function zahlenfeld(key, lesen, schreiben, { leer, listenNeu, ...attrs }) {
       const inp = eingabefeld(key, Object.assign({ type: 'number', step: 'any' }, attrs), () => {
         const v = zahl(inp.value);
         const erlaubt = Number.isFinite(v) ? !(inp.min !== '' && v < +inp.min) && !(inp.max !== '' && v > +inp.max) : leer;
         if (!erlaubt || v === lesen()) inp.nachfuehren();
-        else aendern(() => schreiben(Number.isFinite(v) ? v : null));
+        else aendern(() => schreiben(Number.isFinite(v) ? v : null), listenNeu);
       });
-      inp.nachfuehren = () => { if (inp.offen) return; const v = lesen(); inp.value = v === null || v === undefined ? '' : ganz(v); };
+      inp.nachfuehren = () => { if (inp.offen) return; const v = lesen(); inp.value = v === null || v === undefined ? '' : stellen4(v); };
       inp.nachfuehren();
       return inp;
     }
@@ -279,7 +291,7 @@
     function listeFlaechen() {
       ui.flaechen.textContent = '';
       const st = stoffe(), liste = modell.rechtecke;
-      const material = gruppiert(Array.from(st.values()).sort((a, b) => !!b.eigen - !!a.eigen), s => s.gruppe, s => el('option', { value: 's:' + s.id, text: `${s.name} (λ ${de(s.lambda, s.lambda < 0.1 ? 3 : s.lambda < 10 ? 2 : 0)})` }));
+      const material = gruppiert(Array.from(st.values()).sort((a, b) => !!b.eigen - !!a.eigen), s => s.gruppe, s => el('option', { value: 's:' + s.id, text: `${s.name} (λ ${lam(s.lambda)})` }));
       const tauschen = (a, b) => { if (b >= 0 && b < liste.length) [liste[a], liste[b]] = [liste[b], liste[a]]; };
       liste.forEach((r, k) => {
         const luft = r.art === 'luft', kreis = istKreis(r), s = st.get(r.stoff), nr = `Fläche ${k + 1}`;
@@ -288,11 +300,12 @@
         luft ? 'b:' + r.bereich : 's:' + r.stoff, v => {
           if (v[0] === 'b') { r.art = 'luft'; r.bereich = v.slice(2); delete r.stoff; delete r.quelle; } else { r.art = 'material'; r.stoff = v.slice(2); delete r.bereich; }
         });
-        if (s && !luft) was.title = `λ = ${de(s.lambda, 3)} W/(m·K), Quelle: ${s.quelle}`;
+        if (s && !luft) was.title = `λ = ${lam(s.lambda)} W/(m·K), Quelle: ${s.quelle}`;
+        // Läge „von“ hinter „bis“, wandert das andere Ende mit und die Breite bleibt: so lassen sich beide der Reihe nach eintippen
         const mass = (feldname, t) => zahlenfeld(`f${k}-${feldname}`, () => r[feldname], v => {
+          const von = feldname[0] + '0', bis = feldname[0] + '1', breite = r[bis] - r[von];
           r[feldname] = v;
-          if (!kreis && r.x0 > r.x1) [r.x0, r.x1] = [r.x1, r.x0];
-          if (!kreis && r.y0 > r.y1) [r.y0, r.y1] = [r.y1, r.y0];
+          if (!kreis && r[von] >= r[bis]) r[feldname === von ? bis : von] = ganz(feldname === von ? v + breite : v - breite);
         }, { 'aria-label': `${nr}: ${t}`, min: feldname === 'd' ? 0 : null });
         const quelleKey = `f${k}-quelle`, quelleZeigen = r.quelle || aufgeklappt.has(r);
         const z = zeile([
@@ -357,7 +370,7 @@
       const benutzt = new Set(modell.rechtecke.filter(r => r.art !== 'luft').map(r => r.stoff));
       modell.eigeneStoffe.forEach((s, k) => ui.stoffe.append(zeile([
         textfeld(`s${k}-name`, s, 'Name des Materials'),
-        beschriftet('λ', zahlenfeld(`s${k}-l`, () => s.lambda, v => { if (v > 0) s.lambda = v; }, { min: 0, 'aria-label': `${s.name}: Wärmeleitfähigkeit λ` }), 'W/(m·K)'),
+        beschriftet('λ', zahlenfeld(`s${k}-l`, () => s.lambda, v => { if (v > 0) s.lambda = v; }, { listenNeu: true, min: 0, 'aria-label': `${s.name}: Wärmeleitfähigkeit λ` }), 'W/(m·K)'),
         el('span', { class: 'ws-zeilenknoepfe' }, entfernen(`${s.name} löschen`, benutzt.has(s.id), () => modell.eigeneStoffe.splice(k, 1)))])));
       if (!modell.eigeneStoffe.length) ui.stoffe.append(text('Noch keine. Die Auswahl oben enthält die üblichen Baustoffe.'));
     }
@@ -417,7 +430,7 @@
     const stufenStellen = () => Math.max(1, Math.min(4, Math.ceil(-Math.log10((erg.tMax - erg.tMin) / 9 || 1))));
     function bandVon(T) {
       if (!(erg.tMax > erg.tMin)) return 4;
-      return Math.max(0, Math.min(8, Math.floor((T - erg.tMin) / (erg.tMax - erg.tMin) * 9)));
+      return Math.max(0, Math.min(8, Math.floor((T - erg.tMin) / (erg.tMax - erg.tMin) * 9 + 1e-6)));      // Zugabe gegen Rundungsrauschen auf der Bandgrenze
     }
 
     // Feld in Bildschirmauflösung: jede Pixelmitte aus den Knoten, Farbe nach Band oder Material, Umgebungen getönt
@@ -616,7 +629,7 @@
       erg.bereiche.forEach((b, nr) => {
         const z = erg.auswertung.find(q => q.id === b.id);
         if (!z) return;
-        const T = `${de(b.T, 1)} °C`, strom = `${dz(z.strom)} ${einheit}`;
+        const T = `${de(b.T, 1)} °C`, strom = z.sprung ? [] : [`${dz(z.strom)} ${einheit}`];
         g.font = `600 12px ${SCHRIFT}`;
         const breiteVon = zeilen => Math.max(...zeilen.map(t => g.measureText(t).width)) + 6;
         const S = new Int32Array(B * (ny + 1));          // Summenfeld: Rasterpunkte in dieser Umgebung
@@ -624,7 +637,7 @@
           const c = ci[p] < 0 || cj[q] < 0 ? -1 : ci[p] + cj[q] * erg.EX;
           S[p + 1 + (q + 1) * B] = (c >= 0 && erg.art[c] === 2 && erg.bereichDer[c] === nr ? 1 : 0) + S[p + (q + 1) * B] + S[p + 1 + q * B] - S[p + q * B];
         }
-        for (const zeilen of [[`${b.name} ${T}`, strom], [b.name, T, strom], [`${b.name} ${T}, ${strom}`]]) {
+        for (const zeilen of [[`${b.name} ${T}`, ...strom], [b.name, T, ...strom], [[`${b.name} ${T}`, ...strom].join(', ')]]) {
           const tw = breiteVon(zeilen), th = 15 * zeilen.length + 2;
           for (const luft of [3, 2, 1.4, 1]) {
             const a = Math.ceil(tw * luft / R), c = Math.ceil(th * luft / R), stellen = [];
@@ -643,7 +656,7 @@
         }
         const kreise = modell.rechtecke.filter(istKreis), r = kreise.find(q => q.art === 'luft' && q.bereich === b.id);
         if (!r || X(r.x) < 0 || X(r.x) > ansicht.w || Y(r.y) < 0 || Y(r.y) > ansicht.h) return;
-        const zeilen = [`${b.name} ${T}`, strom], tw = breiteVon(zeilen), th = 32, weg = 0.36 * ansicht.s * Math.max(...kreise.filter(q => q.x === r.x && q.y === r.y).map(q => q.d)) + 4;
+        const zeilen = [`${b.name} ${T}`, ...strom], tw = breiteVon(zeilen), th = 2 + 15 * zeilen.length, weg = 0.36 * ansicht.s * Math.max(...kreise.filter(q => q.x === r.x && q.y === r.y).map(q => q.d)) + 4;
         // möglichst weit weg von den anderen Kreisen, damit der Name nicht beim falschen Rohr steht
         const andere = kreise.filter(q => q.x !== r.x || q.y !== r.y), fern = k => Math.min(1e6, ...andere.map(q => Math.hypot((k[0] + k[2]) / 2 - X(q.x), (k[1] + k[3]) / 2 - Y(q.y))));
         const k = [[1, -1], [-1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => { const x = X(r.x) + sx * weg - (sx < 0 ? tw : 0), y = Y(r.y) + sy * weg - (sy < 0 ? th : 0); return [x, y, x + tw, y + th]; })
@@ -737,15 +750,24 @@
       // Je Umgebung: Wärmestrom, mittlere Wärmestromdichte, Oberflächentemperaturen, f_Rsi
       const frsi = new Map(erg.frsi.map(f => [f.id, f]));
       const ampel = f => el('span', { class: f.wert >= 0.7 ? 'ws-ok' : 'ws-warn', title: f.wert >= 0.7 ? 'Mindestwert 0,70 eingehalten' : 'unter 0,70: Schimmelgefahr' }, de(f.wert, 3));
-      const strahler = A.filter(z => z.strahlung);
+      // Anteile am Wärmestrom einer Umgebung, in Prozent nur, wenn alle in dieselbe Richtung gehen
+      const anteile = z => {
+        const teile = [['Strahlung', z.strahlung], ['Konvektion', z.strom - z.strahlung - z.eintrag], ['aus der Wärmestromdichte', z.eintrag]].filter(q => Math.abs(q[1]) > 1e-9);
+        const prozent = teile.every(q => q[1] * z.strom > 0);
+        return `${z.name}: davon ${teile.map(([t, v]) => `${t} ${dz(v)} ${einheit}${prozent ? ` (${de(100 * v / z.strom, 1)} %)` : ''}`).join(', ')}.`;
+      };
+      const sprung = A.filter(z => z.sprung);
       const nicht025 = erg.frsi.some(f => Math.abs(1 / bereichVon(f.id).h - 0.25) > 0.001);
       E.append(karte('Wärmeströme und Oberflächentemperaturen',
         tabelle(['Umgebung', 'Wärmestrom ' + einheit, 'im Mittel W/m²', 'min °C', 'max °C'].concat(frsi.size ? 'f_Rsi' : []),
-          A.map(z => reihe({}, z.name, dz(z.strom), dz(z.strom / z.flaeche), de(z.tMin, 2), de(z.tMax, 2), ...(frsi.size ? [frsi.has(z.id) ? ampel(frsi.get(z.id)) : ''] : []))),
+          A.map(z => reihe({}, z.name, z.sprung ? 'kein Wert' : dz(z.strom), z.sprung ? '' : dz(z.strom / z.flaeche), de(z.tMin, 2), de(z.tMax, 2), ...(frsi.size ? [frsi.has(z.id) ? ampel(frsi.get(z.id)) : ''] : []))),
           erg.quelle ? reihe({}, 'Wärmequellen im Material', dz(erg.quelle), '', '', '', ...(frsi.size ? [''] : [])) : null),
         text(`${erg.rotation ? 'Für den ganzen Umfang (360°)' : 'Je Meter Bauteiltiefe'}. Positiv: Wärme strömt in das Bauteil, wie bei der Reaction Probe in Mechanical.`),
-        strahler.map(z => text(`${z.name}: davon Strahlung ${dz(z.strahlung)} ${einheit} (${de(100 * z.strahlung / z.strom, 1)} %), Konvektion ${dz(z.strom - z.strahlung)} ${einheit}.`)),
-        frsi.size ? text('f_Rsi = (θsi,min − θe)/(θi − θe), Mindestwert 0,70 nach DIN 4108-2 mit R_si 0,25.' + (nicht025 ? ' Eingestellt ist innen ein anderer Wert, für den Nachweis R_si 0,25 wählen.' : '')) : null));
+        sprung.length ? achtung(`${sprung.map(z => z.name).join(' und ')}: Bei x = ${mm(sprung[0].sprung[0])}, y = ${mm(sprung[0].sprung[1])} stoßen zwei feste Temperaturen aneinander. Der Wärmestrom hat dort keinen endlichen Wert, jedes feinere Netz gäbe einen größeren. Mit α statt fester Temperatur an einer der beiden Kanten ist er bestimmt.`) : null,
+        erg.grob > 1 ? achtung(`Für die eingestellte Netzweite bräuchte das Modell zu viele Knoten. An Kanten und Kreisen ist das Netz ${de(erg.grob, 1)}-mal so grob wie eingestellt.`) : null,
+        A.filter(z => z.strahlung || z.eintrag).map(z => text(anteile(z))),
+        frsi.size ? text(`f_Rsi = (θsi,${erg.frsi[0].warm ? 'min' : 'max'} − θe)/(θi − θe), Mindestwert 0,70 nach DIN 4108-2 mit R_si 0,25.` + (nicht025 ? ' Eingestellt ist innen ein anderer Wert, für den Nachweis R_si 0,25 wählen.' : '')) : null,
+        erg.frsiFehlt ? text('f_Rsi gibt es nur für genau zwei Temperaturen, ohne Wärmequellen, Strahlung und Wärmestromdichte.') : null));
 
       const p = erg.psi;
       if (!p.fehler) E.append(...psiKarten(p, tabelle, reihe));
@@ -757,7 +779,7 @@
           return reihe({}, textfeld(`p${k}-name`, s, 'Name der Sonde'), ort('x'), ort('y'), w ? de(w.T, 3) : 'kein Material', w ? dz(w.q) : '', klein('✕', `Sonde ${s.name} löschen`, () => aendern(() => modell.sonden.splice(k, 1))));
         })) : null,
         text(modell.sonden.length ? 'q ist der Betrag der Wärmestromdichte.' : 'Ein Klick ins Material setzt eine Sonde.')));
-      const grob = erg.netzweite > modell.netz * 1.01 ? `, Netzweite auf ${de(erg.netzweite, 0)} mm begrenzt` : '';
+      const grob = erg.netzweite > modell.netz * 1.01 ? `, Zellen bis ${de(erg.netzweite, 0)} mm` : '';
       ui.status.dataset.rechnung = `${erg.knoten.toLocaleString('de-DE')} Knoten${grob}, ${de(erg.ms.gesamt, 0)} ms`;
       if (!ui.status.dataset.zeiger) ui.status.textContent = ui.status.dataset.rechnung;
     }
@@ -768,10 +790,11 @@
         return [karte('U-Wert der Wand',
           tabelle(['Schicht von außen', 'd mm', 'λ W/(m·K)', 'R m²·K/W'],
             reihe({}, 'Übergang außen', '', '', de(e0.Rse, 3)),
-            e0.schichten.map(s => reihe({}, kurz(s), de(s.d, 0), dz(s.lambda), de(s.d / 1000 / s.lambda, 3))),
+            e0.schichten.map(s => reihe({}, kurz(s), de(s.d, 0), lam(s.lambda), de(s.d / 1000 / s.lambda, 3))),
             reihe({}, 'Übergang innen', '', '', de(e0.Rsi, 3)),
             reihe({ class: 'ws-summe' }, 'Summe', '', '', de(1 / e0.U, 3))),
-          el('div', { class: 'ws-text' }, 'U = 1/ΣR = ', el('span', { class: 'ws-gross', text: `${de(e0.U, 3)} W/(m²·K)` })))];
+          el('div', { class: 'ws-text' }, 'U = 1/ΣR = ', el('span', { class: 'ws-gross', text: `${de(e0.U, 3)} W/(m²·K)` })),
+          Math.abs(e0.Rsi - 0.13) > 0.001 || Math.abs(e0.Rse - 0.04) > 0.001 ? text('Der U-Wert einer Wand nach Norm gilt mit R_si 0,13 und R_se 0,04. Eingestellt sind andere Werte.') : null)];
       }
       const key = opt.mass === 'aussen' ? 'lAussen' : 'lInnen', psi = p.L2D - p.elemente.reduce((s, e) => s + e.U * e[key] / 1000, 0);
       const umschalter = el('div', { class: 'ws-umschalter', role: 'group', 'aria-label': 'Maßbezug' },
@@ -893,6 +916,7 @@
     function speichernSpaeter() {
       clearTimeout(speichernZeit);
       speichernZeit = setTimeout(() => {
+        if (schonen) return;
         try { localStorage.setItem(SPEICHER, JSON.stringify({ modell, vorlageId, geaendert })); } catch (e) { /* Speicher gesperrt: dann eben nicht */ }
       }, 400);
     }
@@ -920,28 +944,41 @@
         .finally(() => { ui.datei.value = ''; });
     }
     async function ausAdresse() {
-      const h = location.hash;
+      const h = location.hash, eigenes = geaendert || schonen;
+      const laden = (m, id) => {
+        if (modell) merken(true);
+        setzen(m, id);
+        schonen = eigenes;
+        if (eigenes) melden('Ihr voriges Modell kommt mit „Rückgängig“ zurück.');
+        return true;
+      };
       if (h.startsWith('#modell=')) {
-        try { const m = await D.dekodieren(h.slice(8)); if (modell) merken(); setzen(m, ''); geaendert = true; return true; } catch (e) { melden('Der Link enthält kein gültiges Modell.'); }
+        try { laden(await D.dekodieren(h.slice(8)), ''); geaendert = true; return true; } catch (e) { melden('Der Link enthält kein gültiges Modell.'); }
       }
-      if (h.startsWith('#vorlage=')) {
-        const v = vorlageVon(h.slice(9));
-        if (v) { if (modell) merken(); setzen(v.modell(), v.id); return true; }
-      }
-      return false;
+      const v = h.startsWith('#vorlage=') && vorlageVon(h.slice(9));
+      return v ? laden(v.modell(), v.id) : false;
     }
 
     // ---------- Start ----------
+    // Ein gespeichertes eigenes Modell kommt auch dann zuerst, wenn der Link ein anderes nennt: so holt „Rückgängig“ es zurück
     (async () => {
-      if (await ausAdresse()) return;
-      try {
-        const g = JSON.parse(localStorage.getItem(SPEICHER) || 'null');
-        if (g && g.modell) { setzen(g.modell, g.vorlageId); geaendert = g.geaendert !== false; kopfzeile(); return; }
-      } catch (e) { /* kein gespeichertes Modell */ }
+      const gespeichert = nurEigenes => {
+        try {
+          const g = JSON.parse(localStorage.getItem(SPEICHER) || 'null');
+          if (!g || !g.modell || (nurEigenes && g.geaendert === false)) return false;
+          setzen(g.modell, g.vorlageId); geaendert = g.geaendert !== false; kopfzeile();
+          return true;
+        } catch (e) { return false; }
+      };
+      const eigenes = gespeichert(true);
+      if (await ausAdresse() || eigenes || gespeichert()) return;
       setzen(vorlageVon('aussenecke').modell(), 'aussenecke');
     })();
     window.addEventListener('hashchange', () => { ausAdresse(); });
     let breite = 0;
+    // Das Bild nimmt Farben und Schrift der Seite: neu zeichnen nach dem Wechsel Hell/Dunkel und wenn die Schrift geladen ist
+    new MutationObserver(zeichnen).observe(document.body, { attributes: true, attributeFilter: ['data-md-color-scheme'] });
+    for (const dicke of [400, 600, 700]) document.fonts.load(`${dicke} 12px ${SCHRIFT}`).then(zeichnen, () => {});
     new ResizeObserver(() => {
       const w = ui.bild.clientWidth;
       if (!modell || Math.abs(w - breite) < 2) return;

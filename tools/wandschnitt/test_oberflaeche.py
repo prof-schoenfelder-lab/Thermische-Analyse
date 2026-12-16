@@ -127,6 +127,29 @@ async def lauf():
             await feld('f3-x1').fill('315')
             await s.keyboard.press('Tab')
 
+        # „von“ und „bis“ der Reihe nach, auch wenn „von“ zunächst hinter „bis“ liegt
+        for f, v in (('x0', 400), ('x1', 500)):
+            await feld(f'f3-{f}').fill(str(v))
+            await s.keyboard.press('Tab')
+        r = (await modell())['rechtecke'][3]
+        pruefe('Von und bis nacheinander eintippen', [r['x0'], r['x1']] == [400, 500], [r['x0'], r['x1']])
+        for f, v in (('x1', 100), ('x0', 50)):
+            await feld(f'f3-{f}').fill(str(v))
+            await s.keyboard.press('Tab')
+        r = (await modell())['rechtecke'][3]
+        pruefe('Bis und von nacheinander eintippen', [r['x0'], r['x1']] == [50, 100], [r['x0'], r['x1']])
+
+        # Kleine Wärmeleitfähigkeit mit allen Stellen, in Feld, Auswahl und U-Wert-Tabelle
+        await laden('#vorlage=aussenwand')
+        await s.get_by_role('tab', name='Aufbau ändern').click()
+        await knopf('+ Eigenes Material').click()
+        await feld('f2').select_option('s:' + (await modell())['eigeneStoffe'][0]['id'])
+        await feld('s0-l').fill('0.0245')
+        await s.keyboard.press('Tab')
+        await s.wait_for_timeout(100)
+        pruefe('λ 0,0245 im Feld und in der Auswahl', await feld('s0-l').input_value() == '0.0245' and 'λ 0,0245' in await feld('f2').text_content())
+        pruefe('λ 0,0245 in der U-Wert-Tabelle', '0,0245' in await s.locator('.ws-ergebnisse').text_content())
+
         # Kante ziehen, mit Umschalt und Alt, Rückgängig
         await laden('#vorlage=aussenwand')
         await ziehen((315, 800), (365, 800), 'Shift')
@@ -137,6 +160,18 @@ async def lauf():
         await ziehen((0, 800), (-50, 800), 'Alt')
         m = await modell()
         pruefe('Mit Alt nur eine Kante', (m['rechtecke'][0]['x1'] < 0) != (m['rechtecke'][2]['x0'] < 0), [m['rechtecke'][0]['x1'], m['rechtecke'][2]['x0']])
+
+        # Rückgängig mitten im Ziehen: der Rest der Bewegung ändert nichts mehr
+        await laden('#vorlage=aussenwand')
+        a, b, c = await punkt(315, 800), await punkt(360, 800), await punkt(420, 800)
+        await s.mouse.move(*a)
+        await s.mouse.down()
+        await s.mouse.move(*b, steps=3)
+        await s.keyboard.press('ControlOrMeta+z')
+        await s.mouse.move(*c, steps=3)
+        await s.mouse.up()
+        m = await modell()
+        pruefe('Rückgängig mitten im Ziehen', m['rechtecke'][3]['x1'] == 315 and len(m['sonden']) == 2, m['rechtecke'][3]['x1'])
 
         # Sonden: Klick, Ziehen, Eingabe, Löschen
         await laden('#vorlage=aussenwand')
@@ -210,6 +245,22 @@ async def lauf():
         await s.wait_for_timeout(100)
         pruefe('Wärmequelle zählt in der Bilanz', 'Wärmequellen im Material' in await s.locator('.ws-ergebnisse').text_content())
 
+        # Sonne: Konvektion und eingetragene Wärmestromdichte getrennt, f_Rsi mit Begründung nicht angezeigt
+        await laden('#vorlage=betonwand-sonne')
+        t = await s.locator('.ws-ergebnisse').text_content()
+        pruefe('Sonne: Anteile am Wärmestrom', 'Konvektion −395,7 W/m' in t and 'Wärmestromdichte 420,0 W/m' in t and 'f_Rsi gibt es nur' in t)
+
+        # Lässt sich eine Anordnung nicht rechnen, steht eine Meldung da und keine alten Zahlen
+        await laden('#vorlage=aussenwand')
+        await s.evaluate("(() => { const f = WandschnittLoeser.rechnen; let n = 0; WandschnittLoeser.rechnen = (...a) => { if (n++ === 0) throw new Error('Probe'); return f(...a); }; })()")
+        await s.get_by_role('tab', name='Aufbau ändern').click()
+        await feld('f3-x1').fill('330')
+        await s.keyboard.press('Tab')
+        await s.wait_for_timeout(100)
+        pruefe('Fehler im Löser: Meldung statt alter Zahlen', await s.locator('.ws-fehler').is_visible() and '6,90' not in await s.locator('.ws-ergebnisse').text_content())
+        await knopf('Rückgängig').click()
+        pruefe('Danach rechnet es wieder', await s.locator('.ws-fehler').is_hidden() and '6,90' in await s.locator('.ws-ergebnisse').text_content())
+
         # Leeres Modell von Hand: Wand zwischen zwei Umgebungen
         await knopf('Leeres Modell').click()
         await s.wait_for_timeout(100)
@@ -220,7 +271,7 @@ async def lauf():
         for k, (was, x0, x1) in enumerate((('b:aussen', -100, 0), ('s:ks1800', 0, 200), ('b:raum', 200, 300))):
             await feld(f'f{k}').select_option(was)
             await s.wait_for_timeout(60)
-            for f, v in (('x1', 5000), ('x0', x0), ('x1', x1), ('y1', 5000), ('y0', 0), ('y1', 500)):
+            for f, v in (('x0', x0), ('x1', x1), ('y0', 0), ('y1', 500)):
                 await feld(f'f{k}-{f}').fill(str(v))
                 await s.keyboard.press('Enter')
         await s.wait_for_timeout(100)
@@ -242,6 +293,17 @@ async def lauf():
         pruefe('Link bringt das geänderte Modell zurück', (await modell())['rechtecke'][3]['x1'] == geaendert, f'{len(link)} Zeichen')
         await laden(leeren=False)
         pruefe('Letztes Modell bleibt beim Neuladen', (await modell())['rechtecke'][3]['x1'] == geaendert)
+
+        # Ein Link verdrängt das eigene Modell nicht: es kommt mit Rückgängig zurück und bleibt gespeichert, bis jemand etwas ändert
+        await laden('#vorlage=flansch', leeren=False)
+        gezeigt = lambda: s.get_by_label('Vorlage', exact=True).first.input_value()
+        pruefe('Link öffnet die Vorlage', await gezeigt() == 'flansch')
+        pruefe('Eigenes Modell bleibt gespeichert', (await modell())['rechtecke'][3]['x1'] == geaendert)
+        await knopf('Rückgängig').click()
+        pruefe('Rückgängig holt das eigene Modell', (await modell())['rechtecke'][3]['x1'] == geaendert and await gezeigt() == '' and '#' not in s.url)
+        await laden('#vorlage=flansch', leeren=False)
+        await laden(leeren=False)
+        pruefe('Nach dem Link kommt wieder das eigene Modell', (await modell())['rechtecke'][3]['x1'] == geaendert and await gezeigt() == '')
 
         # Datei speichern und laden
         async with s.expect_download() as warten:
@@ -276,6 +338,14 @@ async def lauf():
                 mehr = await s.evaluate('document.documentElement.scrollWidth - innerWidth')
                 pruefe(f'Handybreite, {n}, {reiter}', mehr <= 0, f'{mehr} px zu breit' if mehr > 0 else '')
         await s.set_viewport_size({'width': 1440, 'height': 810})
+
+        # Wechsel zwischen hell und dunkel zeichnet das Bild neu
+        await laden('#vorlage=aussenwand')
+        bild = lambda: s.evaluate("document.querySelector('.ws-bild').toDataURL()")
+        hell = await bild()
+        await s.evaluate("document.body.style.setProperty('--kurs-text-2', '#a3b1ba'); document.body.setAttribute('data-md-color-scheme', 'slate')")
+        await s.wait_for_timeout(50)
+        pruefe('Hell/Dunkel: Bild wird neu gezeichnet', await bild() != hell)
 
         # Passwortsperre mit einem Testpasswort
         sperre['attribut'] = ' data-passwort="salz:%s"' % hashlib.sha256(b'salzprobe').hexdigest()

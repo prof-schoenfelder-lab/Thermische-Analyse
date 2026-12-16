@@ -196,6 +196,117 @@ pruefe('Alle Vorlagen: Energiebilanz und höchstens 10 000 Knoten', D.VORLAGEN.e
   pruefe('Nur Strahlung: Leitung und Strahlung im Gleichgewicht', nahe(qStrahl, (100 - To) / 0.2, 1e-4), `${To.toFixed(3)} °C, ${qStrahl.toFixed(5)} gegen ${((100 - To) / 0.2).toFixed(5)} W/m², ${platte.schritte} Schritte`);
 }
 
+// Anordnungen abseits der Vorlagen
+{
+  const luft = (bereich, x0, x1, y0, y1) => ({ art: 'luft', bereich, x0, x1, y0, y1 });
+  const mat = (stoff, x0, x1, y0, y1) => ({ art: 'material', stoff, x0, x1, y0, y1 });
+  const rund = (was, x, y, d) => Object.assign({ form: 'kreis', x, y, d }, was);
+  const fest = (id, T) => ({ id, T, unendlich: true });
+  const AUSSEN = { id: 'aussen', rolle: 'aussen', T: -5, h: 25 }, RAUM = { id: 'raum', rolle: 'innen', T: 20, h: 1 / 0.13 };
+  const schnitt = rechtecke => rechne({ netz: 20, bereiche: [AUSSEN, RAUM], rechtecke });
+
+  // ψ: Umgebungen dürfen über den Schnitt hinausragen, aber nicht vor ihm enden
+  const ecke = (i, x1) => { const m = vorlage('aussenecke'); m.rechtecke[i].x1 = x1; return rechne(m).psi; };
+  const werte = [ecke(0, 1000), ecke(0, 1100), ecke(2, 1100)];
+  pruefe('ψ: gleich, wenn eine Umgebung übersteht', werte.every(p => nahe(p.psiAussen, -0.0606, 0.0005) && nahe(p.psiInnen, 0.0804, 0.0005)), werte.map(p => p.psiAussen.toFixed(4)).join(', '));
+  pruefe('ψ: Meldung, wenn eine Umgebung vor dem Schnitt endet', /Schnitt/.test(ecke(0, 950).fehler), ecke(0, 950).fehler);
+
+  // ψ: Baustoffwechsel in der Wand, 1500 mm Vollziegel über 500 mm Stahlbeton. Längen enden am Wechsel, ψ = L2D − Σ U·l
+  const wechsel = schnitt([luft('aussen', -200, 0, 0, 2000), luft('raum', 365, 565, 0, 2000), mat('vz1600', 0, 365, 500, 2000), mat('stb1', 0, 365, 0, 500)]);
+  const U = lambda => 1 / (0.13 + 0.365 / lambda + 0.04), lam = id => D.BIBLIOTHEK.find(s => s.id === id).lambda, w = wechsel.psi;
+  pruefe('ψ: Längen enden am Baustoffwechsel', w.elemente.map(x => Math.round(x.lAussen)).sort().join() === '1500,500', w.elemente.map(x => `${x.lage} ${Math.round(x.lAussen)}`).join(', '));
+  pruefe('ψ: Wert am Baustoffwechsel', nahe(w.psiAussen, strom(wechsel, 'raum') / 25 - 1.5 * U(lam('vz1600')) - 0.5 * U(lam('stb1')), 1e-9) && nahe(w.psiAussen, 0.023, 0.001), w.psiAussen.toFixed(4));
+
+  // ψ: Attika 500 mm über dem Flachdach, Außenmaß bis Oberkante Dach, Innenmaß bis Unterkante Decke
+  const attika = schnitt([luft('aussen', -300, 1500, 0, 2200), luft('raum', 315, 1500, 0, 1000), mat('eps035', 0, 140, 0, 1900), mat('ks1800', 140, 315, 0, 1000),
+    mat('stb1', 140, 1500, 1000, 1200), mat('eps035', 140, 1500, 1200, 1400), mat('ks1800', 140, 315, 1200, 1900)]).psi;
+  pruefe('ψ: Attika, Längen 1400/1000 und 1500/1185 mm', attika.elemente.map(x => `${x.lAussen}/${x.lInnen}`).sort().join() === '1400/1000,1500/1185', attika.elemente.map(x => `${x.lage} ${x.lAussen}/${x.lInnen}`).join(', '));
+  pruefe('ψ: Attika, Wert', nahe(attika.psiAussen, 0.278, 0.002) && nahe(attika.psiInnen, 0.423, 0.002), `ψe ${attika.psiAussen.toFixed(3)}, ψi ${attika.psiInnen.toFixed(3)}`);
+  const schacht = schnitt([luft('aussen', -300, 2300, -300, 1500), luft('raum', 200, 1800, 200, 1500), mat('ks1800', 0, 200, 0, 1500), mat('ks1800', 1800, 2000, 0, 1500), mat('ks1800', 200, 1800, 0, 200)]).psi;
+  pruefe('ψ: kein Wert bei zwei Anschlüssen in einem Schnitt', !!schacht.fehler, schacht.fehler || 'ψ ' + schacht.psiAussen);
+
+  // f_Rsi: nur bei genau zwei Temperaturen; im Sommer zählt die höchste Oberflächentemperatur
+  const frsi = aendern => { const m = vorlage('aussenecke'); aendern(m); const e = rechne(m); return { e, f: e.frsi[0] }; };
+  const sommer = frsi(m => { m.bereiche[0].T = 35; });
+  pruefe('f_Rsi: im Sommer derselbe Wert', nahe(sommer.f.wert, 0.8954, 0.0005) && !sommer.f.warm, sommer.f.wert.toFixed(4));
+  const ohne = [m => { m.bereiche[0].q = 300; }, m => { m.bereiche[0].eps = 0.9; m.bereiche[0].Ts = -15; }, m => { m.rechtecke.filter(r => r.art === 'material')[0].quelle = 500; }].map(frsi);
+  pruefe('f_Rsi: kein Wert mit Sonne, Strahlung oder Wärmequelle', ohne.every(x => x.e.ok && !x.f && x.e.frsiFehlt));
+  const gegen = vorlage('aussenwand'), q0 = gegen.rechtecke.filter(r => r.art === 'material');
+  q0[0].quelle = 100; q0[1].quelle = -100 * (q0[0].x1 - q0[0].x0) / (q0[1].x1 - q0[1].x0);
+  pruefe('ψ und f_Rsi: kein Wert mit Quelle und gleich großer Senke', (e => e.ok && Math.abs(e.quelle) < 1e-9 && !!e.psi.fehler && !e.frsi.length)(rechne(gegen)));
+
+  // Anteile am Wärmestrom
+  const sonne = rechne(vorlage('betonwand-sonne')).auswertung.find(z => z.eintrag);
+  pruefe('Sonne: Eintrag 700 W/m² auf 0,6 m, Rest ist Konvektion', nahe(sonne.eintrag, 420, 1e-9) && nahe(sonne.strom - sonne.eintrag, 30 * (20 - sonne.tMax) * 0.6, 1e-6), `${sonne.eintrag.toFixed(1)} und ${(sonne.strom - sonne.eintrag).toFixed(1)} W/m`);
+  const block = rechne({ netz: 20, bereiche: [fest('o', 100), fest('r', 0)], eigeneStoffe: [{ id: 'm', lambda: 1 }], rechtecke: [luft('o', 0, 200, 400, 450), luft('r', -50, 0, 0, 400), luft('r', 200, 250, 0, 400), luft('r', 0, 200, -50, 0), mat('m', 0, 200, 0, 400)] });
+  pruefe('Zwei feste Temperaturen in einer Ecke: Wärmestrom ohne Wert, Temperatur stimmt', block.auswertung.every(z => z.sprung && z.sprung[1] === 400) && nahe(L.sonde(block, 100, 200).T, 5.49, 0.15), L.sonde(block, 100, 200).T.toFixed(2) + ' gegen 5,49 °C in der Mitte');
+  pruefe('Feste Temperaturen mit Abstand haben einen Wärmestrom', rechne(wand1d(4, 25, true)).auswertung.every(z => !z.sprung));
+
+  // Wärmestromdichte an Sonden
+  const rohr = rechne(vorlage('fernwaermerohr'));
+  pruefe('Sonde am Fernwärmerohr: 54,44 ± 0,5 W/m² wie auf der Kursseite', nahe(L.sonde(rohr, 0, -842.7).q, 54.44, 0.5), L.sonde(rohr, 0, -842.7).q.toFixed(2));
+  const ring = rechne({ netz: 20, bereiche: [fest('i', 80), fest('a', 10)], eigeneStoffe: [{ id: 'm', lambda: 0.5 }], rechtecke: [luft('a', 0, 300, 0, 260), rund({ art: 'material', stoff: 'm' }, 137.3, 121.9, 200), rund({ art: 'luft', bereich: 'i' }, 137.3, 121.9, 80)] });
+  const qRing = r => 0.5 * 70 / Math.log(2.5) / r, abw = [];
+  for (const r of [40.5, 60, 99.5]) for (let k = 0; k < 24; k++) abw.push(Math.abs(L.sonde(ring, 137.3 + r * Math.cos(k * 0.27), 121.9 + r * Math.sin(k * 0.27)).q / qRing(r / 1000) - 1));
+  pruefe('Sonden im Kreisring: Wärmestromdichte wie die Formel (1 %)', Math.max(...abw) < 0.01, `größte Abweichung ${(100 * Math.max(...abw)).toFixed(1)} %`);
+
+  // Netz: kleine Radien, dünne Trennlagen, große und volle Modelle
+  const achse = rechne({ form: 'rotation', netz: 20, bereiche: [fest('i', 80), fest('a', 20)], eigeneStoffe: [{ id: 'd', lambda: 0.035 }], rechtecke: [luft('i', 0, 1, 0, 1000), luft('a', 10, 30, 0, 1000), mat('d', 1, 10, 0, 1000)] });
+  const zielAchse = 2 * Math.PI * 0.035 * 60 / Math.log(10);
+  pruefe('Rotation, Radius 1 bis 10 mm (1 %)', nahe(strom(achse, 'i') / zielAchse, 1, 0.01), `${strom(achse, 'i').toFixed(3)} gegen ${zielAchse.toFixed(3)} W`);
+  const lage = rechne({ netz: 20, bereiche: [fest('i', 80), fest('a', 20)], eigeneStoffe: [{ id: 'd', lambda: 0.04 }, { id: 'b', lambda: 1 }],
+    rechtecke: [luft('a', -400, 400, -400, 400), rund({ art: 'material', stoff: 'b' }, 0, 0, 700), rund({ art: 'material', stoff: 'd' }, 0, 0, 500.6), rund({ art: 'luft', bereich: 'i' }, 0, 0, 500)] });
+  const zielLage = 60 / (Math.log(250.3 / 250) / (2 * Math.PI * 0.04) + Math.log(350 / 250.3) / (2 * Math.PI));
+  pruefe('Trennlage 0,3 mm um ein Rohr Ø 500 (0,5 %)', nahe(strom(lage, 'i') / zielLage, 1, 0.005), `${strom(lage, 'i').toFixed(1)} gegen ${zielLage.toFixed(1)} W/m`);
+  const hoch = h => { const m = vorlage('aussenwand'); for (const r of m.rechtecke) r.y1 = h; return rechne(m); };
+  pruefe('Wand 1 km hoch: rechnet zügig, q unverändert', nahe(strom(hoch(1e6), 'raum') / 1000, 6.9019, 1e-3) && hoch(1e6).ms.gesamt < 2000, `${hoch(1e6).knoten} Knoten, ${hoch(1e6).ms.gesamt.toFixed(0)} ms`);
+  pruefe('Mehr als 1 km wird gemeldet', /1 km/.test((hoch(1.1e6).fehler || [''])[0]));
+  const voll = vorlage('balkonplatte');
+  voll.bereiche.push({ id: 'w', rolle: 'sonstige', T: 35, h: 1000 });
+  for (const [x, y] of [[600, 1040], [800, 1070], [1000, 1110], [1200, 1160]]) voll.rechtecke.push(rund({ art: 'luft', bereich: 'w' }, x, y, 16));
+  const v = rechne(voll);      // −38,237 W/m mit bis zu 200 000 Knoten
+  pruefe('Balkonplatte mit vier Rohren: gröberes Netz, 1 %', v.grob > 1 && v.knoten <= 25000 && nahe(strom(v, 'aussen') / -38.237, 1, 0.01), `${strom(v, 'aussen').toFixed(2)} W/m, ${v.knoten} Knoten`);
+  pruefe('Vorlagen rechnen mit der eingestellten Netzweite', D.VORLAGEN.every(x => rechne(x.modell()).grob === 1));
+
+  // Kreis an Kreis: großer Stahlkreis neben dem Erdkabel
+  const kabel = vorlage('erdkabel');
+  kabel.rechtecke.push(rund({ art: 'material', stoff: 'stahl' }, 100, -900, 300));
+  pruefe('Kreis dicht neben dem Kabel rechnet', (e => e.ok && Math.abs(e.bilanz) < 1e-5 && nahe(e.tMax, 19.7, 0.1))(rechne(kabel)));
+
+  // Zufällige Kreise, auch berührend und fast gleich groß: jede Zelle restlos und ohne Überlappung zerlegt, Kanten passen zusammen
+  let saat = 7, schlecht = 0, kanten = 0;
+  const zufall = () => (saat = (saat * 1664525 + 1013904223) % 4294967296) / 4294967296;
+  const w2 = (a, b) => Math.round(a + (b - a) * zufall()), aus = l => l[Math.floor(zufall() * l.length)], N = 150;
+  for (let n = 0; n < N; n++) {
+    const r = [luft('a', -400, 1, -300, 300), mat('b', 0, 500, -300, 300)], vor = [];
+    for (let k = w2(2, 4); k > 0; k--) {
+      const alt = vor.length && zufall() < 0.7 ? aus(vor) : null;
+      let x = w2(-50, 450), y = w2(-250, 250), d = aus([w2(5, 400), 20, 100]);
+      if (alt && zufall() < 0.4) { x = alt.x; y = alt.y; d = Math.max(2, alt.d + aus([0.001, 0.01, 0.3, 2, -1, -10])); } else if (alt) { const a = aus([0, 90, 180, 270, w2(0, 359)]) * Math.PI / 180; x = alt.x + (alt.d + d) / 2 * Math.cos(a); y = alt.y + (alt.d + d) / 2 * Math.sin(a); }
+      const kreis = rund(zufall() < 0.3 ? { art: 'luft', bereich: aus(['a', 'i']) } : { art: 'material', stoff: aus(['b', 'd']) }, x, y, d);
+      vor.push(kreis); r.push(kreis);
+    }
+    let e;
+    try { e = rechne({ netz: aus([20, 50, 100]), bereiche: [{ id: 'a', T: 0, h: 10 }, { id: 'i', T: 100, h: 50 }], eigeneStoffe: [{ id: 'b', lambda: 2 }, { id: 'd', lambda: 0.04 }], rechtecke: r }); } catch (f) { schlecht++; continue; }
+    if (!e.ok) { schlecht++; continue; }
+    const zahl = new Map();
+    let ok = true;
+    for (const [c, teile] of e.stuecke) {
+      const i = c % e.EX, j = Math.floor(c / e.EX), soll = (e.xs[i + 1] - e.xs[i]) * (e.ys[j + 1] - e.ys[j]);
+      let ist = 0;
+      for (const { n: ecken } of teile) ecken.forEach((a, q) => {
+        const b = ecken[(q + 1) % ecken.length], k = Math.min(a, b) + ',' + Math.max(a, b);
+        ist += (e.X[a] * e.Y[b] - e.X[b] * e.Y[a]) / 2;
+        zahl.set(k, (zahl.get(k) || 0) + 1);
+      });
+      ok = ok && Math.abs(ist / soll - 1) < 1e-6;
+    }
+    kanten += zahl.size;
+    if (!ok || Math.max(0, ...zahl.values()) > 2) schlecht++;
+  }
+  pruefe('Zufällige Kreise: Zellen lückenlos zerlegt', schlecht === 0, `${N} Modelle, ${kanten} Kanten, ${schlecht} falsch`);
+}
+
 // Fehlerfälle
 {
   const m = vorlage('aussenecke');

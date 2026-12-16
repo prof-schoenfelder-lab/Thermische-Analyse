@@ -13,27 +13,28 @@
   const H_UNENDLICH = 1e8;   // W/(m²·K): Oberfläche nimmt praktisch die Temperatur der Umgebung an
   const SIGMA = 5.670374419e-8, K0 = 273.15;
   const WACHSTUM = 0.34;     // Zellen werden zur Mitte hin je Schritt um rund den Faktor 1,4 größer
-  const JE_RADIUS = 10;      // Zellen je Kreisradius
-  const KNOTEN_MAX = 25000;  // darüber wird die Netzweite vergröbert, damit der Browser nicht stehen bleibt
+  const JE_RADIUS = [10, 20];// Zellen je Kreisradius bei grober und bei feiner Netzweite
+  const KNOTEN_MAX = 25000;  // darüber wird das Netz vergröbert, damit der Browser nicht stehen bleibt
+  const GROESSE_MAX = 1e6;   // größte Ausdehnung in mm
   const GAUSS = 1 / Math.sqrt(3);
   const jetzt = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
   const rund = v => Math.round(v * 1000) / 1000;
   const istKreis = r => r.form === 'kreis';
 
   // Gewünschte Zellweite an der Stelle v einer Achse: fein an Rechteckkanten und in Kreisen, dazwischen gröber
+  // (kanten: [Lage, Zellweite dort], kreise: [Mitte, Radius, Zellweite darin])
   function weite(v, kanten, kreise, hMax) {
     let h = hMax;
-    const hMin = Math.max(0.5, hMax / 4);
-    for (const k of kanten) h = Math.min(h, hMin + WACHSTUM * Math.abs(v - k));
-    for (const [m, r] of kreise) h = Math.min(h, r / JE_RADIUS + WACHSTUM * Math.max(0, Math.abs(v - m) - r));
+    for (const [k, fein] of kanten) h = Math.min(h, fein + WACHSTUM * Math.abs(v - k));
+    for (const [m, r, fein] of kreise) h = Math.min(h, fein + WACHSTUM * Math.max(0, Math.abs(v - m) - r));
     return h;
   }
 
   // Rasterlinien einer Achse: Rechteckkanten, Kreismitten und Kreisränder liegen auf Linien.
   // Dazwischen so viele Zellen, wie das Integral von 1/Zellweite verlangt, von beiden Enden aus summiert (symmetrisch).
   function linien(kanten, kreise, hMax) {
-    const lo = Math.min(...kanten), hi = Math.max(...kanten);
-    const knicke = Array.from(new Set(kanten.concat(kreise.flatMap(([m, r]) => [m - r, m, m + r])).filter(v => v >= lo && v <= hi).map(rund))).sort((a, b) => a - b);
+    const lagen = kanten.map(k => k[0]), lo = Math.min(...lagen), hi = Math.max(...lagen);
+    const knicke = Array.from(new Set(lagen.concat(kreise.flatMap(([m, r]) => [m - r, m, m + r])).filter(v => v >= lo && v <= hi).map(rund))).sort((a, b) => a - b);
     const h = v => weite(v, kanten, kreise, hMax), xs = [knicke[0]];
     for (let i = 1; i < knicke.length; i++) {
       const a = knicke[i - 1], b = knicke[i], mitte = (a + b) / 2;
@@ -50,9 +51,9 @@
       };
       const links = halb(a, 1), rechts = halb(b, -1), gesamt = links.n + rechts.n, zahl = Math.max(1, Math.ceil(gesamt - 0.05));
       const stelle = (H, n) => {
-        let k = 1;
-        while (k < H.summe.length - 1 && H.summe[k] < n) k++;
-        return H.weg[k - 1] + (H.weg[k] - H.weg[k - 1]) * (n - H.summe[k - 1]) / (H.summe[k] - H.summe[k - 1]);
+        let u = 0, o = H.summe.length - 1;
+        while (o - u > 1) { const m = (u + o) >> 1; if (H.summe[m] < n) u = m; else o = m; }
+        return H.weg[u] + (H.weg[o] - H.weg[u]) * (n - H.summe[u]) / (H.summe[o] - H.summe[u]);
       };
       for (let j = 1; j < zahl; j++) {
         const n = j * gesamt / zahl;
@@ -82,6 +83,9 @@
   const hVon = b => (b.unendlich ? H_UNENDLICH : b.h);
   const strahlt = b => !b.unendlich && b.eps > 0;
 
+  // Größte Ausdehnung der Rechtecke in mm
+  const spanne = ecken => Math.max(...['x', 'y'].map(a => Math.max(...ecken.map(r => r[a + '1'])) - Math.min(...ecken.map(r => r[a + '0']))));
+
   function eingabeFehler(modell, formen, bereiche, stoffe) {
     const fehler = [], ids = new Set(bereiche.map(b => b.id));
     formen.forEach((r, k) => {
@@ -96,18 +100,25 @@
     const ecken = formen.filter(r => !istKreis(r));
     if (!formen.some(r => r.art !== 'luft')) fehler.push('Es gibt noch keine Fläche mit Material.');
     else if (!ecken.length) fehler.push('Es gibt noch kein Rechteck. Kreise wirken nur dort, wo schon ein Rechteck liegt.');
+    if (ecken.length && spanne(ecken) > GROESSE_MAX) fehler.push('Das Modell ist mehr als 1 km groß. Alle Maße sind in mm, bitte die Eingabe prüfen.');
     if (modell.form === 'rotation' && ecken.some(r => r.x0 < -1e-6)) fehler.push('Rotationssymmetrisch: Die Drehachse liegt bei x = 0, alle Rechtecke müssen rechts davon liegen (x ≥ 0).');
     return fehler;
   }
 
-  // Raster und Flächenstücke: jede Zelle gehört zu höchstens einer Fläche (form), Zellen auf einem Kreis sind in Stücke geteilt
-  function vernetzen(formen, netzweite) {
-    const ecken = formen.filter(r => !istKreis(r)), kreise = formen.filter(istKreis);
-    let hMax = Math.min(200, Math.max(2, netzweite || 20)), xs, ys;
+  // Raster und Flächenstücke: jede Zelle gehört zu höchstens einer Fläche (form), Zellen auf einem Kreis sind in Stücke geteilt.
+  // null, wenn das Modell auch grob nicht unter die Knotengrenze passt
+  function vernetzen(formen, netz, rotation) {
+    const ecken = formen.filter(r => !istKreis(r)), kreise = formen.filter(istKreis), gross = spanne(ecken);
+    // Zellen an Kanten: ein Viertel der Netzweite, rotationssymmetrisch höchstens ein Fünftel des Radius.
+    // Passt das Netz nicht, wird es erst weit weg von Kanten und Kreisen gröber, dann überall (grob)
+    let hMax = Math.max(netz, gross / 2000), grob = 1, xs, ys, hKreis;
     for (;;) {
-      xs = linien(ecken.flatMap(r => [r.x0, r.x1]), kreise.map(k => [k.x, k.d / 2]), hMax);
-      ys = linien(ecken.flatMap(r => [r.y0, r.y1]), kreise.map(k => [k.y, k.d / 2]), hMax);
-      if (xs.length * ys.length <= KNOTEN_MAX || hMax > 5000) break;
+      const hKante = Math.max(0.5, netz / 4) * grob, achse = a => ecken.flatMap(r => [r[a + '0'], r[a + '1']]).map(v => [v, a === 'x' && rotation && v > 0 ? Math.min(hKante, v / 5) : hKante]);
+      hKreis = kreise.map(k => k.d / 2).map(r => Math.min(r / 4, grob * Math.max(r / JE_RADIUS[1], Math.min(r / JE_RADIUS[0], netz / 4))));
+      [xs, ys] = ['x', 'y'].map(a => linien(achse(a), kreise.map((k, i) => [k[a], k.d / 2, hKreis[i]]), hMax));
+      if (xs.length * ys.length <= KNOTEN_MAX) break;
+      if (grob > 20) return null;
+      if (hMax > Math.min(8 * netz, gross / 8)) grob *= 1.25;
       hMax *= 1.25;
     }
     const NX = xs.length, NY = ys.length, EX = NX - 1, EY = NY - 1;
@@ -116,11 +127,10 @@
     const eckenVon = (i, j) => [i + j * NX, i + 1 + j * NX, i + 1 + (j + 1) * NX, i + (j + 1) * NX];
 
     // Lage eines Knotens zum Kreis k: −1 innen, 0 darauf, 1 außen
-    const lage = (k, v) => {
-      const r = kreise[k].d / 2, d = Math.hypot(X[v] - kreise[k].x, Y[v] - kreise[k].y) - r;
-      return Math.abs(d) < 0.02 * Math.min(hMax, r / JE_RADIUS) ? 0 : Math.sign(d);
-    };
-    const istDrin = (k, n) => n.map(v => lage(k, v)).find(v => v) < 0;      // für ein vom Kreis k nicht geschnittenes Stück
+    const abstand = (k, x, y) => Math.hypot(x - kreise[k].x, y - kreise[k].y) - kreise[k].d / 2;
+    const lage = (k, v) => { const d = abstand(k, X[v], Y[v]); return Math.abs(d) < Math.max(1e-3, 1e-4 * hKreis[k]) ? 0 : Math.sign(d); };
+    // Liegt ein vom Kreis k nicht geschnittenes Stück im Kreis? Liegen alle Knoten auf dem Kreis, entscheidet die Mitte
+    const istDrin = (k, n) => (n.map(v => lage(k, v)).find(v => v) || abstand(k, ...[X, Y].map(W => n.reduce((s, v) => s + W[v], 0) / n.length))) < 0;
     // Schnittpunkt der Kante a-b mit dem Kreis k, für beide Nachbarstücke derselbe Knoten
     const schnittKnoten = new Map();
     const schnitt = (a, b, k) => {
@@ -137,18 +147,20 @@
     };
     // Konvexes Stück am Kreis k in einen inneren und einen äußeren Teil schneiden
     const schneiden = (st, k) => {
-      const s = st.n.map(v => lage(k, v)), ohneNull = s.filter(v => v);
+      const s = st.n.map(v => lage(k, v)), m = s.length, ohneNull = s.filter(v => v);
       const wechsel = ohneNull.filter((v, i) => v !== ohneNull[(i + 1) % ohneNull.length]).length;
-      if (!wechsel) return [{ n: st.n, drin: ohneNull[0] < 0 ? st.drin.concat(k) : st.drin }];
+      if (!wechsel) return [{ n: st.n, drin: istDrin(k, st.n) ? st.drin.concat(k) : st.drin }];
       if (wechsel > 2) return st.n.slice(2).flatMap((_, i) => schneiden({ n: [st.n[0], st.n[i + 1], st.n[i + 2]], drin: st.drin }, k));
+      // Ein Knoten auf dem Kreis gehört nur dort zu beiden Teilen, wo die Seite wechselt, sonst zur Seite seiner Nachbarn
+      const naechste = (i, r) => { do i = (i + r + m) % m; while (!s[i]); return s[i]; };
+      const seite = s.map((v, i) => v || (naechste(i, -1) !== naechste(i, 1) && s[(i - 1 + m) % m] ? 0 : naechste(i, 1)));
       const innen = [], aussen = [];
       st.n.forEach((v, i) => {
-        const w = st.n[(i + 1) % st.n.length], t = s[(i + 1) % s.length];
-        if (s[i] <= 0) innen.push(v);
-        if (s[i] >= 0) aussen.push(v);
-        if (s[i] * t < 0) { const p = schnitt(v, w, k); innen.push(p); aussen.push(p); }
+        if (seite[i] <= 0) innen.push(v);
+        if (seite[i] >= 0) aussen.push(v);
+        if (seite[i] * seite[(i + 1) % m] < 0) { const p = schnitt(v, st.n[(i + 1) % m], k); innen.push(p); aussen.push(p); }
       });
-      return [{ n: innen, drin: st.drin.concat(k) }, { n: aussen, drin: st.drin }].filter(q => q.n.length > 2);
+      return [{ n: innen, drin: st.drin.concat(k) }, { n: aussen, drin: st.drin }];
     };
     const kasten = k => {
       const c = kreise[k], r = c.d / 2, i0 = xs.findIndex(v => v > c.x - r + 1e-6), j0 = ys.findIndex(v => v > c.y - r + 1e-6);
@@ -191,7 +203,7 @@
         else if (istDrin(nr, eckenVon(i, j))) formDer[c] = f;
       }
     });
-    return { xs, ys, NX, NY, EX, EY, X, Y, eckenVon, stuecke, formDer, hMax };
+    return { xs, ys, NX, NY, EX, EY, X, Y, eckenVon, stuecke, formDer, hMax, grob };
   }
 
   // Konvexes Vieleck in Dreiecke teilen: Fächer von der Ecke aus, bei der der kleinste Winkel am größten wird
@@ -239,7 +251,9 @@
     const fehler = eingabeFehler(modell, formen, bereiche, stoffe);
     if (fehler.length) return { ok: false, fehler };
 
-    const { xs, ys, NX, NY, EX, EY, X, Y, eckenVon, stuecke, formDer, hMax } = vernetzen(formen, modell.netz);
+    const raster = vernetzen(formen, Math.min(200, Math.max(2, modell.netz || 20)), rotation);
+    if (!raster) return { ok: false, fehler: ['Für so viele Flächen reicht das Netz nicht aus. Nehmen Sie weniger Kreise oder einen kleineren Ausschnitt.'] };
+    const { xs, ys, NX, NY, EX, EY, X, Y, eckenVon, stuecke, formDer, hMax, grob } = raster;
     const bIndex = new Map(bereiche.map((b, i) => [b.id, i])), stoffListe = [], stoffNr = new Map();
     // Sorte je Fläche: art 1 Material mit Nummer in stoffListe, art 2 Umgebung mit Nummer in bereiche; ohne Fläche art 0
     const sorten = formen.map(r => {
@@ -416,6 +430,7 @@
         aenderung = Math.max(aenderung, Math.abs(T - p.T));
         p.T = T;
       }
+      if (schritte === 39 && aenderung > 1e-3) return { ok: false, fehler: ['Die Rechnung mit Strahlung findet kein Gleichgewicht. Prüfen Sie Temperaturen, Emissionsgrad und Wärmestromdichte.'] };
     }
     const t2 = jetzt();
 
@@ -429,15 +444,17 @@
       if (v > tMax) tMax = v;
     }
 
-    // Je Umgebung: Wärmestrom in das Bauteil (W/m, rotationssymmetrisch W), Fläche, kleinste und größte Oberflächentemperatur
-    const auswertung = bereiche.map(b => ({ id: b.id, name: b.name, rolle: b.rolle, T: b.T, strom: 0, strahlung: 0, laenge: 0, flaeche: 0, tMin: null, tMax: null, ortMin: null, ortMax: null }));
+    // Je Umgebung: Wärmestrom in das Bauteil (W/m, rotationssymmetrisch W), davon Strahlung und eingetragene Wärmestromdichte,
+    // Fläche, kleinste und größte Oberflächentemperatur
+    const auswertung = bereiche.map(b => ({ id: b.id, name: b.name, rolle: b.rolle, T: b.T, strom: 0, strahlung: 0, eintrag: 0, laenge: 0, flaeche: 0, tMin: null, tMax: null, ortMin: null, ortMax: null, sprung: null }));
     for (const r of raender) {
       const b = bereiche[r.z], z = auswertung[r.z];
       for (const { g, w } of r.gp) {
         const Tg = T[r.a] * (1 - g) + T[r.b] * g;
-        const s = strahlt(b) ? w * b.eps * SIGMA * ((tsVon(b) + K0) ** 4 - (Tg + K0) ** 4) : 0;
-        z.strom += w * (hVon(b) * (b.T - Tg) + (b.unendlich ? 0 : b.q || 0)) + s;
+        const s = strahlt(b) ? w * b.eps * SIGMA * ((tsVon(b) + K0) ** 4 - (Tg + K0) ** 4) : 0, q = b.unendlich ? 0 : w * (b.q || 0);
+        z.strom += w * hVon(b) * (b.T - Tg) + q + s;
         z.strahlung += s;
+        z.eintrag += q;
         z.flaeche += w;
       }
       z.laenge += r.L * 1000;
@@ -446,127 +463,184 @@
         if (z.tMax === null || T[k] > z.tMax) { z.tMax = T[k]; z.ortMax = [X[k], Y[k]]; }
       }
     }
+    // Stoßen zwei verschiedene feste Temperaturen aneinander, hat der Wärmestrom dort keinen endlichen Wert (er wächst mit jedem feineren Netz)
+    const fest = new Map();
+    for (const r of raender) if (bereiche[r.z].unendlich) for (const k of [r.a, r.b]) {
+      const z = fest.get(k);
+      if (z === undefined) fest.set(k, r.z);
+      else if (bereiche[z].T !== bereiche[r.z].T) auswertung[z].sprung = auswertung[r.z].sprung = [X[k], Y[k]];
+    }
     const beteiligt = auswertung.filter(z => z.laenge > 0);
 
     const erg = {
       ok: true, rotation, xs, ys, NX, NY, EX, EY, X, Y, art, stoffDer, bereichDer, stuecke, grenzen, stoffListe, bereiche, T, tMin, tMax,
-      knoten: n, elemente: el.length, netzweite: hMax, schritte, ms: { aufbau: t1 - t0, loesen: t2 - t1, gesamt: jetzt() - t0 },
+      knoten: n, elemente: el.length, netzweite: hMax, grob, schritte, ms: { aufbau: t1 - t0, loesen: t2 - t1, gesamt: jetzt() - t0 },
       auswertung: beteiligt, quelle, bilanz: beteiligt.reduce((s, z) => s + z.strom, quelle),
     };
 
-    // f_Rsi je Innenbereich, wenn alle Außenbereiche dieselbe Temperatur haben
-    const aussenT = Array.from(new Set(beteiligt.filter(z => z.rolle === 'aussen').map(z => z.T)));
-    erg.frsi = [];
-    if (aussenT.length === 1) {
-      for (const z of beteiligt) if (z.rolle === 'innen' && z.T !== aussenT[0] && !bereiche[bIndex.get(z.id)].unendlich) {
-        erg.frsi.push({ id: z.id, name: z.name, wert: (z.tMin - aussenT[0]) / (z.T - aussenT[0]), tMin: z.tMin, ort: z.ortMin, Ti: z.T, Te: aussenT[0] });
-      }
-    }
+    // f_Rsi und ψ sind für genau zwei Temperaturen erklärt, innen und außen, ohne weitere Wärme im Spiel
     const benutzt = bereiche.filter((b, i) => auswertung[i].laenge > 0);
-    const ohnePsi = rotation || stuecke.size || quelle || benutzt.some(b => b.unendlich || strahlt(b) || b.q);
-    erg.psi = ohnePsi ? { entfaellt: true, fehler: 'ψ gibt es nur für ebene Schnitte aus Rechtecken mit Konvektion innen und außen, ohne Wärmequellen, Strahlung und Wärmestromdichte.' } : psiWert(erg);
+    const innen = benutzt.filter(b => b.rolle === 'innen'), aussen = benutzt.filter(b => b.rolle === 'aussen'), beide = innen.length > 0 && aussen.length > 0;
+    const zwei = beide && innen.length + aussen.length === benutzt.length && innen.every(b => b.T === innen[0].T) && aussen.every(b => b.T === aussen[0].T) && innen[0].T !== aussen[0].T;
+    const weitere = el.some(e => e.q) || benutzt.some(b => strahlt(b) || b.q);
+    erg.frsi = [];
+    erg.frsiFehlt = beide && (!zwei || weitere);
+    if (zwei && !weitere) for (const z of beteiligt) if (z.rolle === 'innen' && !bereiche[bIndex.get(z.id)].unendlich) {
+      const Te = aussen[0].T, warm = z.T > Te;             // ist es außen wärmer, liegt die ungünstigste Stelle bei der höchsten Temperatur
+      erg.frsi.push({ id: z.id, name: z.name, wert: ((warm ? z.tMin : z.tMax) - Te) / (z.T - Te), tMin: z.tMin, ort: warm ? z.ortMin : z.ortMax, warm, Ti: z.T, Te });
+    }
+    if (rotation || stuecke.size || weitere || benutzt.some(b => b.unendlich)) erg.psi = { entfaellt: true, fehler: 'ψ gibt es nur für ebene Schnitte aus Rechtecken mit Konvektion innen und außen, ohne Wärmequellen, Strahlung und Wärmestromdichte.' };
+    else if (!beide) erg.psi = { entfaellt: true, fehler: 'ψ braucht mindestens eine Umgebung innen und eine außen am Bauteil.' };
+    else if (!zwei) erg.psi = { fehler: 'ψ braucht genau zwei Temperaturen: alle Umgebungen innen gleich warm, alle außen gleich warm, innen und außen verschieden und keine sonstigen am Bauteil.' };
+    else erg.psi = psiWert(erg, innen[0].T, aussen[0].T);
     erg.ms.gesamt = jetzt() - t0;
     return erg;
   }
 
-  // ψ nach DIN EN ISO 10211 für zwei Umgebungen: ψ = L2D − Σ U·l.
-  // Flankierende Bauteile sind Schnittränder am Rand des Rechenbereichs, die durch Material von einem Innen- zu einem
-  // Außenbereich laufen. U aus dem Schichtaufbau am Schnitt, l durch Abschreiten der Oberfläche vom Schnitt aus.
-  function psiWert(erg) {
-    const { xs, ys, EX, EY, art, stoffDer, bereichDer, stoffListe, bereiche, auswertung } = erg;
-    const rollen = r => auswertung.filter(z => z.rolle === r);
-    const innen = rollen('innen'), aussen = rollen('aussen'), sonst = rollen('sonstige');
-    const Ti = Array.from(new Set(innen.map(z => z.T))), Te = Array.from(new Set(aussen.map(z => z.T)));
-    if (!innen.length || !aussen.length) return { entfaellt: true, fehler: 'ψ braucht mindestens eine Umgebung innen und eine außen am Bauteil.' };
-    if (Ti.length > 1 || Te.length > 1 || sonst.length) {
-      return { fehler: 'ψ braucht genau zwei Temperaturen: alle Umgebungen innen gleich warm, alle außen gleich warm und keine sonstigen am Bauteil.' };
-    }
-    if (Ti[0] === Te[0]) return { fehler: 'Innen- und Außentemperatur sind gleich, ψ ist dann nicht bestimmt.' };
-    const phi = innen.reduce((s, z) => s + z.strom, 0), L2D = phi / (Ti[0] - Te[0]);
+  // ψ nach DIN EN ISO 10211 für zwei Temperaturen: ψ = L2D − Σ U·l.
+  // Der Rand des Materials wird rundum abgeschritten. Flankierende Bauteile sind die Schnitte: gerade adiabate Kanten, an denen die
+  // Umgebung von außen nach innen wechselt. U kommt aus dem Schichtaufbau am Schnitt. Die Länge l reicht vom Schnitt bis zur
+  // Außenebene (Außenmaß) oder Innenebene (Innenmaß) des Bauteils, zu dem die Oberfläche führt. Liegen zwei Schnitte einander
+  // gegenüber (Wand über und unter einer Decke), teilen sie sich die Strecke dort, wo der Aufbau wechselt.
+  // Beim Innenmaß zählen einbindende Decken und Innenwände nicht mit.
+  function psiWert(erg, Ti, Te) {
+    const { xs, ys, NX, EX, EY, art, stoffDer, bereichDer, stoffListe, bereiche, auswertung } = erg;
+    const phi = auswertung.filter(z => z.rolle === 'innen').reduce((s, z) => s + z.strom, 0), L2D = phi / (Ti - Te);
+    const RICHTUNG = [[1, 0], [0, 1], [-1, 0], [0, -1]], LAGE = ['unten', 'rechts', 'oben', 'links'];
+    const zelle = (i, j) => (i < 0 || j < 0 || i >= EX || j >= EY ? -1 : i + j * EX);
+    const stoffBei = (i, j) => { const c = zelle(i, j); return c >= 0 && art[c] === 1 ? stoffDer[c] : -1; };
+    const luftBei = (i, j) => { const c = zelle(i, j); return c >= 0 && art[c] === 2 ? bereiche[bereichDer[c]] : null; };
+    const rolle = b => (b ? b.rolle : '');
 
-    // Zugriff je Rand: t läuft entlang des Rands (Schichten), s vom Rand ins Innere (Bauteilachse)
-    const raender = [
-      { lage: 'rechts', nT: EY, nS: EX, zelle: (t, s) => [EX - 1 - s, t], dS: s => xs[EX - s] - xs[EX - 1 - s], dT: t => ys[t + 1] - ys[t], linie: t => ys[t], quer: 'x' },
-      { lage: 'links', nT: EY, nS: EX, zelle: (t, s) => [s, t], dS: s => xs[s + 1] - xs[s], dT: t => ys[t + 1] - ys[t], linie: t => ys[t], quer: 'x' },
-      { lage: 'oben', nT: EX, nS: EY, zelle: (t, s) => [t, EY - 1 - s], dS: s => ys[EY - s] - ys[EY - 1 - s], dT: t => xs[t + 1] - xs[t], linie: t => xs[t], quer: 'y' },
-      { lage: 'unten', nT: EX, nS: EY, zelle: (t, s) => [t, s], dS: s => ys[s + 1] - ys[s], dT: t => xs[t + 1] - xs[t], linie: t => xs[t], quer: 'y' },
-    ];
-    const zelle = (R, t, s) => { const [i, j] = R.zelle(t, s); return i + j * EX; };
-    const rolleDer = c => (art[c] === 2 ? bereiche[bereichDer[c]].rolle : null);
-    // Länge der Oberfläche zwischen Materialzeile tm und Luftzeile tl mit der Rolle rolle, vom Rand aus abgeschritten (mm)
-    const abschreiten = (R, tm, tl, rolle) => {
+    // Randkanten mit dem Material links: r Richtung, (i, j) Zelle, p und q Anfang und Ende in mm
+    const ab = new Map(), alle = [];
+    for (let j = 0; j < EY; j++) for (let i = 0; i < EX; i++) if (stoffBei(i, j) >= 0) {
+      [[0, 0], [1, 0], [1, 1], [0, 1]].forEach(([a, b], r) => {
+        const [dx, dy] = RICHTUNG[r];
+        if (stoffBei(i + dy, j - dx) >= 0) return;
+        const von = i + a + (j + b) * NX, k = { r, i, j, luft: luftBei(i + dy, j - dx), nach: von + dx + dy * NX, p: [xs[i + a], ys[j + b]], q: [xs[i + a + dx], ys[j + b + dy]], frei: true };
+        if (!ab.has(von)) ab.set(von, []);
+        ab.get(von).push(k); alle.push(k);
+      });
+    }
+
+    const ort = p => `x = ${rund(p[0])} mm, y = ${rund(p[1])} mm`.replace(/\./g, ',');
+    const DAZWISCHEN = { fehler: 'Zwischen zwei Schnitten liegt ein weiteres Bauteil ohne eigenen Schnitt, dessen U·l fehlt. Teilen Sie das Modell so, dass es nur einen Anschluss enthält.' };
+    const elemente = [];
+    for (const erste of alle) {
+      // Ein Umlauf, zerlegt in Läufe mit derselben Rolle der Umgebung ('' adiabat)
+      const rand = [];
+      for (let k = erste; k.frei;) {
+        k.frei = false;
+        rand.push(k);
+        k = [1, 0, 3].map(d => ab.get(k.nach).find(q => q.r === (k.r + d) % 4)).find(q => q);      // links zuerst: an Ecken, die sich nur berühren, bei derselben Zelle bleiben
+      }
+      const anfang = rand.findIndex((k, i) => rolle(k.luft) !== rolle(rand[(i || rand.length) - 1].luft));
+      if (anfang < 0) continue;
+      const laeufe = [];
+      for (const k of rand.slice(anfang).concat(rand.slice(0, anfang))) {
+        const l = laeufe[laeufe.length - 1];
+        if (l && rolle(l[0].luft) === rolle(k.luft)) l.push(k); else laeufe.push([k]);
+      }
+      // Übergänge zwischen außen und innen, dazwischen Schnitte durch einbindende Teile (Decke, Innenwand, Balkonplatte)
+      const folge = [];
+      for (let i = 0; i < laeufe.length; i++) {
+        const lauf = laeufe[i], a = lauf[0], b = lauf[lauf.length - 1], davor = laeufe[(i || laeufe.length) - 1], vor = davor[davor.length - 1], nach = laeufe[(i + 1) % laeufe.length][0];
+        if (a.luft) {
+          if (nach.luft) folge.push({ wechsel: true, rolle: rolle(nach.luft), [rolle(a.luft)]: b.q, [rolle(nach.luft)]: b.q });
+          continue;
+        }
+        const schnitt = rolle(vor.luft) !== rolle(nach.luft);
+        if (nach.r !== (vor.r + 2) % 4 || (schnitt && lauf.some(k => k.r !== (vor.r + 1) % 4))) {
+          return { fehler: `ψ geht nur, wenn jeder Schnitt gerade durch ein Bauteil läuft und die Umgebungen bis zum Schnitt reichen. Prüfen Sie die adiabate Kante von ${ort(a.p)} bis ${ort(b.q)}.` };
+        }
+        if (!schnitt) { folge.push({ p: a.p, q: b.q }); continue; }
+        const vonAussen = rolle(vor.luft) === 'aussen', e = { lauf, r: a.r, zAussen: vonAussen ? vor.luft : nach.luft, zInnen: vonAussen ? nach.luft : vor.luft, l: {} };
+        elemente.push(e);
+        folge.push({ wechsel: true, rolle: rolle(nach.luft), [rolle(vor.luft)]: a.p, [rolle(nach.luft)]: b.q, e });
+      }
+      for (let i = 0; i < folge.length; i++) if (folge[i].wechsel) {
+        // Strecke vom Übergang A zum nächsten Übergang B auf einer Seite (rolle), unterbrochen von einbindenden Teilen
+        const A = folge[i], seite = A.rolle, strecken = [];
+        let punkt = A[seite], k = (i + 1) % folge.length;
+        for (; !folge[k].wechsel; k = (k + 1) % folge.length) { strecken.push([punkt, folge[k].p]); punkt = folge[k].q; }
+        const B = folge[k];
+        strecken.push([punkt, B[seite]]);
+        for (const [C, G] of [[A, B], [B, A]]) if (C.e) {
+          const n = (C.e.r + 1) % 4, achse = n % 2, tiefe = p => RICHTUNG[n][achse] * (p[achse] - C[seite][achse]);     // Abstand vom Schnitt ins Modell hinein
+          let ende = tiefe(G[seite]);
+          if (G.e && G.e.r === C.e.r) return DAZWISCHEN;
+          if (G.e && G.e.r === (C.e.r + 2) % 4) {
+            const dicke = e => e.lauf.reduce((s, q) => s + weg(q), 0), versatz = Math.abs(C.aussen[1 - achse] - G.aussen[1 - achse]);
+            if (versatz > Math.max(dicke(C.e), dicke(G.e)) + 1e-6) return DAZWISCHEN;
+            const c = gleich(C.e), g = gleich(G.e);
+            ende = c + g > ende + 1e-6 ? ende / 2 : c + (ende - c - g) / 2;       // überall derselbe Aufbau: halbieren
+          }
+          C.e.l[seite] = seite === 'aussen' ? ende : strecken.reduce((s, [p, q]) => {
+            const [u, o] = [tiefe(p), tiefe(q)].sort((v, w) => v - w);
+            return s + Math.max(0, Math.min(ende, o) - Math.max(0, u));
+          }, 0);
+        }
+      }
+    }
+    if (!elemente.length) return { fehler: 'Kein flankierendes Bauteil gefunden: Ein Schnitt am Rand des Modells muss durch Material von innen nach außen laufen.' };
+    if (elemente.some(e => !(e.l.aussen > 0 && e.l.innen >= 0))) return DAZWISCHEN;
+
+    // Länge einer Randkante, und wie weit der Schichtaufbau vom Schnitt aus gleich bleibt (mit Umgebung auf beiden Seiten), in mm
+    function weg(k) { return Math.abs(k.q[0] - k.p[0]) + Math.abs(k.q[1] - k.p[1]); }
+    function gleich({ lauf, r }) {
+      const [ux, uy] = RICHTUNG[r], [nx, ny] = RICHTUNG[(r + 1) % 4], a = lauf[0], b = lauf[lauf.length - 1];
+      const aussenDran = (k, v, s) => rolle(luftBei(k.i + v * ux + s * nx, k.j + v * uy + s * ny));
       let l = 0;
-      for (let s = 0; s < R.nS; s++) {
-        if (art[zelle(R, tm, s)] !== 1 || rolleDer(zelle(R, tl, s)) !== rolle) break;
-        l += R.dS(s);
+      for (let s = 0; lauf.every(k => stoffBei(k.i + s * nx, k.j + s * ny) === stoffBei(k.i, k.j)) && aussenDran(a, -1, s) === aussenDran(a, -1, 0) && aussenDran(b, 1, s) === aussenDran(b, 1, 0); s++) {
+        l += nx ? xs[a.i + s * nx + 1] - xs[a.i + s * nx] : ys[a.j + s * ny + 1] - ys[a.j + s * ny];
       }
       return l;
-    };
+    }
+    const liste = elemente.map(({ lauf, r, zAussen, zInnen, l }) => {
+      // Schichten von außen nach innen, gleiche Nachbarn zusammengefasst
+      const schichten = [];
+      for (const k of rolle(luftBei(lauf[0].i - RICHTUNG[r][0], lauf[0].j - RICHTUNG[r][1])) === 'aussen' ? lauf : lauf.slice().reverse()) {
+        const st = stoffListe[stoffBei(k.i, k.j)], letzte = schichten[schichten.length - 1];
+        if (letzte && letzte.stoff === st) letzte.d += weg(k); else schichten.push({ stoff: st, name: st.name, lambda: st.lambda, d: weg(k) });
+      }
+      const Rsi = 1 / zInnen.h, Rse = 1 / zAussen.h, R = schichten.reduce((s, q) => s + q.d / 1000 / q.lambda, 0);
+      return { lage: LAGE[r], schichten: schichten.map(({ name, lambda, d }) => ({ name, lambda, d })), Rsi, Rse, R, U: 1 / (Rsi + R + Rse), lAussen: l.aussen, lInnen: l.innen };
+    });
+    const summe = key => liste.reduce((s, e) => s + e.U * e[key] / 1000, 0);
+    return { L2D, phi, Ti, Te, elemente: liste, psiAussen: L2D - summe('lAussen'), psiInnen: L2D - summe('lInnen') };
+  }
 
-    const elemente = [];
-    for (const R of raender) {
-      for (let t = 0; t < R.nT; t++) {
-        if (art[zelle(R, t, 0)] !== 1) continue;
-        let tb = t;
-        while (tb + 1 < R.nT && art[zelle(R, tb + 1, 0)] === 1) tb++;
-        const ta = t;
-        t = tb;
-        if (ta === 0 || tb === R.nT - 1) continue;
-        const rA = rolleDer(zelle(R, ta - 1, 0)), rB = rolleDer(zelle(R, tb + 1, 0));
-        if (!((rA === 'aussen' && rB === 'innen') || (rA === 'innen' && rB === 'aussen'))) continue;
-        const aussenUnten = rA === 'aussen';
-        const zA = bereiche[bereichDer[zelle(R, ta - 1, 0)]], zB = bereiche[bereichDer[zelle(R, tb + 1, 0)]];
-        const zAussen = aussenUnten ? zA : zB, zInnen = aussenUnten ? zB : zA;
-        // Schichten von außen nach innen, gleiche Nachbarn zusammengefasst
-        const folge = [];
-        for (let k = ta; k <= tb; k++) folge.push(k);
-        if (!aussenUnten) folge.reverse();
-        const schichten = [];
-        let Rw = 0;
-        for (const k of folge) {
-          const st = stoffListe[stoffDer[zelle(R, k, 0)]], d = R.dT(k);
-          Rw += d / 1000 / st.lambda;
-          const letzte = schichten[schichten.length - 1];
-          if (letzte && letzte.stoff === st) letzte.d += d;
-          else schichten.push({ stoff: st, name: st.name, lambda: st.lambda, d });
-        }
-        const Rsi = zInnen.unendlich ? 0 : 1 / zInnen.h, Rse = zAussen.unendlich ? 0 : 1 / zAussen.h;
-        const U = 1 / (Rsi + Rw + Rse);
-        const tInnen = aussenUnten ? tb : ta, tAussen = aussenUnten ? ta : tb;
-        const lAussen = abschreiten(R, tAussen, aussenUnten ? ta - 1 : tb + 1, 'aussen');
-        const lInnen = abschreiten(R, tInnen, aussenUnten ? tb + 1 : ta - 1, 'innen');
-        elemente.push({
-          lage: R.lage, quer: R.quer, schichten: schichten.map(({ name, lambda, d }) => ({ name, lambda, d })),
-          Rsi, Rse, R: Rw, U, lAussen, lInnen, wegAussen: lAussen, wegInnen: lInnen,
-          linieAussen: aussenUnten ? R.linie(ta) : R.linie(tb + 1), linieInnen: aussenUnten ? R.linie(tb + 1) : R.linie(ta),
-          aussenSeite: aussenUnten ? -1 : 1, gesamt: R.quer === 'x' ? xs[xs.length - 1] - xs[0] : ys[ys.length - 1] - ys[0],
-        });
-      }
+  // Gradient der Temperatur an einer Stelle in K/m: Ausgleichspolynom dritten Grades durch die Knoten ringsum, zwei Zellen in jede
+  // Richtung, nur im zusammenhängenden Material. Der Gradient im einzelnen Element wäre an Oberflächen und Kreisen zu ungenau.
+  function gradient(erg, px, py, i0, j0, nr, start) {
+    const { xs, ys, NX, EX, EY, X, Y, art, stoffDer, T } = erg, hx = xs[i0 + 1] - xs[i0], hy = ys[j0 + 1] - ys[j0];
+    let offen = [], vorher = -1;
+    for (let j = Math.max(0, j0 - 2); j <= Math.min(EY - 1, j0 + 2); j++) for (let i = Math.max(0, i0 - 2); i <= Math.min(EX - 1, i0 + 2); i++) {
+      const c = i + j * EX, k = i + j * NX;
+      if (art[c] === 1 && stoffDer[c] === nr) offen.push([k, k + 1, k + NX + 1, k + NX]);
+      if (art[c] === 3) for (const st of erg.stuecke.get(c)) if (st.art === 1 && st.nr === nr) offen.push(st.n);
     }
-    // Zwei flankierende Bauteile auf derselben Linie von gegenüberliegenden Rändern:
-    // - Lücke dazwischen (z. B. Wand über und unter einer Balkonplatte): beim Außenmaß läuft die Außenfläche
-    //   über den Anschluss durch, die Lücke wird hälftig aufgeteilt; das Innenmaß endet am Anschluss
-    // - Überlappung (gerade Wand ohne Anschluss, oben und unten geschnitten): dieselbe Wand, die Länge wird geteilt
-    for (let a = 0; a < elemente.length; a++) for (let b = a + 1; b < elemente.length; b++) {
-      const A = elemente[a], B = elemente[b];
-      if (A.quer !== B.quer || A.lage === B.lage || A.aussenSeite !== B.aussenSeite) continue;
-      if (Math.abs(A.linieAussen - B.linieAussen) < 1e-6) {
-        const luecke = A.gesamt - A.wegAussen - B.wegAussen;
-        if (luecke > 0) { A.lAussen = A.wegAussen + luecke / 2; B.lAussen = B.wegAussen + luecke / 2; }
-        else if (luecke < 0) { const f = A.gesamt / (A.wegAussen + B.wegAussen); A.lAussen = A.wegAussen * f; B.lAussen = B.wegAussen * f; }
-      }
-      if (Math.abs(A.linieInnen - B.linieInnen) < 1e-6 && A.wegInnen + B.wegInnen > A.gesamt) {
-        const f = A.gesamt / (A.wegInnen + B.wegInnen);
-        A.lInnen = A.wegInnen * f; B.lInnen = B.wegInnen * f;
-      }
+    const knoten = new Set(start);
+    while (knoten.size !== vorher) {                       // Nachbarn über gemeinsame Kanten
+      vorher = knoten.size;
+      offen = offen.filter(n => { const dran = n.filter(v => knoten.has(v)).length > 1; if (dran) n.forEach(v => knoten.add(v)); return !dran; });
     }
-    if (!elemente.length) return { fehler: 'Kein flankierendes Bauteil gefunden: Ein Schnittrand am Rand des Modells muss durch Material von innen nach außen laufen.' };
-    const summe = key => elemente.reduce((s, e) => s + e.U * e[key] / 1000, 0);
-    return {
-      L2D, phi, Ti: Ti[0], Te: Te[0],
-      elemente: elemente.map(({ lage, schichten, Rsi, Rse, R, U, lAussen, lInnen }) => ({ lage, schichten, Rsi, Rse, R, U, lAussen, lInnen })),
-      psiAussen: L2D - summe('lAussen'), psiInnen: L2D - summe('lInnen'),
-    };
+    const N = 10, A = Array.from({ length: N }, () => new Array(N + 1).fill(0));
+    for (const v of knoten) {
+      const u = (X[v] - px) / hx, w = (Y[v] - py) / hy, g = 1 / (1 + u * u + w * w) ** 2;
+      const p = [1, u, w, u * u, u * w, w * w, u ** 3, u * u * w, u * w * w, w ** 3, T[v]];
+      for (let r = 0; r < N; r++) for (let q = 0; q <= N; q++) A[r][q] += g * p[r] * p[q];
+    }
+    for (let r = 3; r < N; r++) A[r][r] += (r < 6 ? 1e-9 : 1e-7) * A[0][0];      // zu wenige Knoten, z. B. in dünnen Schichten: niedrigerer Grad
+    for (let r = 0; r < N; r++) {
+      let m = r;
+      for (let q = r + 1; q < N; q++) if (Math.abs(A[q][r]) > Math.abs(A[m][r])) m = q;
+      [A[r], A[m]] = [A[m], A[r]];
+      if (!(Math.abs(A[r][r]) > 1e-14)) return null;
+      for (let q = 0; q < N; q++) if (q !== r) { const f = A[q][r] / A[r][r]; for (let s = r; s <= N; s++) A[q][s] -= f * A[r][s]; }
+    }
+    return [A[1][N] / A[1][1] / hx * 1000, A[2][N] / A[2][2] / hy * 1000];
   }
 
   // Temperatur und Wärmestromdichte q = −λ grad T an einer Stelle (mm); null außerhalb des Materials
@@ -574,7 +648,11 @@
     const { xs, ys, NX, EX, X, Y, art, T, stoffListe } = erg;
     const i0 = zelleBei(xs, px), j0 = zelleBei(ys, py);
     if (i0 < 0 || j0 < 0) return null;
-    const wert = (t, gx, gy, stoff) => ({ T: t, qx: -stoff.lambda * gx, qy: -stoff.lambda * gy, q: stoff.lambda * Math.hypot(gx, gy), stoff });
+    const wert = (t, i, j, nr, n, [gx, gy]) => {
+      const stoff = stoffListe[nr];
+      [gx, gy] = gradient(erg, px, py, i, j, nr, n) || [gx, gy];
+      return { T: t, qx: -stoff.lambda * gx, qy: -stoff.lambda * gy, q: stoff.lambda * Math.hypot(gx, gy), stoff };
+    };
     // Liegt die Stelle auf einer Rasterlinie (z. B. eine Ecke an der Oberfläche), zählt auch die Nachbarzelle
     const is = Math.abs(px - xs[i0]) < 1e-6 && i0 > 0 ? [i0, i0 - 1] : [i0];
     const js = Math.abs(py - ys[j0]) < 1e-6 && j0 > 0 ? [j0, j0 - 1] : [j0];
@@ -583,16 +661,17 @@
       if (art[c] === 1) {
         const k = i + j * NX, a = xs[i + 1] - xs[i], b = ys[j + 1] - ys[j], fx = (px - xs[i]) / a, fy = (py - ys[j]) / b;
         const t00 = T[k], t10 = T[k + 1], t01 = T[k + NX], t11 = T[k + NX + 1];
-        return wert((1 - fy) * ((1 - fx) * t00 + fx * t10) + fy * ((1 - fx) * t01 + fx * t11),
-          ((1 - fy) * (t10 - t00) + fy * (t11 - t01)) / (a / 1000), ((1 - fx) * (t01 - t00) + fx * (t11 - t10)) / (b / 1000), stoffListe[erg.stoffDer[c]]);
+        return wert((1 - fy) * ((1 - fx) * t00 + fx * t10) + fy * ((1 - fx) * t01 + fx * t11), i, j, erg.stoffDer[c], [k, k + 1, k + NX + 1, k + NX],
+          [((1 - fy) * (t10 - t00) + fy * (t11 - t01)) / (a / 1000), ((1 - fx) * (t01 - t00) + fx * (t11 - t10)) / (b / 1000)]);
       }
       if (art[c] !== 3) continue;
       for (const st of erg.stuecke.get(c)) if (st.art === 1) for (const [a, b, d] of st.dreiecke) {
         const D = (X[b] - X[a]) * (Y[d] - Y[a]) - (X[d] - X[a]) * (Y[b] - Y[a]);
+        if (!(D > 0)) continue;
         const u = ((px - X[a]) * (Y[d] - Y[a]) - (X[d] - X[a]) * (py - Y[a])) / D, v = ((X[b] - X[a]) * (py - Y[a]) - (px - X[a]) * (Y[b] - Y[a])) / D;
         if (u < -1e-6 || v < -1e-6 || u + v > 1 + 1e-6) continue;
         const tb = T[b] - T[a], td = T[d] - T[a];
-        return wert(T[a] + u * tb + v * td, (tb * (Y[d] - Y[a]) - td * (Y[b] - Y[a])) / D * 1000, (td * (X[b] - X[a]) - tb * (X[d] - X[a])) / D * 1000, stoffListe[st.nr]);
+        return wert(T[a] + u * tb + v * td, i, j, st.nr, st.n, [(tb * (Y[d] - Y[a]) - td * (Y[b] - Y[a])) / D * 1000, (td * (X[b] - X[a]) - tb * (X[d] - X[a])) / D * 1000]);
       }
     }
     return null;
