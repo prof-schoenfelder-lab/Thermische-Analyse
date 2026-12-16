@@ -5,12 +5,12 @@ title: Anfangszustand
 # Anfangszustand: Was war vor der Zeit 0?
 
 Jede instationäre Rechnung braucht einen Anfangszustand: Welche Temperatur hat
-jeder Punkt des Modells zur Zeit 0? Das hängt auch davon ab, **was man
-modelliert**. Eine Tasse allein startet überall mit 20 °C. Modelliert man den
-heißen Tee mit, gibt es zwei Temperaturen.
+jeder Punkt des Modells zur Zeit 0? Ein Bauteil, das im Ofen durchgewärmt
+wurde, ist überall gleich heiß. Heißer Tee und kalte Tasse haben dagegen zwei
+Temperaturen.
 
 <figure style="text-align:center;">
-  <img src="../images/p4_start_faelle.excalidraw.png" alt="Drei Fälle für die Temperatur zur Zeit 0. Überall gleich: nur die Tasse modelliert, Tasse 20 °C, der Tee ist Randbedingung; Weg 1, nur Transient Thermal mit Initial Temperature 20 °C. Jeder Körper anders: Tee 90 °C und Tasse 20 °C modelliert; Weg 2, Steady-State Thermal davor mit Temperature je Körper. Verlauf im Bauteil: Außenwand nach langer Nacht, innen 18,3 °C, außen 12,5 °C; Weg 2 mit den Randbedingungen von vorher" class="no-lightbox">
+  <img src="../images/p4_start_faelle.excalidraw.png" alt="Drei Fälle für die Temperatur zur Zeit 0. Überall gleich: ein Bauteil kommt mit 600 °C aus dem Ofen und kühlt ab oder wird von 20 °C aus erwärmt; Weg 1, nur Transient Thermal mit Initial Temperature 600 °C oder 20 °C. Jeder Körper anders: heißer Tee 90 °C in kalter Tasse 20 °C; Weg 2, Steady-State Thermal davor mit Temperature je Körper. Verlauf im Bauteil: Außenwand nach langer Nacht, innen 18,3 °C, außen 12,5 °C; Weg 2 mit den Randbedingungen von vorher" class="no-lightbox">
 </figure>
 
 ## So gibt man den Anfangszustand in ANSYS vor
@@ -44,7 +44,7 @@ der Tagesverlauf aus [Stufe 2](Tagesverlauf.md) mit zwei naheliegenden Starts:
 !!! success "Erkenntnis"
     Zuerst überlegen, was vor der Zeit 0 war.
 
-    - **Anfangszustand bekannt** (wie bei der Teetasse): mit Weg 1 oder Weg 2 vorgeben, eine Rechnung reicht
+    - **Anfangszustand bekannt** (wie beim Bauteil aus dem Ofen oder bei der Teetasse): mit Weg 1 oder Weg 2 vorgeben, eine Rechnung reicht
     - **Unbekannt, Randbedingungen wiederholen sich** (wie beim Tagesverlauf): so viele Tage vorweg rechnen, bis sich der Verlauf wiederholt
     - **Unbekannt, einmaliger Vorgang:** den Start ändern und angeben, wie stark das Ergebnis davon abhängt
 
