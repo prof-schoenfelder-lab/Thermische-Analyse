@@ -187,8 +187,13 @@ der `.env` auf dem Server. Namentliche Einzelstände gibt es stattdessen direkt
 in OPAL: im Kursbaustein die **Bewertung aktivieren**, dann erscheinen die per
 AGS gemeldeten Punktestände pro Kursmitglied im OPAL-Bewertungswerkzeug.
 
-**„Wer ist gerade wo?“** zeigt die Kursnavigation mit der Zahl der Leute je Seite, gehobene Hände
-in Magenta. Jede offene Kursseite meldet sich alle 20 s (`docs/assets/js/anwesend.js`), bei mehreren
+**„Wer ist gerade wo, und wo hakt es?“** zeigt die Kursnavigation mit der Zahl der Leute je Seite,
+gehobene Hände in Magenta, daneben die Raumkarte. An jeder Seite mit Fragen steht je Teilaufgabe ein
+Feld mit dem Stand von heute: rot = mindestens zwei haben es versucht und niemand hat es richtig,
+orange = viele falsch (mindestens zwei und mindestens die Hälfte noch falsch, dreimal derselbe falsche
+Wert oder im Mittel zwei falsche Eingaben je Person), grün = läuft, blau = erste Person dran. Unter der
+Seite steht bei Rot und Orange, was los ist. Richtige Antworten zählen nur mit Login, falsche auch von
+Gästen. Die Statistiken darunter sind zugeklappt. Jede offene Kursseite meldet sich alle 20 s (`docs/assets/js/anwesend.js`), bei mehreren
 Tabs nur der zuletzt angesehene. Gespeichert wird je Person (Pseudonym, Gäste nach IP-Adresse) nur
 die aktuelle Seite, in einer eigenen Datei (`ANWESEND_PATH`, `data/anwesend.db`), nicht in `results.db` und
 nicht im Backup; Einträge älter als 90 s löscht der nächste Aufruf. Gäste hinter derselben

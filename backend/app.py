@@ -1022,42 +1022,106 @@ def anwesende():
         return {}
 
 
-# Kursnavigation im Dashboard: Aufbau aus assets/kursnav.json der Kursseite (scripts/kursnav_hook.py),
-# Zahlen aus WO = {Seite: [Leute, davon mit gehobener Hand]}. Links das meistbesuchte Praktikum mit allen
-# Seiten, rechts bei den übrigen nur die besuchten. Ohne die Datei eine einfache Liste.
+# Kursnavigation im Dashboard: Aufbau und Teilaufgaben aus assets/kursnav.json der Kursseite
+# (scripts/kursnav_hook.py), WO = {Seite: [Leute, davon mit gehobener Hand]}, AUF = {Frage: [Ampel, Text]}.
+# Zuerst das meistbesuchte Praktikum mit allen Seiten, dann von den übrigen nur Seiten mit Leuten oder
+# Problemen. Ohne die Datei eine einfache Liste.
 NAV_JS = """
 (function(){
-var WO=%s,ziel=document.getElementById("wo"),max=0;
+var WO=%s,ziel=document.getElementById("wo"),AUF=%s,max=0;
 Object.keys(WO).forEach(function(u){max=Math.max(max,WO[u][0])});
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 function summe(k){return k.u!==undefined?(WO[k.u]||[0])[0]:k.k.reduce(function(a,x){return a+summe(x)},0)}
+function fragen(k){return(k.f||[]).map(function(f){return{n:f[1],t:f[2],a:AUF[k.u.replace(/\\/$/,"")+":"+f[0]]}})}
+function hakt(f){return f.a&&(f.a[0]==="rot"||f.a[0]==="orange")}
+function wichtig(k){return k.u!==undefined?summe(k)>0||fragen(k).some(hakt):k.k.some(wichtig)}
+function aktiv(k){return k.u!==undefined?fragen(k).filter(function(f){return f.a}).length:k.k.reduce(function(a,x){return a+aktiv(x)},0)}
 function seite(k){
-var n=WO[k.u]||[0,0],z=el("div","wo-s"+(n[0]?"":" leer")+(n[0]>1&&n[0]===max?" top":"")),p=el("span","wo-p");
-for(var i=0;i<n[0];i++)p.appendChild(el("i",i<n[1]?"hand":""));
-z.appendChild(el("span","wo-t",k.t));z.appendChild(p);z.appendChild(el("b","",n[0]||""));return z}
+var n=WO[k.u]||[0,0],fs=fragen(k),box=el("div","wo-s"+(n[0]?"":" leer")+(n[0]>1&&n[0]===max?" top":"")),z=el("div","wo-z");
+z.appendChild(el("span","wo-t",k.t));
+if(n[0]){var p=el("span","wo-p");p.appendChild(el("b","",n[0]));for(var i=0;i<n[0];i++)p.appendChild(el("i",i<n[1]?"hand":""));z.appendChild(p)}
+if(fs.length){var c=el("span","wo-c");fs.forEach(function(f){var x=el("i",f.a?f.a[0]:"",f.n);
+x.title=f.t+": "+(f.a?f.a[1]:"heute noch keine Eingabe");c.appendChild(x)});z.appendChild(c)}
+box.appendChild(z);
+fs.filter(hakt).forEach(function(f){var m=el("div","wo-m "+f.a[0]);m.appendChild(el("b","",/[a-z]/.test(f.n)?f.n+")":"Frage "+f.n+":"));m.appendChild(document.createTextNode(" "+f.a[1]));m.title=f.t;box.appendChild(m)});
+return box}
+function kopf(k,cls){var h=el("div",cls);h.appendChild(el("span","wo-t",k.t));if(summe(k))h.appendChild(el("b","",summe(k)));return h}
 function inhalt(k,in_,alle){k.k.forEach(function(x){
-if(!alle&&!summe(x))return;
+if(!alle&&!wichtig(x))return;
 if(x.u!==undefined){in_.appendChild(seite(x));return}
-var g=el("div","wo-g"),h=el("div","wo-h");h.appendChild(el("span","wo-t",x.t));h.appendChild(el("b","",summe(x)||""));
-g.appendChild(h);inhalt(x,g,alle);in_.appendChild(g)})}
+var g=el("div","wo-g");g.appendChild(kopf(x,"wo-h"));inhalt(x,g,alle);in_.appendChild(g)})}
 function zeigen(nav){
 var da={};(function merke(l){l.forEach(function(k){if(k.u!==undefined)da[k.u]=1;else merke(k.k)})})(nav);
 var sonst=nav.filter(function(k){return k.u!==undefined&&summe(k)});
 Object.keys(WO).forEach(function(u){if(!da[u])sonst.push({t:u||"Startseite",u:u})});
 ziel.textContent="";
-var teile=nav.filter(function(k){return k.u===undefined}),voll=teile.reduce(function(a,k){return a&&summe(a)>=summe(k)?a:k},null);
-var links=el("div","wo-k"),rechts=el("div","wo-k");
-teile.forEach(function(k){var d=el("div","wo-p1"),s=el("div","wo-kopf"+(summe(k)?"":" leer"));
-s.appendChild(el("span","wo-t",k.t));s.appendChild(el("b","",summe(k)||""));d.appendChild(s);inhalt(k,d,k===voll);
-(k===voll?links:rechts).appendChild(d)});
-sonst.forEach(function(k){rechts.appendChild(seite(k))});
-ziel.appendChild(links);ziel.appendChild(rechts)}
+function rang(k){return summe(k)*1000+aktiv(k)}
+var teile=nav.filter(function(k){return k.u===undefined}),voll=teile.reduce(function(a,k){return a&&rang(a)>=rang(k)?a:k},null);
+var eins=el("div","wo-k"),zwei=el("div","wo-k");
+teile.forEach(function(k){if(k!==voll&&!wichtig(k))return;
+var d=el("div","wo-p1");d.appendChild(kopf(k,"wo-kopf"));inhalt(k,d,k===voll);(k===voll?eins:zwei).appendChild(d)});
+sonst.forEach(function(k){zwei.appendChild(seite(k))});
+ziel.appendChild(eins);if(zwei.firstChild)ziel.appendChild(zwei)}
 fetch("%sassets/kursnav.json").then(function(r){return r.json()}).then(zeigen).catch(function(){zeigen([])});
 })();"""
 
 
-def wo_html(db):
-    """Dashboard: Kursnavigation mit der Zahl der Leute je Seite, nur Zahlen, keine Namen."""
+def haeufigster_wert(vals, breite):
+    """Größte Gruppe von Werten innerhalb von `breite`: (Anzahl, mittlerer Wert)."""
+    vals, beste, i = sorted(vals), [], 0
+    for j in range(len(vals)):
+        while vals[j] - vals[i] > breite:
+            i += 1
+        if j - i + 1 > len(beste):
+            beste = vals[i:j + 1]
+    return len(beste), beste[len(beste) // 2]
+
+
+def aufgaben_ampel(db, answers, today_raw, midnight):
+    """Stand je Frage heute für die Kursnavigation: {Frage ohne Kurspfad: [Ampel, Text]}.
+    Personen zählen nur mit Login, falsche Eingaben auch von Gästen.
+    rot: mindestens zwei haben es versucht, niemand hat es richtig. orange: mindestens zwei und mindestens
+    die Hälfte noch falsch, dreimal derselbe falsche Wert, oder im Mittel zwei falsche Eingaben je Person
+    (mindestens fünf). gruen: gelöst ohne Auffälligkeit. blau: erst eine Person dran."""
+    stand, falsch = {}, {}
+    for r in today_raw:
+        if r["attempts"] > 0 or r["best"] > 0:
+            v = stand.setdefault(r["qid"], [0, 0])
+            v[0] += 1
+            v[1] += r["best"] > 0
+    for r in db.execute("SELECT qid, value FROM wrong_values WHERE created_at > ?", (midnight,)):
+        if "answer" in answers.get(r["qid"], {}):
+            falsch.setdefault(r["qid"], []).append(r["value"])
+    wurzel, out = urllib.parse.urlsplit(SITE_URL).path, {}
+    for qid in set(stand) | set(falsch):
+        q, (dran, richtig), werte = answers[qid], stand.get(qid, (0, 0)), falsch.get(qid, [])
+        offen, n, wert = dran - richtig, 0, None
+        if werte:
+            n, wert = haeufigster_wert(werte, max(2 * q.get("tolerance", 0), 0.002 * abs(q["answer"])))
+        if dran >= 2 and not richtig:
+            ampel = "rot"
+        elif ((offen >= 2 and 2 * offen >= dran) or (n >= 3 and (offen or not dran))
+              or (len(werte) >= 5 and len(werte) >= 2 * dran)):
+            ampel = "orange"
+        else:
+            ampel = "gruen" if richtig else "blau"
+        if not dran:
+            teile = ["nur Gäste"]
+        elif richtig:
+            teile = ["%d von %d richtig" % (richtig, dran)]
+        else:
+            teile = ["noch niemand richtig, %s" % ("1 Person dran" if dran == 1 else "%d Personen dran" % dran)]
+        if werte:
+            teile.append("1 falsche Eingabe" if len(werte) == 1 else "%d falsche Eingaben" % len(werte))
+        if n >= 2:
+            hinweis = diagnose(q, wert)
+            teile.append("%d-mal um %s" % (n, ("%.4g" % wert).replace(".", ",")) + (" (%s)" % hinweis if hinweis else ""))
+        out[qid[len(wurzel):] if qid.startswith(wurzel) else qid] = [ampel, " · ".join(teile)]
+    return out
+
+
+def wo_html(db, answers, today_raw, midnight):
+    """Dashboard: Kursnavigation mit der Zahl der Leute je Seite und der Ampel je Teilaufgabe, keine Namen."""
     da = anwesende()
     haende = {r["who"] for r in db.execute("SELECT who FROM help_requests WHERE done_at IS NULL")}
     wo = {}
@@ -1065,13 +1129,19 @@ def wo_html(db):
         n = wo.setdefault(page, [0, 0])
         n[0] += 1
         n[1] += who in haende
-    if not da:
-        return ('<section class="card"><h2>Wer ist gerade wo?</h2>'
+    ampel = aufgaben_ampel(db, answers, today_raw, midnight)
+    if not da and not ampel:
+        return ('<section class="card"><h2>Wer ist gerade wo, und wo hakt es?</h2>'
                 '<p class="empty">Gerade hat niemand eine Kursseite offen.</p></section>')
-    return ('<section class="card"><h2>Wer ist gerade wo? (%d)</h2><div id="wo" class="wo"></div>'
-            '<p class="wo-l"><i></i>hat die Seite offen%s</p></section><script>%s</script>'
-            % (len(da), '<i class="hand"></i>Hand gehoben' if any(n[1] for n in wo.values()) else "",
-               NAV_JS % (json.dumps(wo).replace("<", "\\u003c"), SITE_URL)))
+    js = [json.dumps(x, ensure_ascii=False).replace("<", "\\u003c") for x in (wo, ampel)]
+    return ('<section class="card"><h2>Wer ist gerade wo, und wo hakt es?</h2><div id="wo" class="wo"></div>'
+            '<p class="wo-l"><span class="wo-p"><i></i></span>Seite offen'
+            '<span class="wo-p"><i class="hand"></i></span>Hand gehoben'
+            '<span class="wo-c"><i class="rot">a</i></span>noch niemand richtig'
+            '<span class="wo-c"><i class="orange">a</i></span>viele falsch'
+            '<span class="wo-c"><i class="gruen">a</i></span>läuft'
+            '<span class="wo-c"><i class="blau">a</i></span>erste Person dran</p></section><script>%s</script>'
+            % (NAV_JS % (js[0], js[1], SITE_URL)))
 
 
 # --- Hilfe-App fürs Handy -------------------------------------------------------
@@ -1427,24 +1497,36 @@ background:var(--panel);color:var(--text3);font-variant-numeric:tabular-nums;pos
 .seat sup{position:absolute;top:.2rem;right:.3rem;font-size:.72rem;font-weight:800}
 b.hilfe{background:#e5007d;color:#fff}
 b.next{background:var(--accent);color:var(--btn-fg)}
-.wo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:.4rem 2rem;align-items:start;font-size:.92rem}
-.wo-k{min-width:0}
+.wo-raum{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-start;margin:0 0 1rem}
+.wo-raum>.card{flex:1 1 26rem;margin:0;min-width:0}
+.wo-raum>.raeume{flex:0 1 auto;max-width:100%}
+.wo-raum .rooms{flex-direction:column}
+.wo-raum p.legend{max-width:28rem;margin:.7rem 0 0}
+.wo{font-size:.92rem}
+.wo-k+.wo-k,.wo-p1+.wo-p1{margin-top:.8rem}
 .wo-kopf{padding:.3rem .5rem;font-weight:700;color:var(--head);border-bottom:1px solid var(--line)}
-.wo-kopf.leer{color:var(--text3);font-weight:400}
-.wo-p1+.wo-p1{margin-top:.5rem}
-.wo-kopf,.wo-h,.wo-s{display:flex;align-items:center;gap:.6rem}
-.wo-t{flex:1;min-width:0}
-.wo b{min-width:1.6rem;text-align:right;color:var(--accent-ink);font-variant-numeric:tabular-nums}
+.wo-kopf,.wo-h,.wo-z{display:flex;flex-wrap:wrap;align-items:center;gap:.15rem .6rem}
+.wo b{color:var(--accent-ink);font-variant-numeric:tabular-nums}
 .wo-h{padding:.45rem .5rem .1rem;font-size:.8rem;font-weight:700;color:var(--text2)}
 .wo-g .wo-g{margin-left:.8rem}
 .wo-s{padding:.12rem .5rem .12rem 1.1rem;border-radius:var(--r)}
-.wo-s.leer{color:var(--text3)}
+.wo-s.leer .wo-t{color:var(--text3)}
 .wo-s.top{background:var(--accent-soft)}
-.wo-p{display:flex;flex-wrap:wrap;gap:3px;justify-content:flex-end;max-width:50%}
-.wo-p i,.wo-l i{width:.55rem;height:.55rem;border-radius:50%;background:var(--accent)}
-.wo-p i.hand,.wo-l i.hand{background:#e5007d}
-.wo-l{display:flex;align-items:center;gap:.4rem;font-size:.8rem;color:var(--text3);margin:.8rem 0 0}
-.wo-l i.hand{margin-left:.8rem}
+.wo-p,.wo-c{display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px}
+.wo-p b{margin-right:.15rem}
+.wo-p i{width:.55rem;height:.55rem;border-radius:50%;background:var(--accent)}
+.wo-p i.hand{background:#e5007d}
+.wo-c i{font-style:normal;font-size:.74rem;font-weight:700;line-height:1.15rem;min-width:1.2rem;padding:0 .25rem;text-align:center;
+border-radius:.25rem;border:1px solid var(--line2);color:var(--text3);cursor:default}
+.wo-c i.gruen{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok)}
+.wo-c i.orange{background:var(--warn-bg);border-color:var(--warn);color:var(--warn)}
+.wo-c i.rot{background:var(--alarm);border-color:var(--alarm);color:#fff}
+.wo-c i.blau{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
+.wo-m{font-size:.84rem;line-height:1.35;padding:.05rem 0 .15rem}
+.wo-m.rot,.wo-m.rot b{color:var(--alarm)}
+.wo-m.orange,.wo-m.orange b{color:var(--warn)}
+.wo-l{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .35rem;font-size:.8rem;color:var(--text3);margin:.8rem 0 0}
+.wo-l span:not(:first-child){margin-left:.55rem}
 p.front{font-size:.76rem;color:var(--text3);margin:.5rem 0 0;text-align:center}
 p.legend{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 1rem}
 .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -1664,9 +1746,9 @@ def dashboard():
         for qid, d in sorted(hot.items(), key=lambda kv: -kv[1]["n"])[:8])
     hot_html = ""
     if hot_rows:
-        hot_html = ('<div class="card"><h3>Brennpunkt heute: meistbearbeitete Aufgaben</h3>'
+        hot_html = ('<details class="card" id="d-brennpunkt"><summary>Brennpunkt heute: meistbearbeitete Aufgaben</summary>'
                     '<div class="tablewrap"><table><tr><th>Aufgabe</th><th>Personen heute</th>'
-                    '<th>davon gelöst</th><th>ø Versuche</th></tr>%s</table></div></div>' % hot_rows)
+                    '<th>davon gelöst</th><th>ø Versuche</th></tr>%s</table></div></details>' % hot_rows)
 
     # Häufige Fehlwerte heute: welcher Fehler passiert gerade vielen? (Ansage an alle)
     wrong_head = ('<tr><th>Aufgabe</th><th>typische Eingabe</th><th>Lösung</th>'
@@ -1674,8 +1756,8 @@ def dashboard():
     wrong_today = wrong_value_rows(db, answers, midnight)
     wrong_html = ""
     if wrong_today:
-        wrong_html = ('<div class="card"><h3>Häufige Fehlwerte heute</h3><div class="tablewrap"><table>%s%s'
-                      '</table></div></div>' % (wrong_head, wrong_today))
+        wrong_html = ('<details class="card" id="d-fehlwerte"><summary>Häufige Fehlwerte heute</summary><div class="tablewrap"><table>%s%s'
+                      '</table></div></details>' % (wrong_head, wrong_today))
 
     # Raumkarte: Plätze örtlich wie im Pool (vorn unten; pro Reihe zwei
     # Zweiergruppen mit Mittelgang; Platz 1 vorne rechts, dann 2/3/4 nach
@@ -1732,9 +1814,9 @@ def dashboard():
         map_html += ('<div class="card room"><h3>Raum %s</h3><div class="roommap">%s</div>'
                      '<p class="front">▲ vorne, Tafel</p></div>' % (room, cells))
     if map_html:
-        map_html = ('<div class="rooms">%s</div><p class="legend"><b class="ok">arbeitet</b>'
+        map_html = ('<div class="raeume"><div class="rooms">%s</div><p class="legend"><b class="ok">arbeitet</b>'
                     '<b class="done">Praktikum fertig</b><b class="warn">hängt</b><b class="alarm">aufgegeben</b>'
-                    '<b class="idle">pausiert</b>%s</p>'
+                    '<b class="idle">pausiert</b>%s</p></div>'
                     % (map_html, '<b class="next">als Nächstes</b><b class="hilfe">wartet auf Hilfe</b>' if warte else ""))
 
     person_rows = "".join(
@@ -1747,15 +1829,14 @@ def dashboard():
     live_html = (
         '<div class="row2">' + queue_html + switch_html + "</div>"
         + '<section class="hero"><p class="kicker">Praktikum heute</p><h2>Wer ist wie weit?</h2>' + kpi_html + "</section>"
-        + wo_html(db)
+        + '<div class="wo-raum">' + wo_html(db, answers, today_raw, midnight) + map_html + "</div>"
         + help_html
         + multi_html
-        + map_html
         + hot_html
         + wrong_html
-        + ('<div class="card"><h3>Alle heute Aktiven</h3><div class="tablewrap"><table>'
+        + ('<details class="card" id="d-aktive"><summary>Alle heute Aktiven</summary><div class="tablewrap"><table>'
            "<tr><th>Platz</th><th>Name</th><th>Praktikum</th><th>gelöst</th><th>zuletzt an</th>"
-           "<th>Versuche</th><th>zuletzt aktiv</th><th>Status</th></tr>%s</table></div></div>"
+           "<th>Versuche</th><th>zuletzt aktiv</th><th>Status</th></tr>%s</table></div></details>"
            % person_rows
            if person_rows else '<div class="card"><p class="empty">Heute war noch niemand aktiv.</p></div>'))
 
@@ -1814,18 +1895,21 @@ def dashboard():
 <main class="wrap">
 %s
 <h2>Kurs gesamt</h2>
-<details class="card" open><summary>Wie weit ist der Kurs? Anteil gelöster Aufgaben pro Person</summary>
+<details class="card" id="d-kurs"><summary>Wie weit ist der Kurs? Anteil gelöster Aufgaben pro Person</summary>
 <div class="tablewrap"><table>%s</table></div></details>
-<details class="card"><summary>Pro Praktikum: begonnen und komplett</summary>
+<details class="card" id="d-praktikum"><summary>Pro Praktikum: begonnen und komplett</summary>
 <div class="tablewrap"><table><tr><th></th><th>mind. 1 Aufgabe gelöst</th><th>komplett gelöst</th></tr>%s</table></div></details>
-<details class="card"><summary>Pro Aufgabe: Lösequote, ø Versuche, Volltreffer im 1. Versuch</summary>
+<details class="card" id="d-aufgabe"><summary>Pro Aufgabe: Lösequote, ø Versuche, Volltreffer im 1. Versuch</summary>
 <div class="tablewrap"><table><tr><th>Aufgabe</th><th>gelöst</th><th>Lösequote</th><th>ø Versuche</th><th>Volltreffer</th></tr>%s</table></div>
 <p class="note">Rot hinterlegt: Lösequote unter 40 %% (ab 5 Personen), Kandidaten zum Nachschärfen.</p></details>
-<details class="card"><summary>Häufige Fehlwerte, gesamt und anonym</summary>
+<details class="card" id="d-gesamt"><summary>Häufige Fehlwerte, gesamt und anonym</summary>
 <div class="tablewrap"><table>%s%s</table></div>
 <p class="note">Ohne erkannte Ursache: Häufen sich gleiche Werte, ist vielleicht der Sollwert falsch („als Sollwert?“).</p></details>
 </main>
 <footer><div class="wrap">PC-Namen stehen nur im Arbeitsspeicher, Namen nur hinter dem Schlüssel. Nicht am Beamer zeigen.</div></footer>
+<script>document.querySelectorAll("details[id]").forEach(function(d){var k="dash_"+d.id;
+if(sessionStorage.getItem(k))d.open=true;
+d.addEventListener("toggle",function(){if(d.open)sessionStorage.setItem(k,"1");else sessionStorage.removeItem(k)})})</script>
 </html>""" % (DASH_LOGO, n, len(answers), datetime.datetime.now().strftime("%d.%m.%Y, %H:%M"),
               live_html, dist_rows, p_rows, q_rows, wrong_head,
               wrong_value_rows(db, answers, 0)

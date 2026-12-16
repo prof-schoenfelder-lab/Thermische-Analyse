@@ -535,6 +535,40 @@ def main():
               and adb.execute("SELECT COUNT(*) FROM anwesend").fetchone()[0] == 0)
         adb.close()
 
+        # ---- Wo hakt es? Ampel je Teilaufgabe ---------------------------------------------------
+        def ampel():
+            t = requests.get(BACKEND + "/dashboard", params=K).text
+            return json.loads(re.search(r",AUF=(.*?),max=0;", t).group(1))
+
+        def antwort(wer, frage, *werte):
+            for w in werte:
+                feld = "selected" if isinstance(w, list) else "value"
+                requests.post(BACKEND + "/api/check", headers=person(wer) if wer else {}, json={"qid": frage, feld: w})
+
+        tdb = sqlite3.connect(os.path.join(tmp, "test.db"))
+        for tab in ("results", "wrong_values", "eingaben"):
+            tdb.execute("DELETE FROM " + tab)
+        tdb.commit()
+        tdb.close()
+        F, M = "/T/Ueb:q0", "/T/Ueb:mc0"
+        antwort("h1", F, 9.1)
+        check("ampel: eine Person falsch ist blau", ampel().get(F, [""])[0] == "blau", str(ampel()))
+        antwort("h2", F, 9.1)
+        check("ampel: zwei falsch, niemand richtig ist rot", ampel()[F] ==
+              ["rot", "noch niemand richtig, 2 Personen dran · 2 falsche Eingaben · 2-mal um 9,1"], str(ampel()))
+        antwort("h3", F, 7.378)
+        check("ampel: eine von drei richtig ist orange", ampel()[F][0] == "orange"
+              and ampel()[F][1].startswith("1 von 3 richtig"), str(ampel()))
+        antwort("h1", F, 7.378)
+        antwort("h2", F, 7.378)
+        check("ampel: alle richtig ist grün", ampel()[F][0] == "gruen", str(ampel()))
+        antwort("h1", M, ["a"])
+        antwort("h2", M, ["b"])
+        check("ampel: Auswahlfrage zählt ohne Zahlenwerte", ampel()[M] ==
+              ["rot", "noch niemand richtig, 2 Personen dran"], str(ampel()))
+        t = requests.get(BACKEND + "/dashboard", params=K).text
+        check("dashboard: Statistiken zugeklappt", "<details" in t and "<details class=\"card\" open" not in t)
+
     finally:
         server.terminate()
         jwks_srv.shutdown()
