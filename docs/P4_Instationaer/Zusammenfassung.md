@@ -18,7 +18,7 @@ Die wichtigsten Kernaussagen:
     </figure>
     <ul>
       <li><b>Material:</b> zusätzlich Dichte und spezifische Wärmekapazität</li>
-      <li><b>Anfangsbedingung:</b> konstante Temperatur oder variabel (je Körper anders oder als Verlauf) über eine Steady-State Thermal davor</li>
+      <li><b>Anfangsbedingung:</b> konstante Temperatur (Uniform) oder variabel über eine Steady-State Thermal davor (Non-Uniform)</li>
       <li><b>Zeiteinstellung:</b> Endzeit (Step End Time) und Zeitschritt (Time Step)</li>
     </ul>
   </div>

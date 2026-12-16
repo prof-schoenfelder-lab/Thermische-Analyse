@@ -9,7 +9,7 @@ Im [Beispiel zum Tagesverlauf](Betonwand_Tagesverlauf.md) hatte die Wand am
 Morgen überall 20 °C. Nach einer kühlen Nacht ist sie außen kälter als innen.
 Eine zweite naheliegende Annahme: Die Nacht war lang genug, dass die Wand
 stationär ist. Hier kommt der Anfangszustand deshalb aus einer stationären
-Rechnung der Nacht (Weg 2 aus der [Theorie](../Anfangszustand.md#so-gibt-man-den-anfangszustand-in-ansys-vor)).
+Rechnung der Nacht ([`Non-Uniform Temperature`](../Anfangszustand.md#non-uniform)).
 Welche der beiden Annahmen näher an der Wirklichkeit liegt, zeigt die Lösung.
 
 ## Gegeben
