@@ -8,6 +8,8 @@ Run:  .venv/bin/python test_launch.py
 import http.server
 import json
 import os
+import re
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -127,6 +129,7 @@ def main():
                PCNAMES_PATH=os.path.join(tmp, "pc-names.json"),
                VAPID_PATH=os.path.join(tmp, "vapid.pem"),
                HILFE_TEST="1",
+               ANWESEND_PATH=os.path.join(tmp, "anwesend.db"),
                FLASK_RUN_PORT="5099")
     with open(os.path.join(tmp, "pc-names.json"), "w") as f:
         json.dump({"10.0.0.7": "N103 Platz 7", "10.0.0.8": "N103 Platz 8"}, f)
@@ -506,6 +509,31 @@ def main():
               requests.get(BACKEND + "/api/spickzettel", headers=S2).json()["daten"] is None)
         check("Spickzettel zu groß abgelehnt", requests.post(BACKEND + "/api/spickzettel", headers=S1,
               json={"daten": {"notizen": {"P1": "x" * 60000}}}).status_code == 400)
+
+        # ---- Wer ist gerade wo? ---------------------------------------------------------------
+        def da(page, **kopf):
+            return requests.post(BACKEND + "/api/anwesend", headers=kopf, json={"page": page}).status_code
+
+        def wo():
+            t = requests.get(BACKEND + "/dashboard", params=K).text
+            m = re.search(r"var WO=(.*?),ziel=", t)
+            return json.loads(m.group(1)) if m else {}
+
+        P = "/Thermische-Analyse/P4_Instationaer/"
+        check("anwesend: melden geht mit und ohne Login",
+              [da(P + "Zeitschritt/", **S1), da(P + "index.html", **S2),
+               da(P, **{"X-Forwarded-For": "10.0.0.7"})] == [204, 204, 204])
+        check("anwesend: gezählt je Seite", wo() == {"P4_Instationaer/Zeitschritt/": [1, 0], "P4_Instationaer/": [2, 0]},
+              str(wo()))
+        da(P, **S1)
+        check("anwesend: je Person nur die aktuelle Seite", wo() == {"P4_Instationaer/": [3, 0]}, str(wo()))
+        check("anwesend: fremde Zeichen abgelehnt", da("/<script>", **S1) == 400)
+        adb = sqlite3.connect(os.path.join(tmp, "anwesend.db"))
+        adb.execute("UPDATE anwesend SET t = t - 100")
+        adb.commit()
+        check("anwesend: nach 90 s weg und gelöscht", wo() == {}
+              and adb.execute("SELECT COUNT(*) FROM anwesend").fetchone()[0] == 0)
+        adb.close()
 
     finally:
         server.terminate()

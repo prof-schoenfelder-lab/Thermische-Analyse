@@ -36,6 +36,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 | `GET /api/stats` | anonyme Aggregatstatistik pro Frage (für Lehr-Analytik) |
 | `POST /api/reset` | „Fortschritt zurücksetzen“ auf „Mein Fortschritt“: eigene Ergebnisse und Eingaben löschen (Bearer-Token) |
 | `GET/POST /api/help` | „Hand heben“ auf der Kursseite: Meldung mit kurzer Beschreibung (freiwillig), Platz in der Warteschlange |
+| `POST /api/anwesend` | offene Kursseite melden (alle 20 s), für „Wer ist gerade wo?“ im Dashboard |
 | `GET /hilfe/` | Hilfe-App fürs Handy (zum Home-Bildschirm hinzufügen), Zugang mit dem Dashboard-Schlüssel |
 | `GET /api/hilfe` | Hilfe-App: offene Anfragen mit Raum, Platz und Einschätzung, „Hilfe empfohlen“ (Header `X-Key`) |
 | `POST /api/hilfe/erledigt`, `/api/hilfe/schalter`, `/api/hilfe/abo` | Hilfe-App: Anfrage erledigt, Hilfe-Knopf an/aus, Web-Push-Abo des Geräts speichern |
@@ -185,6 +186,14 @@ Praktikum (begonnen/komplett) und Lösungsquote je Aufgabe, dazu den Link
 der `.env` auf dem Server. Namentliche Einzelstände gibt es stattdessen direkt
 in OPAL: im Kursbaustein die **Bewertung aktivieren**, dann erscheinen die per
 AGS gemeldeten Punktestände pro Kursmitglied im OPAL-Bewertungswerkzeug.
+
+**„Wer ist gerade wo?“** zeigt die Kursnavigation mit der Zahl der Leute je Seite, gehobene Hände
+in Magenta. Jede offene Kursseite meldet sich alle 20 s (`docs/assets/js/anwesend.js`), bei mehreren
+Tabs nur der zuletzt angesehene. Gespeichert wird je Person (Pseudonym, Gäste nach IP-Adresse) nur
+die aktuelle Seite, in einer Datei im Temp-Ordner (`ANWESEND_PATH`), nicht in der Datenbank und
+nicht im Backup; Einträge älter als 90 s löscht der nächste Aufruf. Gäste hinter derselben
+IP-Adresse (VPN, WLAN) zählen als eine Person. Der Aufbau kommt aus `assets/kursnav.json` der
+Kursseite (`scripts/kursnav_hook.py`) und passt so immer zur veröffentlichten Navigation.
 
 ## Kurs-Reset (Semesterende)
 

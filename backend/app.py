@@ -15,6 +15,7 @@ Environment variables (see .env.example):
   DB_PATH                                 SQLite file (default: results.db)
   PCNAMES_PATH                            JSON {ip: "Pool-PC 07"} fürs Dashboard
                                           (default: pc-names.json, auto-reload)
+  ANWESEND_PATH                           flüchtige Datei „wer ist gerade wo“ (default: Temp-Ordner)
 """
 
 import base64
@@ -27,6 +28,7 @@ import math
 import os
 import secrets
 import sqlite3
+import tempfile
 import threading
 import time
 import urllib.parse
@@ -976,6 +978,102 @@ def help_request():
     return help_status()
 
 
+# --- Wer ist gerade wo? ---------------------------------------------------------
+# Jede offene Kursseite meldet sich alle 20 s (docs/assets/js/anwesend.js), das Dashboard zählt je Seite.
+# Bewusst nicht in results.db (und damit nicht im Backup), sondern in einer Datei im Temp-Ordner, die sich
+# alle gunicorn-Prozesse teilen. Je Person steht dort nur die aktuelle Seite, nach ANWESEND_S ist sie weg.
+# 90 s, weil Browser verdeckte Fenster (ANSYS liegt davor) auf eine Meldung pro Minute drosseln.
+ANWESEND_PATH = os.environ.get("ANWESEND_PATH", os.path.join(tempfile.gettempdir(), "thermo-anwesend.db"))
+ANWESEND_S = 90
+
+
+def anwesend_db():
+    db = sqlite3.connect(ANWESEND_PATH)
+    db.execute("CREATE TABLE IF NOT EXISTS anwesend (who TEXT PRIMARY KEY, page TEXT NOT NULL, t REAL NOT NULL)")
+    db.execute("DELETE FROM anwesend WHERE t < ?", (time.time() - ANWESEND_S,))
+    return db
+
+
+@app.post("/api/anwesend")
+def anwesend_melden():
+    page = str((request.get_json(silent=True) or {}).get("page") or "")
+    wurzel = urllib.parse.urlsplit(SITE_URL).path
+    page = page[len(wurzel):] if page.startswith(wurzel) else page.lstrip("/")
+    page = re.sub(r"index\.html$", "", page)
+    who = _help_identity()
+    if not who or not re.fullmatch(r"[\w./-]{0,200}", page):
+        return jsonify({"error": "bad payload"}), 400
+    db = anwesend_db()
+    db.execute("INSERT OR REPLACE INTO anwesend (who, page, t) VALUES (?, ?, ?)", (who, page, time.time()))
+    db.commit()
+    db.close()
+    return "", 204
+
+
+def anwesende():
+    """{Person: Seite} aller, die gerade eine Kursseite offen haben."""
+    try:
+        db = anwesend_db()
+        out = dict(db.execute("SELECT who, page FROM anwesend"))
+        db.commit()
+        db.close()
+        return out
+    except sqlite3.Error:
+        return {}
+
+
+# Kursnavigation im Dashboard: Aufbau aus assets/kursnav.json der Kursseite (scripts/kursnav_hook.py),
+# Zahlen aus WO = {Seite: [Leute, davon mit gehobener Hand]}. Links das meistbesuchte Praktikum mit allen
+# Seiten, rechts bei den übrigen nur die besuchten. Ohne die Datei eine einfache Liste.
+NAV_JS = """
+(function(){
+var WO=%s,ziel=document.getElementById("wo"),max=0;
+Object.keys(WO).forEach(function(u){max=Math.max(max,WO[u][0])});
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function summe(k){return k.u!==undefined?(WO[k.u]||[0])[0]:k.k.reduce(function(a,x){return a+summe(x)},0)}
+function seite(k){
+var n=WO[k.u]||[0,0],z=el("div","wo-s"+(n[0]?"":" leer")+(n[0]>1&&n[0]===max?" top":"")),p=el("span","wo-p");
+for(var i=0;i<n[0];i++)p.appendChild(el("i",i<n[1]?"hand":""));
+z.appendChild(el("span","wo-t",k.t));z.appendChild(p);z.appendChild(el("b","",n[0]||""));return z}
+function inhalt(k,in_,alle){k.k.forEach(function(x){
+if(!alle&&!summe(x))return;
+if(x.u!==undefined){in_.appendChild(seite(x));return}
+var g=el("div","wo-g"),h=el("div","wo-h");h.appendChild(el("span","wo-t",x.t));h.appendChild(el("b","",summe(x)||""));
+g.appendChild(h);inhalt(x,g,alle);in_.appendChild(g)})}
+function zeigen(nav){
+var da={};(function merke(l){l.forEach(function(k){if(k.u!==undefined)da[k.u]=1;else merke(k.k)})})(nav);
+var sonst=nav.filter(function(k){return k.u!==undefined&&summe(k)});
+Object.keys(WO).forEach(function(u){if(!da[u])sonst.push({t:u||"Startseite",u:u})});
+ziel.textContent="";
+var teile=nav.filter(function(k){return k.u===undefined}),voll=teile.reduce(function(a,k){return a&&summe(a)>=summe(k)?a:k},null);
+var links=el("div","wo-k"),rechts=el("div","wo-k");
+teile.forEach(function(k){var d=el("div","wo-p1"),s=el("div","wo-kopf"+(summe(k)?"":" leer"));
+s.appendChild(el("span","wo-t",k.t));s.appendChild(el("b","",summe(k)||""));d.appendChild(s);inhalt(k,d,k===voll);
+(k===voll?links:rechts).appendChild(d)});
+sonst.forEach(function(k){rechts.appendChild(seite(k))});
+ziel.appendChild(links);ziel.appendChild(rechts)}
+fetch("%sassets/kursnav.json").then(function(r){return r.json()}).then(zeigen).catch(function(){zeigen([])});
+})();"""
+
+
+def wo_html(db):
+    """Dashboard: Kursnavigation mit der Zahl der Leute je Seite, nur Zahlen, keine Namen."""
+    da = anwesende()
+    haende = {r["who"] for r in db.execute("SELECT who FROM help_requests WHERE done_at IS NULL")}
+    wo = {}
+    for who, page in da.items():
+        n = wo.setdefault(page, [0, 0])
+        n[0] += 1
+        n[1] += who in haende
+    if not da:
+        return ('<section class="card"><h2>Wer ist gerade wo?</h2>'
+                '<p class="empty">Gerade hat niemand eine Kursseite offen.</p></section>')
+    return ('<section class="card"><h2>Wer ist gerade wo? (%d)</h2><div id="wo" class="wo"></div>'
+            '<p class="wo-l"><i></i>hat die Seite offen%s</p></section><script>%s</script>'
+            % (len(da), '<i class="hand"></i>Hand gehoben' if any(n[1] for n in wo.values()) else "",
+               NAV_JS % (json.dumps(wo).replace("<", "\\u003c"), SITE_URL)))
+
+
 # --- Hilfe-App fürs Handy -------------------------------------------------------
 # Web-App unter /hilfe/ (zum Home-Bildschirm hinzufügen): nächste Anfrage mit Raum und
 # Platz, Raumkarte, „Erledigt, nächster“. Push bei jeder neuen Anfrage (Web Push,
@@ -1329,6 +1427,24 @@ background:var(--panel);color:var(--text3);font-variant-numeric:tabular-nums;pos
 .seat sup{position:absolute;top:.2rem;right:.3rem;font-size:.72rem;font-weight:800}
 b.hilfe{background:#e5007d;color:#fff}
 b.next{background:var(--accent);color:var(--btn-fg)}
+.wo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:.4rem 2rem;align-items:start;font-size:.92rem}
+.wo-k{min-width:0}
+.wo-kopf{padding:.3rem .5rem;font-weight:700;color:var(--head);border-bottom:1px solid var(--line)}
+.wo-kopf.leer{color:var(--text3);font-weight:400}
+.wo-p1+.wo-p1{margin-top:.5rem}
+.wo-kopf,.wo-h,.wo-s{display:flex;align-items:center;gap:.6rem}
+.wo-t{flex:1;min-width:0}
+.wo b{min-width:1.6rem;text-align:right;color:var(--accent-ink);font-variant-numeric:tabular-nums}
+.wo-h{padding:.45rem .5rem .1rem;font-size:.8rem;font-weight:700;color:var(--text2)}
+.wo-g .wo-g{margin-left:.8rem}
+.wo-s{padding:.12rem .5rem .12rem 1.1rem;border-radius:var(--r)}
+.wo-s.leer{color:var(--text3)}
+.wo-s.top{background:var(--accent-soft)}
+.wo-p{display:flex;flex-wrap:wrap;gap:3px;justify-content:flex-end;max-width:50%}
+.wo-p i,.wo-l i{width:.55rem;height:.55rem;border-radius:50%;background:var(--accent)}
+.wo-p i.hand,.wo-l i.hand{background:#e5007d}
+.wo-l{display:flex;align-items:center;gap:.4rem;font-size:.8rem;color:var(--text3);margin:.8rem 0 0}
+.wo-l i.hand{margin-left:.8rem}
 p.front{font-size:.76rem;color:var(--text3);margin:.5rem 0 0;text-align:center}
 p.legend{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 1rem}
 .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -1631,6 +1747,7 @@ def dashboard():
     live_html = (
         '<div class="row2">' + queue_html + switch_html + "</div>"
         + '<section class="hero"><p class="kicker">Praktikum heute</p><h2>Wer ist wie weit?</h2>' + kpi_html + "</section>"
+        + wo_html(db)
         + help_html
         + multi_html
         + map_html
