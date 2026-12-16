@@ -4,7 +4,8 @@ title: "Übung 3: Wie lange zählt der Start?"
 
 # Übung 3: Wie lange zählt der Start?
 
-Wenn man den richtigen Anfangszustand nicht kennt und sich die Randbedingungen
+Oft ist der Anfangszustand bekannt, dann reicht eine Rechnung. Hier geht es um
+den anderen Fall: Wenn man ihn nicht kennt und sich die Randbedingungen
 wiederholen, rechnet man mehrere Tage und sieht nach, ab wann sich der Verlauf
 wiederholt. Hier an der Betonwand mit drei
 gleichen Tagen und zwei verschiedenen Starts.
