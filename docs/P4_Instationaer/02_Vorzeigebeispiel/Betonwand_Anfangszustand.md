@@ -39,6 +39,8 @@ Welche der beiden Annahmen näher an der Wirklichkeit liegt, zeigt die Lösung.
 
 ### Temperatur der Innenoberfläche in der stationären Nacht in °C
 
+Zum Vergleich: Im Beispiel zum Tagesverlauf startete die Wand überall mit **20 °C**.
+
 <div class="numeric-question" data-answer="18.26" data-tolerance="0.05" data-points="5" data-attempts="5" data-hints="Steady-State Thermal, Ergebnis Temperature auf der Innenkante; Konvektion außen mit 12 °C, keine Sonne?">
 </div>
 
@@ -54,15 +56,21 @@ Welche der beiden Annahmen näher an der Wirklichkeit liegt, zeigt die Lösung.
 
 ### Temperatur der Außenoberfläche nach 6 h (21 600 s) in °C
 
+Zum Vergleich: Mit Start überall 20 °C waren es **37,1 °C**.
+
 <div class="numeric-question" data-answer="36.48" data-tolerance="0.1" data-points="5" data-attempts="5" data-hints="Display Time 21600 s in der instationären Analyse; Initial Temperature auf Non-Uniform Temperature?; beide Tabellen eingetragen?">
 </div>
 
 ### Temperatur der Innenoberfläche nach 6 h in °C
 
+Zum Vergleich: Mit Start überall 20 °C waren es **20,0 °C**.
+
 <div class="numeric-question" data-answer="18.40" data-tolerance="0.05" data-points="5" data-attempts="5" data-hints="Ergebnis Temperature auf der Innenkante der instationären Analyse, Display Time 21600 s">
 </div>
 
 ### Temperatur der Innenoberfläche nach 24 h (86 400 s) in °C
+
+Zum Vergleich: Mit Start überall 20 °C waren es **19,9 °C**.
 
 <div class="numeric-question" data-answer="19.54" data-tolerance="0.05" data-points="5" data-attempts="5" data-hints="Display Time Last (Ende der Rechnung)">
 </div>
