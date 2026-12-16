@@ -5,53 +5,66 @@ title: Anfangszustand
 # Anfangszustand: Was war vor der Zeit 0?
 
 Jede instationäre Rechnung braucht einen Anfangszustand: Welche Temperatur hat
-jeder Punkt des Modells zur Zeit 0? Ein Bauteil, das im Ofen durchgewärmt
-wurde, ist überall gleich heiß. Heißer Tee und kalte Tasse haben dagegen zwei
-Temperaturen.
+jeder Punkt des Modells zur Zeit 0? ANSYS unterscheidet zwei Fälle:
+
+- **`Uniform Temperature`:** Das ganze Modell hat dieselbe Temperatur
+- **`Non-Uniform Temperature`:** Im Modell gibt es verschiedene Temperaturen
+
+## Uniform Temperature: eine Temperatur für das ganze Modell {: #uniform }
+
+Zum Beispiel, wenn ein Bauteil im Ofen durchgewärmt wurde und an der Luft
+abkühlt, oder wenn Bauteile mit Raumtemperatur erwärmt werden.
 
 <figure style="text-align:center;">
-  <img src="../images/p4_start_faelle.excalidraw.png" alt="Drei Fälle für die Temperatur zur Zeit 0. Überall gleich: ein Bauteil kommt mit 600 °C aus dem Ofen und kühlt ab oder wird von 20 °C aus erwärmt; Weg 1, nur Transient Thermal mit Initial Temperature 600 °C oder 20 °C. Jeder Körper anders: heißer Tee 90 °C in kalter Tasse 20 °C; Weg 2, Steady-State Thermal davor mit Temperature je Körper. Verlauf im Bauteil: Außenwand nach langer Nacht, innen 18,3 °C, außen 12,5 °C; Weg 2 mit den Randbedingungen von vorher" class="no-lightbox">
+  <img src="../images/p4_start_uniform.excalidraw.png" alt="Links zwei Beispiele: Bauteil mit 600 °C aus dem Ofen gibt Wärme ab, Bauteil mit Raumtemperatur 20 °C nimmt Wärme auf. Rechts in ANSYS: unter Transient Thermal bei Initial Temperature die Einstellung Uniform Temperature mit dem Wert 600 °C oder 20 °C" class="no-lightbox">
 </figure>
 
-## So gibt man den Anfangszustand in ANSYS vor
+**In ANSYS:** In `Transient Thermal` bei `Initial Temperature` den Wert eintragen.
+Voreingestellt sind 22 °C.
+
+## Non-Uniform Temperature: verschiedene Temperaturen im Modell {: #non-uniform }
+
+Den Anfangszustand liefert eine **stationäre Rechnung** desselben Modells. Ihre
+Randbedingungen legen fest, welche Temperaturen zur Zeit 0 herrschen:
+
+- **Ein Körper hat überall dieselbe Temperatur:** Er bekommt genau diese als Randbedingung Temperatur. So erhält jeder Körper seinen eigenen Wert
+- **In einem Körper gibt es einen Temperaturverlauf:** Alle Randbedingungen setzen, die vor der Zeit 0 galten. Den Verlauf rechnet ANSYS daraus aus
 
 <figure style="text-align:center;">
-  <img src="../images/p4_start_wege.excalidraw.png" alt="Zwei Wege zur Anfangstemperatur in ANSYS: Weg 1, Transient Thermal allein mit Initial Temperature, der Start ist eine Temperatur für die ganze Wand; Weg 2, erst Steady-State Thermal stationär lösen, ihr Ergebnis wird der Start der Transient Thermal, der Start ist ein Temperaturverlauf in der Wand" class="no-lightbox">
+  <img src="../images/p4_start_faelle.excalidraw.png" alt="Links konstante Temperatur je Körper: Tee 90 °C in einer Tasse mit 20 °C, in Steady-State Thermal bekommen beide Körper ihre Temperatur als Randbedingung. Rechts Temperaturverlauf im Körper: Wand am Ende der Nacht, innen 18,3 °C, außen 12,5 °C, in Steady-State Thermal innen und außen die Konvektion der Nacht" class="no-lightbox">
 </figure>
 
-- **Weg 1, `Transient Thermal` allein:** Bei `Initial Temperature` lässt sich nur **eine** Temperatur eintragen (`Uniform Temperature`). Sie gilt für das ganze Modell
-- **Weg 2, `Steady-State Thermal` davor:** Im Projektmenü `Transient Thermal` aus der Toolbox auf die Zelle **Solution** der `Steady-State Thermal` ziehen. Ihr Ergebnis wird damit der Start (`Non-Uniform Temperature`)
+**In ANSYS:**
 
-Die stationäre Rechnung in Weg 2 hat je nach Fall eine andere Aufgabe:
+1. `Steady-State Thermal` mit diesen Randbedingungen lösen
+2. Im Projektmenü `Transient Thermal` aus der Toolbox auf die Zelle **Solution** der `Steady-State Thermal` ziehen. Bei `Initial Temperature` steht dann `Non-Uniform Temperature`
+3. In `Transient Thermal` die Randbedingungen für den eigentlichen Vorgang setzen. Die Temperaturen von Tee und Tasse hier nicht noch einmal vorgeben, sonst bleibt der Tee immer 90 °C heiß
 
-- **Jeder Körper anders:** Sie verteilt nur die Temperaturen. In `Steady-State Thermal` jedem Körper mit `Temperature` seinen Wert geben. In `Transient Thermal` diese Vorgabe nicht wiederholen, sonst bleibt der Tee für immer 90 °C heiß
-- **Verlauf im Bauteil:** Sie rechnet den Zustand vor der Zeit 0 aus, mit den Randbedingungen, die bis dahin galten
+<figure style="text-align:center;">
+  <img src="../images/p4_start_wege.excalidraw.png" alt="Steady-State Thermal und Transient Thermal im Projektmenü, Solution der stationären Analyse ist mit dem Setup der instationären verknüpft. Im Strukturbaum steht die stationäre Analyse darüber, bei Initial Temperature steht Non-Uniform Temperature mit Steady-State Thermal als Quelle" class="no-lightbox">
+</figure>
 
-## Wenn der Anfangszustand unbekannt ist
+**Selbst rechnen:** im [Beispiel](02_Vorzeigebeispiel/Betonwand_Anfangszustand.md) mit dem Start aus einer stationären Nacht.
 
-Oft ist der Anfangszustand klar, dann reicht eine Rechnung. Bei einer Außenwand
-ist er es nicht: Sonne und Außenluft ändern sich ständig, die Wand ist nie
-stationär und trägt die vergangenen Tage in sich. Wie viel das ausmacht, zeigt
-der Tagesverlauf aus [Stufe 2](Tagesverlauf.md) mit zwei naheliegenden Starts:
-überall 20 °C wie die Raumluft oder überall 12 °C wie die Nachtluft.
+## Sonderfall: Der Anfangszustand ist unbekannt {: #unbekannt }
+
+Bei einer Außenwand ändern sich Sonne und Außenluft ständig. Sie ist nie
+stationär und trägt die vergangenen Tage in sich. Was ein falsch angenommener
+Start ausmacht, zeigt der [Tagesverlauf](Tagesverlauf.md), einmal mit Start
+überall 20 °C und einmal mit 12 °C:
 
 <div class="wandverlauf" data-art="start"></div>
 
-- **Am ersten Tag bestimmt der Start das Ergebnis:** Am Mittag ist die Innenseite je nach Start 20,0 °C oder 16,8 °C warm, gut 3 K Unterschied. Außen ist es nur 1 K
-- **Mit jedem Tag verliert er sich:** Bei dieser Wand liegen die beiden Rechnungen nach einem Tag innen noch 0,7 K auseinander, nach zwei Tagen 0,08 K, nach drei Tagen 0,01 K
-- **Richtig ist keiner der beiden Starts:** Am Morgen des dritten Tages ist die Wand innen knapp 20 °C und außen 13 °C warm, also weder überall 20 °C noch überall 12 °C
+- **Am ersten Tag bestimmt der Start das Ergebnis:** innen am Mittag 20,0 °C oder 16,8 °C
+- **Mit jedem Tag verliert er sich:** Unterschied innen nach einem Tag 0,7 K, nach zwei Tagen 0,08 K
 
 !!! success "Erkenntnis"
-    Zuerst überlegen, was vor der Zeit 0 war.
+    Wenn der Anfangszustand unbekannt ist:
 
-    - **Anfangszustand bekannt** (wie beim Bauteil aus dem Ofen oder bei der Teetasse): mit Weg 1 oder Weg 2 vorgeben, eine Rechnung reicht
-    - **Unbekannt, Randbedingungen wiederholen sich** (wie beim Tagesverlauf): so viele Tage vorweg rechnen, bis sich der Verlauf wiederholt
-    - **Unbekannt, einmaliger Vorgang:** den Start ändern und angeben, wie stark das Ergebnis davon abhängt
+    - **Randbedingungen wiederholen sich** (wie beim Tagesverlauf): so viele Tage vorweg rechnen, bis sich der Verlauf wiederholt
+    - **Einmaliger Vorgang:** mit einem zweiten Start rechnen und angeben, wie stark das Ergebnis davon abhängt
 
-!!! warning "Die Zahlen gelten für diese Wand, nicht für jedes Bauteil"
-    - **Zwei Tage bis zum Vergessen (Unterschied unter 0,1 K), 9 Stunden Verzug:** Das sind Werte für 300 mm Beton mit genau diesen Randbedingungen. Wie schnell ein Bauteil folgt und wie lange es seinen Start behält, hängt von Material, Dicke und Wärmeübergang ab
-    - **Zum Vergleich aus diesem Praktikum:** Bis sie eingeschwungen sind, braucht die Oberfläche einer Dämmung Minuten, der Estrich einer Fußbodenheizung Stunden und die Betonwand Tage. Mit Dämmung außen kommt vom Tagesverlauf innen fast nichts mehr an
-    - **Vereinfacht ist hier:** Jeder Tag ist gleich, die Raumluft bleibt bei 20 °C, die Wärmeübergangskoeffizienten sind fest, und die Wand strahlt nachts nicht an den Himmel ab
-    - **Deshalb nicht die Zahlen übernehmen, sondern am eigenen Modell prüfen:** länger rechnen, bis sich der Verlauf wiederholt, und den Start einmal ändern. Ändert sich das Ergebnis nicht, ist der Start egal
+    Wie lange ein Bauteil seinen Start behält, hängt von Material, Dicke und
+    Wärmeübergang ab. Die zwei Tage gelten nur für diese Betonwand.
 
-**Selbst rechnen:** im [Beispiel](02_Vorzeigebeispiel/Betonwand_Anfangszustand.md) mit dem Start aus einer stationären Nacht.
+**Selbst rechnen:** in [Übung 3](03_Selbsttests/Uebung-3.md) mit drei Tagen und zwei Starts.
