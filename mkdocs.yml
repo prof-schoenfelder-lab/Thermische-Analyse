@@ -156,8 +156,9 @@ extra:
               bild: P3_Abstraktionen_Vernetzung/images/p3_karte.excalidraw.png
               link: P3_Abstraktionen_Vernetzung/
             - nr: 4
-              titel: Instationäre Temperaturfeldberechnung
-              text: Temperaturfelder im Zeitverlauf berechnen und auswerten.
+              titel: "Instationäre Berechnung"
+              text: "Temperaturen im Zeitverlauf, mit Tagesgang von Sonne und Außenluft, an Betonwand, Fußbodenheizung und gedämmter Außenwand."
+              bild: P4_Instationaer/images/p4_karte.excalidraw.png
               link: P4_Instationaer/
 
 nav:
