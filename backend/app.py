@@ -1024,28 +1024,33 @@ def anwesende():
 
 # Kursnavigation im Dashboard: Aufbau und Teilaufgaben aus assets/kursnav.json der Kursseite
 # (scripts/kursnav_hook.py), WO = {Seite: [Leute, davon mit gehobener Hand]}, AUF = {Frage: [Ampel, Text]}.
-# Zuerst das meistbesuchte Praktikum mit allen Seiten, dann von den übrigen nur Seiten mit Leuten oder
-# Problemen. Ohne die Datei eine einfache Liste.
+# DURCH = {f: Fragen, l: [[Praktikum, Nummern der abgeschlossenen Fragen] je heute aktiver Person]}.
+# Vor jedem Seitennamen die Zahl der Leute, dahinter nur, was auffällt; der Name ist grün, wenn alle heute
+# im Praktikum Aktiven mit der Seite durch sind (ohne optionale Fragen). Zuerst das meistbesuchte Praktikum mit
+# allen Seiten, dann von den übrigen nur Seiten mit Leuten oder Problemen. Ohne die Datei eine einfache Liste.
 NAV_JS = """
 (function(){
-var WO=%s,ziel=document.getElementById("wo"),AUF=%s,max=0;
-Object.keys(WO).forEach(function(u){max=Math.max(max,WO[u][0])});
+var WO=%s,ziel=document.getElementById("wo"),AUF=%s,DURCH=%s;
+var LEUTE=DURCH.l.map(function(x){var o={};x[1].forEach(function(i){o[DURCH.f[i]]=1});return{p:x[0],o:o}});
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 function summe(k){return k.u!==undefined?(WO[k.u]||[0])[0]:k.k.reduce(function(a,x){return a+summe(x)},0)}
-function fragen(k){return(k.f||[]).map(function(f){return{n:f[1],t:f[2],a:AUF[k.u.replace(/\\/$/,"")+":"+f[0]]}})}
+function fragen(k){return(k.f||[]).map(function(f){var q=k.u.replace(/\\/$/,"")+":"+f[0];return{q:q,n:f[1],t:f[2],a:AUF[q]}})}
+function name(f){return/[a-z]/.test(f.n)?f.n+")":"Frage "+f.n+":"}
 function hakt(f){return f.a&&(f.a[0]==="rot"||f.a[0]==="orange")}
 function wichtig(k){return k.u!==undefined?summe(k)>0||fragen(k).some(hakt):k.k.some(wichtig)}
 function aktiv(k){return k.u!==undefined?fragen(k).filter(function(f){return f.a}).length:k.k.reduce(function(a,x){return a+aktiv(x)},0)}
 function seite(k){
-var n=WO[k.u]||[0,0],fs=fragen(k),box=el("div","wo-s"+(n[0]?"":" leer")+(n[0]>1&&n[0]===max?" top":"")),z=el("div","wo-z");
-z.appendChild(el("span","wo-t",k.t));
-if(n[0]){var p=el("span","wo-p");p.appendChild(el("b","",n[0]));for(var i=0;i<n[0];i++)p.appendChild(el("i",i<n[1]?"hand":""));z.appendChild(p)}
-if(fs.length){var c=el("span","wo-c");fs.forEach(function(f){var x=el("i",f.a?f.a[0]:"",f.n);
-x.title=f.t+": "+(f.a?f.a[1]:"heute noch keine Eingabe");c.appendChild(x)});z.appendChild(c)}
-box.appendChild(z);
-fs.filter(hakt).forEach(function(f){var m=el("div","wo-m "+f.a[0]);m.appendChild(el("b","",/[a-z]/.test(f.n)?f.n+")":"Frage "+f.n+":"));m.appendChild(document.createTextNode(" "+f.a[1]));m.title=f.t;box.appendChild(m)});
-return box}
-function kopf(k,cls){var h=el("div",cls);h.appendChild(el("span","wo-t",k.t));if(summe(k))h.appendChild(el("b","",summe(k)));return h}
+var n=WO[k.u]||[0,0],fs=fragen(k),z=el("div","wo-s"),hier=LEUTE.filter(function(x){return x.p===k.u.split("/")[0]});
+var pflicht=fs.filter(function(f){return!/optional/i.test(f.t)}),alle=hier.length,fertig=!pflicht.length?0:
+hier.filter(function(x){return pflicht.every(function(f){return x.o[f.q]})}).length;
+z.appendChild(el("span","wo-n"+(n[0]?" da":""),n[0]||""));
+var r=el("div","wo-r"),durch=fertig>0&&fertig===alle;r.appendChild(el("span","wo-t"+(durch?" durch":n[0]||fs.some(hakt)?"":" leer"),k.t+(durch?" \u2713":"")));
+if(fertig&&!durch)r.appendChild(el("span","wo-f",fertig+"/"+alle+" fertig"));
+if(n[1])r.appendChild(el("span","wo-m hand",n[1]===1?"Hand gehoben":n[1]+" Hände gehoben"));
+fs.filter(hakt).forEach(function(f){var m=el("span","wo-m "+f.a[0]);m.appendChild(el("b","",name(f)));m.appendChild(document.createTextNode(" "+f.a[1]));r.appendChild(m)});
+z.title=fs.map(function(f){return name(f)+" "+f.t.replace(/^[a-z]\\) /,"")+": "+(f.a?f.a[1]:"heute noch keine Eingabe")}).join("\\n");
+z.appendChild(r);return z}
+function kopf(k,cls){var h=el("div",cls);h.appendChild(el("span","",k.t));if(cls==="wo-kopf"&&summe(k))h.appendChild(el("b","",summe(k)+" da"));return h}
 function inhalt(k,in_,alle){k.k.forEach(function(x){
 if(!alle&&!wichtig(x))return;
 if(x.u!==undefined){in_.appendChild(seite(x));return}
@@ -1120,7 +1125,21 @@ def aufgaben_ampel(db, answers, today_raw, midnight):
     return out
 
 
-def wo_html(db, answers, today_raw, midnight):
+def durch_liste(answers, rows, today_raw):
+    """Für „alle durch“: je heute aktiver Person und Praktikum die abgeschlossenen Fragen (gelöst oder Versuche
+    aufgebraucht), ohne Pseudonym. Zählt auch, was an früheren Tagen gelöst wurde."""
+    wurzel = urllib.parse.urlsplit(SITE_URL).path
+    kurz = {qid: qid[len(wurzel):] if qid.startswith(wurzel) else qid for qid in answers}
+    nr = {qid: i for i, qid in enumerate(kurz)}
+    leute = {(r["pseudonym"], kurz[r["qid"]].split("/")[0]): [] for r in today_raw}
+    for r in rows:
+        person = (r["pseudonym"], kurz[r["qid"]].split("/")[0])
+        if person in leute and (r["best"] > 0 or r["attempts"] >= int(answers[r["qid"]].get("attempts", 5))):
+            leute[person].append(nr[r["qid"]])
+    return {"f": list(kurz.values()), "l": sorted([p, f] for (_, p), f in leute.items())}
+
+
+def wo_html(db, answers, rows, today_raw, midnight):
     """Dashboard: Kursnavigation mit der Zahl der Leute je Seite und der Ampel je Teilaufgabe, keine Namen."""
     da = anwesende()
     haende = {r["who"] for r in db.execute("SELECT who FROM help_requests WHERE done_at IS NULL")}
@@ -1133,15 +1152,12 @@ def wo_html(db, answers, today_raw, midnight):
     if not da and not ampel:
         return ('<section class="card"><h2>Wer ist gerade wo, und wo hakt es?</h2>'
                 '<p class="empty">Gerade hat niemand eine Kursseite offen.</p></section>')
-    js = [json.dumps(x, ensure_ascii=False).replace("<", "\\u003c") for x in (wo, ampel)]
+    js = [json.dumps(x, ensure_ascii=False).replace("<", "\\u003c") for x in (wo, ampel, durch_liste(answers, rows, today_raw))]
     return ('<section class="card"><h2>Wer ist gerade wo, und wo hakt es?</h2><div id="wo" class="wo"></div>'
-            '<p class="wo-l"><span class="wo-p"><i></i></span>Seite offen'
-            '<span class="wo-p"><i class="hand"></i></span>Hand gehoben'
-            '<span class="wo-c"><i class="rot">a</i></span>noch niemand richtig'
-            '<span class="wo-c"><i class="orange">a</i></span>viele falsch'
-            '<span class="wo-c"><i class="gruen">a</i></span>läuft'
-            '<span class="wo-c"><i class="blau">a</i></span>erste Person dran</p></section><script>%s</script>'
-            % (NAV_JS % (js[0], js[1], SITE_URL)))
+            '<p class="wo-l"><span class="wo-n da">3</span>Leute auf der Seite<span class="wo-t durch">Name ✓</span>alle durch'
+            '<span class="wo-m orange">viele falsch</span><span class="wo-m rot">noch niemand richtig</span></p>'
+            '</section><script>%s</script>'
+            % (NAV_JS % (js[0], js[1], js[2], SITE_URL)))
 
 
 # --- Hilfe-App fürs Handy -------------------------------------------------------
@@ -1502,31 +1518,25 @@ b.next{background:var(--accent);color:var(--btn-fg)}
 .wo-raum>.raeume{flex:0 1 auto;max-width:100%}
 .wo-raum .rooms{flex-direction:column}
 .wo-raum p.legend{max-width:28rem;margin:.7rem 0 0}
-.wo{font-size:.92rem}
-.wo-k+.wo-k,.wo-p1+.wo-p1{margin-top:.8rem}
-.wo-kopf{padding:.3rem .5rem;font-weight:700;color:var(--head);border-bottom:1px solid var(--line)}
-.wo-kopf,.wo-h,.wo-z{display:flex;flex-wrap:wrap;align-items:center;gap:.15rem .6rem}
-.wo b{color:var(--accent-ink);font-variant-numeric:tabular-nums}
-.wo-h{padding:.45rem .5rem .1rem;font-size:.8rem;font-weight:700;color:var(--text2)}
-.wo-g .wo-g{margin-left:.8rem}
-.wo-s{padding:.12rem .5rem .12rem 1.1rem;border-radius:var(--r)}
-.wo-s.leer .wo-t{color:var(--text3)}
-.wo-s.top{background:var(--accent-soft)}
-.wo-p,.wo-c{display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px}
-.wo-p b{margin-right:.15rem}
-.wo-p i{width:.55rem;height:.55rem;border-radius:50%;background:var(--accent)}
-.wo-p i.hand{background:#e5007d}
-.wo-c i{font-style:normal;font-size:.74rem;font-weight:700;line-height:1.15rem;min-width:1.2rem;padding:0 .25rem;text-align:center;
-border-radius:.25rem;border:1px solid var(--line2);color:var(--text3);cursor:default}
-.wo-c i.gruen{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok)}
-.wo-c i.orange{background:var(--warn-bg);border-color:var(--warn);color:var(--warn)}
-.wo-c i.rot{background:var(--alarm);border-color:var(--alarm);color:#fff}
-.wo-c i.blau{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
-.wo-m{font-size:.84rem;line-height:1.35;padding:.05rem 0 .15rem}
-.wo-m.rot,.wo-m.rot b{color:var(--alarm)}
-.wo-m.orange,.wo-m.orange b{color:var(--warn)}
-.wo-l{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .35rem;font-size:.8rem;color:var(--text3);margin:.8rem 0 0}
-.wo-l span:not(:first-child){margin-left:.55rem}
+.wo{font-size:.95rem}
+.wo-k+.wo-k,.wo-p1+.wo-p1{margin-top:1rem}
+.wo-kopf{display:flex;align-items:baseline;gap:.6rem;font-weight:700;color:var(--head);padding-bottom:.3rem;border-bottom:1px solid var(--line)}
+.wo-kopf b{color:var(--accent-ink)}
+.wo-h{margin:.7rem 0 .15rem 2.5rem;font-size:.8rem;font-weight:700;color:var(--text3)}
+.wo-s{display:flex;align-items:flex-start;gap:.6rem;padding:.14rem 0}
+.wo-n{flex:none;width:1.9rem;height:1.4rem;line-height:1.4rem;border-radius:99px;text-align:center;font-size:.85rem;font-weight:700;
+font-variant-numeric:tabular-nums}
+.wo-n.da{background:var(--accent);color:var(--btn-fg)}
+.wo-r{display:flex;flex-wrap:wrap;align-items:center;gap:.15rem .6rem;min-width:0;line-height:1.4rem}
+.wo-t.leer{color:var(--text3)}
+.wo-t.durch{color:var(--ok);font-weight:600}
+.wo-f{font-size:.82rem;color:var(--text3);font-variant-numeric:tabular-nums}
+.wo-m{font-size:.84rem;line-height:1.35;border-radius:.35rem;padding:.05rem .5rem}
+.wo-m.orange{background:var(--warn-bg);color:var(--warn)}
+.wo-m.rot{background:var(--alarm);color:#fff}
+.wo-m.hand{background:#e5007d;color:#fff}
+.wo-l{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .45rem;font-size:.8rem;color:var(--text3);margin:1rem 0 0}
+.wo-l span+span,.wo-l .wo-t{margin-left:.6rem}
 p.front{font-size:.76rem;color:var(--text3);margin:.5rem 0 0;text-align:center}
 p.legend{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 1rem}
 .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -1829,7 +1839,7 @@ def dashboard():
     live_html = (
         '<div class="row2">' + queue_html + switch_html + "</div>"
         + '<section class="hero"><p class="kicker">Praktikum heute</p><h2>Wer ist wie weit?</h2>' + kpi_html + "</section>"
-        + '<div class="wo-raum">' + wo_html(db, answers, today_raw, midnight) + map_html + "</div>"
+        + '<div class="wo-raum">' + wo_html(db, answers, rows, today_raw, midnight) + map_html + "</div>"
         + help_html
         + multi_html
         + hot_html
