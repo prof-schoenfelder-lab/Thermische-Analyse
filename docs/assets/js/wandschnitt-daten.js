@@ -83,7 +83,7 @@
   });
 
   const erdkabel = (name, lambda) => ({
-    netz: 200, grenze: 90, eigeneStoffe: [eigen('boden', name, lambda), eigen('vpe', 'VPE (Isolierung)', 0.3), eigen('leiter', 'Aluminium (Leiter)', 230)],
+    netz: 100, grenze: 90, eigeneStoffe: [eigen('boden', name, lambda), eigen('vpe', 'VPE (Isolierung)', 0.3), eigen('leiter', 'Aluminium (Leiter)', 230)],
     bereiche: [umg('luft', 'Luft', 'sonstige', 20, 10), umg('tief', 'Boden in 3 m Tiefe', 'sonstige', 10, 0)],
     rechtecke: [luft('luft', -2000, 2000, 0, 300), luft('tief', -2000, 2000, -3200, -3000), mat('boden', -2000, 2000, -3000, 0), matKreis('vpe', 0, -1000, 40), matKreis('leiter', 0, -1000, 17.5, 148100)],
     sonden: [sonde('Leiter', 0, -1000), sonde('Boden am Kabel', 0, -980)],
@@ -91,7 +91,7 @@
 
   // KMR DN 100: nur die Dämmung (Ø 114,3 bis 193,6 mm), Achse 900 mm tief; rohre = [[Umgebung, Name, x, T]]
   const fernwaerme = (x0, rohre) => ({
-    netz: 200, grenze: null, eigeneStoffe: [eigen('erdreich', 'Erdreich', 1), eigen('pur', 'PUR-Dämmung', 0.027)],
+    netz: 100, grenze: null, eigeneStoffe: [eigen('erdreich', 'Erdreich', 1), eigen('pur', 'PUR-Dämmung', 0.027)],
     bereiche: [umg('oben', 'Erdoberfläche', 'sonstige', 10, 0)].concat(rohre.map(([id, name, , T]) => umg(id, name, 'sonstige', T, 0))),
     rechtecke: [luft('oben', x0, 3000, 0, 250), mat('erdreich', x0, 3000, -3000, 0)].concat(rohre.flatMap(([id, , x]) => [matKreis('pur', x, -900, 193.6), luftKreis(id, x, -900, 114.3)])),
     sonden: [],
@@ -121,7 +121,7 @@
     },
     {
       id: 'altbau', gruppe: P1, titel: 'Übung 1: Altbau sanieren', seite: 'P1_Einfuehrung/03_Selbsttests/Uebung-1/',
-      text: 'Vollziegel 365 mm, außen mit 140 mm EPS gedämmt. Der U-Wert steht unter „U-Wert und ψ-Wert“.',
+      text: 'Vollziegel 365 mm, außen mit 140 mm EPS gedämmt. Der U-Wert steht rechts mit den Widerständen der Schichten.',
       modell: () => wand([['eps035', 140], ['vz1600', 365]], [umg('aussen', 'Außenluft', 'aussen', -10, 25), umg('raum', 'Raum', 'innen', 20, 7.7)], [['Oberfläche innen', 505]]),
     },
     {
@@ -159,7 +159,7 @@
     },
     {
       id: 'erdkabel', gruppe: P2, titel: 'Übung 3 a): Erdkabel, feuchter Boden', seite: 'P2_Randbedingungen/03_Selbsttests/Uebung-3/',
-      text: 'Kabel 1 m tief im Boden, der Strom erwärmt den Leiter mit 148 100 W/m³. Oben Luft 20 °C (α 10), in 3 m Tiefe fest 10 °C. Das Kabel ist klein: mit „Auswahl“ heranzoomen.',
+      text: 'Kabel 1 m tief im Boden, der Strom erwärmt den Leiter mit 148 100 W/m³. Oben Luft 20 °C (α 10), in 3 m Tiefe fest 10 °C. „Detail“ im Bild zoomt auf das Kabel.',
       modell: () => erdkabel('Boden, feucht', 1),
     },
     {
@@ -168,12 +168,12 @@
       modell: () => erdkabel('Sand, trocken', 0.4),
     },
     {
-      id: 'fernwaermerohr', gruppe: P3, titel: 'Beispiel: Fernwärmerohr', seite: 'P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/',
-      text: 'Rohr DN 100 mit PUR-Dämmung 900 mm tief im Erdreich: 80 °C an der Innenseite der Dämmung, Erdoberfläche fest 10 °C. Entspricht dem 3D-Stück, je Meter Rohr.',
+      id: 'fernwaermerohr', ausschnitt: [-900, 900, -1500, 250], gruppe: P3, titel: 'Beispiel: Fernwärmerohr', seite: 'P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/',
+      text: 'Rohr DN 100 mit PUR-Dämmung 900 mm tief im Erdreich: 80 °C an der Innenseite der Dämmung, Erdoberfläche fest 10 °C. Entspricht dem 3D-Stück, je Meter Rohr. „Alles“ im Bild zeigt das ganze Modell, 6 m breit und 3 m tief.',
       modell: () => fernwaerme(-3000, [['vorlauf', 'Vorlauf', 0, 80]]),
     },
     {
-      id: 'fernwaermerohr-halb', gruppe: P3, titel: 'Beispiel eben: Fernwärmerohr, rechte Hälfte', seite: 'P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr_2D/',
+      id: 'fernwaermerohr-halb', ausschnitt: [-100, 900, -1500, 250], gruppe: P3, titel: 'Beispiel eben: Fernwärmerohr, rechte Hälfte', seite: 'P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr_2D/',
       text: 'Nur die rechte Hälfte, die Symmetrielinie links ist adiabat. Der Wärmestrom gilt für das halbe Rohr.',
       modell: () => fernwaerme(0, [['vorlauf', 'Vorlauf', 0, 80]]),
     },
@@ -188,13 +188,13 @@
       }),
     },
     {
-      id: 'vor-ruecklauf', gruppe: P3, titel: 'Übung 1: Vor- und Rücklauf', seite: 'P3_Abstraktionen_Vernetzung/03_Selbsttests/Uebung-1/',
-      text: 'Zwei Fernwärmerohre mit 300 mm Achsabstand, Vorlauf 80 °C und Rücklauf 50 °C.',
+      id: 'vor-ruecklauf', ausschnitt: [-900, 900, -1500, 250], gruppe: P3, titel: 'Übung 1: Vor- und Rücklauf', seite: 'P3_Abstraktionen_Vernetzung/03_Selbsttests/Uebung-1/',
+      text: 'Zwei Fernwärmerohre mit 300 mm Achsabstand, 900 mm tief, Vorlauf 80 °C und Rücklauf 50 °C. „Alles“ im Bild zeigt das ganze Modell.',
       modell: () => fernwaerme(-3000, [['vorlauf', 'Vorlauf', -150, 80], ['ruecklauf', 'Rücklauf', 150, 50]]),
     },
     {
       id: 'balkonplatte', gruppe: P3, titel: 'Übung 2: Balkonplatte ohne Trennung', seite: 'P3_Abstraktionen_Vernetzung/03_Selbsttests/Uebung-2/',
-      text: 'Stahlbetondecke 200 mm läuft durch die Außenwand (Kalksandstein 175 mm, EPS 140 mm) und kragt 1,50 m aus. Schnitte 1 m über und unter der Decke und 1 m im Raum. Innen R_si 0,13 bei 20 °C, außen R_se 0,04 bei −5 °C.',
+      text: 'Stahlbetondecke 200 mm läuft durch die Außenwand (Kalksandstein 175 mm, EPS 140 mm) und kragt 1,50 m aus. Schnitte 1 m über und unter der Decke und 1 m im Raum. Innen R_si 0,13 bei 20 °C, außen R_se 0,04 bei −5 °C. Für d) und e) innen R_si 0,25 wählen.',
       modell: () => balkon(false),
     },
     {
@@ -203,12 +203,12 @@
       modell: () => balkon(true),
     },
     {
-      id: 'flansch', gruppe: P3, titel: 'Übung 3 a): Flansch ohne Dämmkappe', seite: 'P3_Abstraktionen_Vernetzung/03_Selbsttests/Uebung-3/',
+      id: 'flansch', ausschnitt: [0, 200, -5, 145], gruppe: P3, titel: 'Übung 3 a): Flansch ohne Dämmkappe', seite: 'P3_Abstraktionen_Vernetzung/03_Selbsttests/Uebung-3/',
       text: 'Halbschnitt eines Heizungsrohrs DN 50 mit einem Flansch, Drehachse links, unten die Symmetrieebene zwischen den Flanschen. Wasser 80 °C, Raumluft 20 °C (α 10). Wärmeströme für den ganzen Umfang und einen Flansch.',
       modell: () => flansch(false),
     },
     {
-      id: 'flansch-kappe', gruppe: P3, titel: 'Übung 3 b): Flansch mit Dämmkappe', seite: 'P3_Abstraktionen_Vernetzung/03_Selbsttests/Uebung-3/',
+      id: 'flansch-kappe', ausschnitt: [0, 200, -5, 145], gruppe: P3, titel: 'Übung 3 b): Flansch mit Dämmkappe', seite: 'P3_Abstraktionen_Vernetzung/03_Selbsttests/Uebung-3/',
       text: 'Wie a), aber mit 50 mm Mineralwolle um den Flansch und das blanke Rohrstück.',
       modell: () => flansch(true),
     },

@@ -1,9 +1,11 @@
 /* Wandschnitt 2D (werkzeuge/wandschnitt): Farben aus den Kurs-Tokens, funktioniert hell und dunkel.
    html:root vor jeder Regel, damit die Typeset-Regeln aus modern.css nicht greifen (wie dort üblich). */
 html:root .md-content:has(#wandschnitt) { max-width: none; }
-html:root .md-main__inner.md-grid:has(#wandschnitt) { max-width: 96rem; }
+html:root .md-main__inner.md-grid:has(#wandschnitt) { max-width: 96rem; margin-top: .4rem; }
+html:root .md-content:has(#wandschnitt) h1 { margin: 0 0 .3rem; }
+html:root .md-content:has(#wandschnitt) .md-typeset p { margin: 0; max-width: none; }
 
-html:root .ws { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; margin: 1rem 0 2rem; font-size: .76rem; line-height: 1.45; color: var(--kurs-text, #2e3639); }
+html:root .ws { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; margin: .6rem 0 2rem; font-size: .76rem; line-height: 1.45; color: var(--kurs-text, #2e3639); }
 html:root .ws > *, html:root .ws-haupt > * { min-width: 0; }
 html:root .ws button, html:root .ws select, html:root .ws input { font: inherit; color: var(--kurs-text, #2e3639); }
 html:root .ws button {
@@ -17,54 +19,93 @@ html:root .ws select, html:root .ws input[type="number"], html:root .ws input[ty
 }
 html:root .ws input[type="number"] { width: 6.2em; text-align: right; font-variant-numeric: tabular-nums; }
 html:root .ws input[type="range"] { accent-color: var(--kurs-accent, #009ee3); vertical-align: middle; }
-html:root .ws input:disabled { opacity: .55; }
+html:root .ws input:disabled, html:root .ws button:disabled { opacity: .45; cursor: default; }
+html:root .ws [hidden] { display: none; }
 
-html:root .ws-leiste { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .7rem; }
-html:root .ws-leiste label { display: inline-flex; align-items: center; gap: .4em; font-weight: 600; color: var(--kurs-head, #022541); }
-html:root .ws-datei input { display: none; }
-html:root .ws .ws-datei { cursor: pointer; padding: .28em .8em; border: 1px solid var(--kurs-line-2, #cdd6dc); border-radius: var(--kurs-btn-radius, .5rem); color: var(--kurs-accent-ink, #0070a6); background: var(--kurs-surface, #fff); }
-html:root .ws-meldung { color: var(--kurs-c-ok, #00964e); font-weight: 600; }
+html:root .ws-leiste { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; }
+html:root .ws-leiste label { display: inline-flex; align-items: center; gap: .4em; max-width: 100%; font-weight: 600; color: var(--kurs-head, #022541); }
+html:root .ws-leiste select { min-width: 0; max-width: 16rem; }
+html:root .ws .ws-link { font-weight: 600; white-space: nowrap; color: var(--kurs-accent-ink, #0070a6); }
+html:root .ws-meldung { position: absolute; top: .4rem; left: .4rem; padding: .05em .6em; font-weight: 600; color: var(--kurs-head, #022541); background: var(--kurs-surface, #fff); border: 1px solid var(--kurs-accent, #009ee3); border-radius: var(--kurs-btn-radius, .5rem); }
+html:root .ws-meldung:empty { padding: 0; border: 0; }
 html:root .ws-vorlagetext, html:root .ws-text { color: var(--kurs-text-2, #566166); }
 
-html:root .ws-haupt { display: grid; grid-template-columns: minmax(0, 1fr) 24rem; gap: 1rem; align-items: start; }
-@media (max-width: 70em) { html:root .ws-haupt { grid-template-columns: minmax(0, 1fr); } }
+/* Bild links (bleibt beim Scrollen stehen), rechts Ergebnisse oder Aufbau, auf sehr breiten Bildschirmen beides nebeneinander */
+html:root .ws-haupt { display: grid; grid-template-columns: minmax(0, 1fr) 26rem; gap: 1rem; align-items: start; }
+html:root .ws-bildspalte { position: sticky; top: 3rem; }
+html:root .ws-tafel { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; align-items: start; }
+@media (max-width: 70em) {
+  html:root .ws-haupt { grid-template-columns: minmax(0, 1fr); }
+  html:root .ws-bildspalte { position: static; }
+}
+@media (min-width: 112em) {
+  html:root .ws-haupt { grid-template-columns: minmax(0, 1fr) minmax(0, 49rem); }
+  html:root .ws-tafel { grid-template-columns: 23rem minmax(0, 1fr); gap: 1rem; }
+  html:root .ws .ws-tafel > [hidden] { display: grid; }
+  html:root .ws .ws-reiter { display: none; }
+  html:root .ws-vorlagetext { grid-column: 1 / -1; }
+}
 html:root .ws-bildrahmen { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr); gap: .5rem; align-items: start; }
+html:root .ws-leinwand { position: relative; }
 html:root .ws-bild { display: block; width: 100%; background: var(--kurs-surface, #fff); border: 1px solid var(--kurs-line, #e2e8ec); border-radius: var(--kurs-radius-md, .6rem); touch-action: none; }
+html:root .ws-zoom { position: absolute; top: .4rem; right: .4rem; display: flex; gap: .25rem; }
+html:root .ws .ws-zoom button { padding: .05em .55em; font-size: .7rem; font-weight: 600; }
 html:root .ws-legende { display: grid; padding-top: .2rem; font-size: .7rem; font-variant-numeric: tabular-nums; color: var(--kurs-text-2, #566166); }
 html:root .ws-legende div { display: grid; grid-template-columns: .9rem 1fr; gap: .3rem; height: 1.55rem; }
 html:root .ws-legende div:last-child { height: 0; }
 html:root .ws-legende span:first-child { height: 100%; }
 html:root .ws-legende span:last-child { align-self: start; transform: translateY(-50%); white-space: nowrap; }
 html:root .ws-legende b { margin-bottom: .55rem; font-weight: 600; color: var(--kurs-head, #022541); }
-html:root .ws-status { min-height: 1.4em; margin-top: .35rem; color: var(--kurs-text-2, #566166); font-variant-numeric: tabular-nums; }
-html:root .ws-anzeige { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; align-items: center; margin-top: .3rem; }
+html:root .ws-statuszeile { display: flex; gap: .6rem; justify-content: space-between; align-items: center; margin-top: .3rem; }
+html:root .ws-status { min-width: 0; min-height: 1.4em; color: var(--kurs-text-2, #566166); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html:root .ws-anzeige { display: flex; flex-wrap: wrap; gap: .3rem 1rem; align-items: center; margin-top: .2rem; }
 html:root .ws-anzeige label { display: inline-flex; align-items: center; gap: .35em; }
-html:root .ws-hinweis { margin-top: .4rem; color: var(--kurs-text-3, #87939a); }
+html:root .ws-anzeige input[type="number"] { width: 4.8em; }
+html:root .ws .ws-hilfe { position: absolute; left: .4rem; right: .4rem; bottom: .4rem; max-height: calc(100% - 2.6rem); overflow: auto; margin: 0; padding: .5rem .75rem .5rem 1.6rem; list-style: disc; background: var(--kurs-surface, #fff); border: 1px solid var(--kurs-accent, #009ee3); border-radius: var(--kurs-radius-md, .6rem); }
+html:root .ws .ws-hilfe li { margin: .1rem 0; }
 
-html:root .ws-ergebnisse { display: grid; gap: .7rem; }
+html:root .ws-reiter { display: flex; gap: .2rem; border-bottom: 1px solid var(--kurs-line-2, #cdd6dc); }
+html:root .ws .ws-reiter button { padding: .35em 1em; color: var(--kurs-text-2, #566166); background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; }
+html:root .ws .ws-reiter button[aria-selected="true"] { color: var(--kurs-head, #022541); border-bottom-color: var(--kurs-accent, #009ee3); }
+html:root .ws-ergebnisse, html:root .ws-aufbau { display: grid; grid-template-columns: minmax(0, 1fr); gap: .7rem; }
 html:root .ws-karte { padding: .6rem .75rem; background: var(--kurs-panel, #f2f6f9); border: 1px solid var(--kurs-line, #e2e8ec); border-radius: var(--kurs-radius-md, .6rem); }
-html:root .ws-kartentitel { margin-bottom: .35rem; font-weight: 700; color: var(--kurs-head, #022541); }
+html:root .ws-aufbau .ws-karte { background: none; }
+@media (max-width: 70em) { html:root .ws-karte { overflow-x: auto; } }
+html:root .ws-kartentitel { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-bottom: .35rem; font-weight: 700; color: var(--kurs-head, #022541); }
 html:root .ws-karte .ws-text { margin-top: .35rem; }
 html:root .ws .ws-t { width: 100%; border-collapse: collapse; font-size: inherit; font-variant-numeric: tabular-nums; }
-html:root .ws-karte .ws-t td, html:root .ws-karte .ws-t th { padding: .15rem .3rem; text-align: right; border-bottom: 1px solid var(--kurs-line, #e2e8ec); }
-html:root .ws-karte .ws-t td:first-child, html:root .ws-karte .ws-t th:first-child { text-align: left; }
-html:root .ws .ws-t th { font-weight: 600; color: var(--kurs-text-2, #566166); }
-html:root .ws-gross { font-size: 1.15rem; font-weight: 700; color: var(--kurs-head, #022541); }
+html:root .ws-karte .ws-t td, html:root .ws-karte .ws-t th { padding: .15rem .25rem; text-align: right; border-bottom: 1px solid var(--kurs-line, #e2e8ec); }
+html:root .ws-karte .ws-t td:first-child, html:root .ws-karte .ws-t th:first-child { padding-left: 0; text-align: left; }
+html:root .ws .ws-t td { vertical-align: middle; }
+html:root .ws .ws-t th { font-weight: 600; color: var(--kurs-text-2, #566166); vertical-align: bottom; }
+html:root .ws-karte .ws-summe td { font-weight: 600; }
+html:root .ws-t input[type="text"] { width: 100%; min-width: 5em; }
+html:root .ws-t input[type="number"] { width: 4.9em; }
+html:root .ws-gross { font-size: 1.1rem; font-weight: 700; color: var(--kurs-head, #022541); }
 html:root .ws-ok, html:root .ws-warn { display: inline-block; padding: 0 .4em; border-radius: .3rem; font-weight: 600; }
 html:root .ws-ok { color: var(--kurs-c-ok, #00964e); background: color-mix(in srgb, var(--kurs-c-ok, #00964e) 12%, transparent); }
 html:root .ws-warn { color: var(--kurs-c-warn, #e53009); background: color-mix(in srgb, var(--kurs-c-warn, #e53009) 12%, transparent); }
-html:root .ws-fehler { padding: .6rem .75rem; color: var(--kurs-c-warn, #e53009); border: 1px solid var(--kurs-c-warn, #e53009); border-radius: var(--kurs-radius-md, .6rem); }
-html:root .ws-umschalter { display: inline-flex; gap: .2rem; margin-bottom: .2rem; }
+html:root .ws .ws-achtung { color: var(--kurs-c-warn, #e53009); }
+html:root .ws-fehler { margin-top: .4rem; padding: .5rem .75rem; border: 1px solid var(--kurs-c-warn, #e53009); border-radius: var(--kurs-radius-md, .6rem); }
+html:root .ws .ws-fehler .ws-text { color: var(--kurs-c-warn, #e53009); }
+html:root .ws-umschalter { display: inline-flex; gap: .2rem; }
 html:root .ws-umschalter button[aria-pressed="true"] { color: var(--kurs-btn-fg, #fff); background: var(--kurs-btn-bg, #009ee3); border-color: var(--kurs-btn-bg, #009ee3); }
 
-html:root .ws-abschnitt { padding: .55rem .75rem .7rem; border: 1px solid var(--kurs-line, #e2e8ec); border-radius: var(--kurs-radius-md, .6rem); }
-html:root .ws-abschnitt-titel { font-weight: 700; color: var(--kurs-head, #022541); }
-html:root .ws-tabelle { overflow-x: auto; margin-top: .4rem; }
-html:root .ws-tabelle .ws-t th { text-align: left; padding: .2rem .3rem; white-space: nowrap; }
-html:root .ws-tabelle .ws-t td { padding: .15rem .3rem; border-top: 1px solid var(--kurs-line, #e2e8ec); white-space: nowrap; }
-html:root .ws-tabelle tr.ws-markiert td { background: var(--kurs-accent-soft, #e3f4fc); }
-html:root .ws-tabelle .ws-nr { color: var(--kurs-text-3, #87939a); }
-html:root .ws-tabelle small { color: var(--kurs-text-3, #87939a); }
+/* Listen im Reiter „Aufbau ändern“: je Fläche, Umgebung und Material eine Zeile mit Kopf und Zahlenfeldern */
+html:root .ws-liste { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: .3rem; }
+html:root .ws-zeile { display: grid; grid-template-columns: minmax(0, 1fr); gap: .3rem; padding: .4rem .3rem; border-top: 1px solid var(--kurs-line, #e2e8ec); }
+html:root .ws-zeile:hover { background: var(--kurs-accent-soft, #e3f4fc); }
+html:root .ws-zeilenkopf { display: flex; align-items: center; gap: .45rem; }
+html:root .ws-zeilenkopf > select, html:root .ws-zeilenkopf > input[type="text"] { flex: 1 1 0; min-width: 0; }
+html:root .ws-zeilenknoepfe { display: inline-flex; gap: .15rem; align-items: center; }
+html:root .ws-nr { width: 1.1em; text-align: right; color: var(--kurs-text-3, #87939a); font-variant-numeric: tabular-nums; }
+html:root .ws-farbe { flex: none; width: 1em; height: 1em; border: 1px solid var(--kurs-text-3, #87939a); border-radius: .15rem; }
+html:root .ws-rund { border-radius: 50%; }
+html:root .ws-felder { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; padding-left: 1.5em; }
+html:root .ws .ws-felder > select { flex: 1 1 7em; min-width: 0; max-width: 17em; }
+html:root .ws-feld { display: inline-flex; align-items: center; gap: .35em; white-space: nowrap; color: var(--kurs-text-2, #566166); }
+html:root .ws .ws-feld input[type="number"] { width: 4.7em; }
+html:root .ws-zeile small { color: var(--kurs-text-3, #87939a); }
 html:root .ws-knoepfe { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
 html:root .ws .ws-klein { padding: .05em .45em; font-weight: 400; }
 
