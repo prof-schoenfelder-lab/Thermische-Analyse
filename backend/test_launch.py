@@ -574,6 +574,9 @@ def main():
         antwort("h1", M, ["a"], ["a"])
         d = json.loads(re.search(r",DURCH=(.*?);\n", requests.get(BACKEND + "/dashboard", params=K).text).group(1))
         check("durch: aufgebrauchte Versuche zählen", sorted(len(f) for _, f in d["l"]) == [1, 1, 2], str(d))
+        da(P, **person("h1"))
+        d = json.loads(re.search(r",DURCH=(.*?);\n", requests.get(BACKEND + "/dashboard", params=K).text).group(1))
+        check("durch: wer nicht mehr da ist, zählt nicht", [len(f) for _, f in d["l"]] == [2], str(d))
         check("dashboard: Statistiken zugeklappt", "<details" in t and "<details class=\"card\" open" not in t)
 
     finally:

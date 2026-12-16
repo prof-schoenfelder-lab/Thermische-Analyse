@@ -1024,9 +1024,9 @@ def anwesende():
 
 # Kursnavigation im Dashboard: Aufbau und Teilaufgaben aus assets/kursnav.json der Kursseite
 # (scripts/kursnav_hook.py), WO = {Seite: [Leute, davon mit gehobener Hand]}, AUF = {Frage: [Ampel, Text]}.
-# DURCH = {f: Fragen, l: [[Praktikum, Nummern der abgeschlossenen Fragen] je heute aktiver Person]}.
-# Vor jedem Seitennamen die Zahl der Leute, dahinter nur, was auffällt; der Name ist grün, wenn alle heute
-# im Praktikum Aktiven mit der Seite durch sind (ohne optionale Fragen). Zuerst das meistbesuchte Praktikum mit
+# DURCH = {f: Fragen, l: [[Praktikum, Nummern der abgeschlossenen Fragen] je Person]}, siehe durch_liste.
+# Vor jedem Seitennamen die Zahl der Leute, dahinter nur, was auffällt; der Name ist grün, wenn
+# mindestens 80 % mit der Seite durch sind, mit Haken bei allen (ohne optionale Fragen). Zuerst das meistbesuchte Praktikum mit
 # allen Seiten, dann von den übrigen nur Seiten mit Leuten oder Problemen. Ohne die Datei eine einfache Liste.
 NAV_JS = """
 (function(){
@@ -1044,7 +1044,7 @@ var n=WO[k.u]||[0,0],fs=fragen(k),z=el("div","wo-s"),hier=LEUTE.filter(function(
 var pflicht=fs.filter(function(f){return!/optional/i.test(f.t)}),alle=hier.length,fertig=!pflicht.length?0:
 hier.filter(function(x){return pflicht.every(function(f){return x.o[f.q]})}).length;
 z.appendChild(el("span","wo-n"+(n[0]?" da":""),n[0]||""));
-var r=el("div","wo-r"),durch=fertig>0&&fertig===alle;r.appendChild(el("span","wo-t"+(durch?" durch":n[0]||fs.some(hakt)?"":" leer"),k.t+(durch?" \u2713":"")));
+var r=el("div","wo-r"),durch=fertig>0&&fertig===alle,fast=fertig>=0.8*alle&&fertig>0;r.appendChild(el("span","wo-t"+(fast?" durch":n[0]||fs.some(hakt)?"":" leer"),k.t+(durch?" \u2713":"")));
 if(fertig&&!durch)r.appendChild(el("span","wo-f",fertig+"/"+alle+" fertig"));
 if(n[1])r.appendChild(el("span","wo-m hand",n[1]===1?"Hand gehoben":n[1]+" Hände gehoben"));
 fs.filter(hakt).forEach(function(f){var m=el("span","wo-m "+f.a[0]);m.appendChild(el("b","",name(f)));m.appendChild(document.createTextNode(" "+f.a[1]));r.appendChild(m)});
@@ -1125,13 +1125,16 @@ def aufgaben_ampel(db, answers, today_raw, midnight):
     return out
 
 
-def durch_liste(answers, rows, today_raw):
-    """Für „alle durch“: je heute aktiver Person und Praktikum die abgeschlossenen Fragen (gelöst oder Versuche
-    aufgebraucht), ohne Pseudonym. Zählt auch, was an früheren Tagen gelöst wurde."""
+def durch_liste(answers, rows, today_raw, da):
+    """Für „alle durch“: je Person und Praktikum die abgeschlossenen Fragen (gelöst oder Versuche aufgebraucht,
+    auch an früheren Tagen), ohne Pseudonym. Es zählt, wer heute im Praktikum etwas eingegeben und gerade eine
+    Kursseite offen hat; ist von ihnen niemand mehr da, zählen alle heute Aktiven."""
     wurzel = urllib.parse.urlsplit(SITE_URL).path
     kurz = {qid: qid[len(wurzel):] if qid.startswith(wurzel) else qid for qid in answers}
     nr = {qid: i for i, qid in enumerate(kurz)}
     leute = {(r["pseudonym"], kurz[r["qid"]].split("/")[0]): [] for r in today_raw}
+    mit_leuten = {p for who, p in leute if who in da}
+    leute = {k: v for k, v in leute.items() if k[0] in da or k[1] not in mit_leuten}
     for r in rows:
         person = (r["pseudonym"], kurz[r["qid"]].split("/")[0])
         if person in leute and (r["best"] > 0 or r["attempts"] >= int(answers[r["qid"]].get("attempts", 5))):
@@ -1152,9 +1155,9 @@ def wo_html(db, answers, rows, today_raw, midnight):
     if not da and not ampel:
         return ('<section class="card"><h2>Wer ist gerade wo, und wo hakt es?</h2>'
                 '<p class="empty">Gerade hat niemand eine Kursseite offen.</p></section>')
-    js = [json.dumps(x, ensure_ascii=False).replace("<", "\\u003c") for x in (wo, ampel, durch_liste(answers, rows, today_raw))]
+    js = [json.dumps(x, ensure_ascii=False).replace("<", "\\u003c") for x in (wo, ampel, durch_liste(answers, rows, today_raw, da))]
     return ('<section class="card"><h2>Wer ist gerade wo, und wo hakt es?</h2><div id="wo" class="wo"></div>'
-            '<p class="wo-l"><span class="wo-n da">3</span>Leute auf der Seite<span class="wo-t durch">Name ✓</span>alle durch'
+            '<p class="wo-l"><span class="wo-n da">3</span>Leute auf der Seite<span class="wo-t durch">Name</span>fast alle durch, ✓ alle'
             '<span class="wo-m orange">viele falsch</span><span class="wo-m rot">noch niemand richtig</span></p>'
             '</section><script>%s</script>'
             % (NAV_JS % (js[0], js[1], js[2], SITE_URL)))
