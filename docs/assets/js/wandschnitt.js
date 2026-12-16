@@ -263,7 +263,12 @@
         if (!erlaubt || v === lesen()) inp.nachfuehren();
         else aendern(() => schreiben(Number.isFinite(v) ? v : null), listenNeu);
       });
-      inp.nachfuehren = () => { if (inp.offen) return; const v = lesen(); inp.value = v === null || v === undefined ? '' : stellen4(v); };
+      inp.nachfuehren = () => {
+        if (inp.offen) return;
+        const v = lesen(), vorher = inp.value;
+        inp.value = v === null || v === undefined ? '' : stellen4(v);
+        if (inp.value !== vorher && inp === document.activeElement) inp.select();      // sonst hängt sich die nächste Eingabe hinten an
+      };
       inp.nachfuehren();
       return inp;
     }

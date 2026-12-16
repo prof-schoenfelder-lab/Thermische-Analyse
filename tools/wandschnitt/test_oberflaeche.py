@@ -44,6 +44,9 @@ async def lauf():
             await route.fulfill(content_type='text/html', body=SEITE % sperre['attribut'])
         await s.route('**/*', antworten)
 
+        # Wartet in der Seite statt nach der Uhr: zwei Bildwechsel (dort rechnet das Werkzeug), danach ms Millisekunden
+        ruhe = lambda ms=0: s.evaluate('ms => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, ms))))', ms)
+
         async def laden(anker='', leeren=True):
             await s.goto('about:blank')
             await s.goto(ADRESSE)
@@ -51,10 +54,10 @@ async def lauf():
                 await s.evaluate('localStorage.clear()')
             await s.goto('about:blank')
             await s.goto(ADRESSE + anker)
-            await s.wait_for_timeout(250)
+            await ruhe(100)
 
         async def modell():
-            await s.wait_for_timeout(550)                      # gespeichert wird 400 ms nach der letzten Änderung
+            await ruhe(450)                                    # gespeichert wird 400 ms nach der letzten Änderung
             return json.loads(await s.evaluate("localStorage.getItem('wandschnitt-modell')"))['modell']
 
         async def punkt(x, y):
@@ -84,6 +87,12 @@ async def lauf():
         knopf = lambda t: s.get_by_role('button', name=t, exact=True)
         feld = lambda key: s.locator(f'[data-fokus="{key}"]')
 
+        async def link_kopieren():
+            await s.evaluate("document.querySelector('.ws-meldung').textContent = ''")
+            await knopf('Link kopieren').click()
+            await s.locator('.ws-meldung', has_text='Link kopiert').wait_for()
+            return await s.evaluate('navigator.clipboard.readText()')
+
         # Alle Vorlagen
         await laden()
         ids = await s.evaluate('WandschnittDaten.VORLAGEN.map(v => v.id)')
@@ -100,12 +109,12 @@ async def lauf():
         await feld('f2-x1').click()
         await feld('f2-x1').fill('150')
         await s.keyboard.press('Tab')
-        await s.wait_for_timeout(100)
+        await ruhe()
         pruefe('Tabulator nach Zahl: Fokus im nächsten Feld', await s.evaluate('document.activeElement.dataset.fokus') == 'f2-y0')
         pruefe('Zahl kommt im Modell an', (await modell())['rechtecke'][2]['x1'] == 150)
         await feld('u0-name').fill('Nordseite')
         await s.keyboard.press('Tab')
-        await s.wait_for_timeout(100)
+        await ruhe()
         pruefe('Tabulator nach Name: Fokus bei der Rolle', await s.evaluate('document.activeElement.dataset.fokus') == 'u0-rolle')
         pruefe('Neuer Name in Liste und Ergebnissen', 'Nordseite' in await s.locator('.ws-ergebnisse').text_content() and 'Nordseite' in await feld('f0').text_content())
         await feld('f2-x1').fill('')
@@ -119,7 +128,7 @@ async def lauf():
             await s.keyboard.press('ControlOrMeta+a')
             await s.keyboard.type('33')
             await s.evaluate('(() => { const q = k => document.querySelector(`[data-fokus="${k}"]`); %s; })()' % ausloesen)
-            await s.wait_for_timeout(150)
+            await ruhe()
             vorher = (await modell())['rechtecke'][3]['x1']
             await s.keyboard.type('0')
             await s.keyboard.press('Tab')
@@ -138,6 +147,13 @@ async def lauf():
             await s.keyboard.press('Tab')
         r = (await modell())['rechtecke'][3]
         pruefe('Bis und von nacheinander eintippen', [r['x0'], r['x1']] == [50, 100], [r['x0'], r['x1']])
+        await feld('f3-x0').fill('400')
+        await s.keyboard.press('Tab')
+        await ruhe()
+        await s.keyboard.type('500')
+        await s.keyboard.press('Tab')
+        r = (await modell())['rechtecke'][3]
+        pruefe('Weitertippen nach dem Tabulator ersetzt die nachgeführte Zahl', [r['x0'], r['x1']] == [400, 500], [r['x0'], r['x1']])
 
         # Kleine Wärmeleitfähigkeit mit allen Stellen, in Feld, Auswahl und U-Wert-Tabelle
         await laden('#vorlage=aussenwand')
@@ -146,7 +162,7 @@ async def lauf():
         await feld('f2').select_option('s:' + (await modell())['eigeneStoffe'][0]['id'])
         await feld('s0-l').fill('0.0245')
         await s.keyboard.press('Tab')
-        await s.wait_for_timeout(100)
+        await ruhe()
         pruefe('λ 0,0245 im Feld und in der Auswahl', await feld('s0-l').input_value() == '0.0245' and 'λ 0,0245' in await feld('f2').text_content())
         pruefe('λ 0,0245 in der U-Wert-Tabelle', '0,0245' in await s.locator('.ws-ergebnisse').text_content())
 
@@ -182,7 +198,7 @@ async def lauf():
         pruefe('Sonde ziehen', abs((await modell())['sonden'][2]['y'] - 200) < 5)
         await feld('p2-x').fill('140')
         await s.keyboard.press('Tab')
-        await s.wait_for_timeout(100)
+        await ruhe()
         pruefe('Tabulator in der Sondentabelle', await s.evaluate('document.activeElement.dataset.fokus') == 'p2-y')
         pruefe('Sonde per Zahl an die Trennfuge', '17,88' in await s.locator('.ws-ergebnisse .ws-t').last.inner_text())
         await knopf('Sonde S3 löschen').click()
@@ -232,17 +248,17 @@ async def lauf():
         pruefe('Anteil der Strahlung steht bei den Ergebnissen', '46,7 %' in await s.locator('.ws-ergebnisse').text_content())
         await s.get_by_role('tab', name='Aufbau ändern').click()
         await feld('u0-rand').select_option('rsi013')
-        await s.wait_for_timeout(100)
+        await ruhe()
         pruefe('Warnung bei R_si und Strahlung', await s.locator('.ws-achtung').count() == 1)
         await feld('u0-rand').select_option('fest')
-        await s.wait_for_timeout(100)
+        await ruhe()
         m = await modell()
         pruefe('Feste Temperatur entfernt Strahlung', m['bereiche'][0]['unendlich'] and 'eps' not in m['bereiche'][0])
         await knopf('Fläche 2: Wärmequelle in W/m³ eingeben').click()
         pruefe('Quelle: Fokus im neuen Feld', await s.evaluate('document.activeElement.dataset.fokus') == 'f1-quelle')
         await s.keyboard.type('50000')
         await s.keyboard.press('Enter')
-        await s.wait_for_timeout(100)
+        await ruhe()
         pruefe('Wärmequelle zählt in der Bilanz', 'Wärmequellen im Material' in await s.locator('.ws-ergebnisse').text_content())
 
         # Sonne: Konvektion und eingetragene Wärmestromdichte getrennt, f_Rsi mit Begründung nicht angezeigt
@@ -256,39 +272,36 @@ async def lauf():
         await s.get_by_role('tab', name='Aufbau ändern').click()
         await feld('f3-x1').fill('330')
         await s.keyboard.press('Tab')
-        await s.wait_for_timeout(100)
+        await ruhe()
         pruefe('Fehler im Löser: Meldung statt alter Zahlen', await s.locator('.ws-fehler').is_visible() and '6,90' not in await s.locator('.ws-ergebnisse').text_content())
         await knopf('Rückgängig').click()
         pruefe('Danach rechnet es wieder', await s.locator('.ws-fehler').is_hidden() and '6,90' in await s.locator('.ws-ergebnisse').text_content())
 
         # Leeres Modell von Hand: Wand zwischen zwei Umgebungen
         await knopf('Leeres Modell').click()
-        await s.wait_for_timeout(100)
+        await ruhe()
         pruefe('Leeres Modell ohne Fehlermeldung', await s.locator('.ws-fehler').is_hidden() and await s.get_by_text('Noch keine Fläche. Beginnen').is_visible())
         for _ in range(3):
             await knopf('+ Rechteck').click()
-            await s.wait_for_timeout(60)
+            await ruhe()
         for k, (was, x0, x1) in enumerate((('b:aussen', -100, 0), ('s:ks1800', 0, 200), ('b:raum', 200, 300))):
             await feld(f'f{k}').select_option(was)
-            await s.wait_for_timeout(60)
+            await ruhe()
             for f, v in (('x0', x0), ('x1', x1), ('y0', 0), ('y1', 500)):
                 await feld(f'f{k}-{f}').fill(str(v))
                 await s.keyboard.press('Enter')
-        await s.wait_for_timeout(100)
+        await ruhe()
         q = 25 / (.13 + .2 / .99 + .04)
         pruefe('Wand von Hand wie die Handrechnung', f'{q:.2f}'.replace('.', ',') in await s.locator('.ws-ergebnisse').text_content(), f'{q:.2f} W/m²')
         pruefe('U-Wert der geraden Wand', f'{q / 25:.3f}'.replace('.', ',') in await s.locator('.ws-gross').text_content())
 
         # Links: kurz bei unveränderter Vorlage, sonst mit Modell; nach einer Änderung gilt der gespeicherte Stand
         await laden('#vorlage=aussenwand')
-        await knopf('Link kopieren').click()
-        pruefe('Kurzer Link für eine Vorlage', (await s.evaluate('navigator.clipboard.readText()')).endswith('#vorlage=aussenwand'))
+        pruefe('Kurzer Link für eine Vorlage', (await link_kopieren()).endswith('#vorlage=aussenwand'))
         await ziehen((315, 800), (400, 800))
         geaendert = (await modell())['rechtecke'][3]['x1']
         pruefe('Änderung löscht den Anker in der Adresse', '#' not in s.url)
-        await knopf('Link kopieren').click()
-        await s.wait_for_timeout(100)
-        link = await s.evaluate('navigator.clipboard.readText()')
+        link = await link_kopieren()
         await laden(link[link.index('#'):])
         pruefe('Link bringt das geänderte Modell zurück', (await modell())['rechtecke'][3]['x1'] == geaendert, f'{len(link)} Zeichen')
         await laden(leeren=False)
@@ -311,10 +324,10 @@ async def lauf():
         datei = await (await warten.value).path()
         await s.get_by_label('Vorlage', exact=True).first.select_option('flansch')
         await s.locator('input[type=file]').set_input_files(files=[{'name': 'wandschnitt.json', 'mimeType': 'application/json', 'buffer': Path(datei).read_bytes()}])
-        await s.wait_for_timeout(150)
+        await ruhe(100)
         pruefe('Datei speichern und laden', (await modell())['rechtecke'][3]['x1'] == geaendert and 'form' not in await modell())
         await s.locator('input[type=file]').set_input_files(files=[{'name': 'falsch.json', 'mimeType': 'application/json', 'buffer': b'{"a": 1}'}])
-        await s.wait_for_timeout(150)
+        await s.locator('.ws-meldung', has_text='kein gültiges Modell').wait_for()
         pruefe('Falsche Datei wird gemeldet', 'kein gültiges Modell' in await s.locator('.ws-meldung').text_content() and (await modell())['rechtecke'][3]['x1'] == geaendert)
 
         # Das Bild bleibt stehen, wenn sich etwas ändert, sonst springt die Kante beim Ziehen unter dem Zeiger weg
@@ -325,8 +338,7 @@ async def lauf():
             await s.get_by_role('tab', name='Aufbau ändern').click() if breite < 1800 else None
             await feld('f3-x1').fill('400')
             await s.keyboard.press('Tab')
-            await knopf('Link kopieren').click()
-            await s.wait_for_timeout(150)
+            await link_kopieren()
             pruefe(f'Bild springt nicht, Breite {breite}', vorher == await s.locator('.ws-bild').bounding_box(), await s.locator('.ws-meldung').text_content())
 
         # Schmales Fenster: nichts ragt seitlich heraus
@@ -344,7 +356,7 @@ async def lauf():
         bild = lambda: s.evaluate("document.querySelector('.ws-bild').toDataURL()")
         hell = await bild()
         await s.evaluate("document.body.style.setProperty('--kurs-text-2', '#a3b1ba'); document.body.setAttribute('data-md-color-scheme', 'slate')")
-        await s.wait_for_timeout(50)
+        await ruhe()
         pruefe('Hell/Dunkel: Bild wird neu gezeichnet', await bild() != hell)
 
         # Passwortsperre mit einem Testpasswort
@@ -354,7 +366,7 @@ async def lauf():
         for wort, offen in (('falsch', 0), ('probe', 1)):
             await s.get_by_label('Passwort').fill(wort)
             await knopf('Öffnen').click()
-            await s.wait_for_timeout(250)
+            await ruhe(150)
             pruefe(f'Passwort „{wort}“', await s.locator('.ws-bild').count() == offen)
 
         pruefe('Keine Fehler in der Seite', not seitenfehler, '; '.join(seitenfehler))

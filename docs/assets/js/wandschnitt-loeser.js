@@ -106,14 +106,16 @@
   }
 
   // Raster und Flächenstücke: jede Zelle gehört zu höchstens einer Fläche (form), Zellen auf einem Kreis sind in Stücke geteilt.
+  // beruehrt: Stellen [x, y, Zellweite], die ein feineres Netz brauchen (siehe beruehrungen).
   // null, wenn das Modell auch grob nicht unter die Knotengrenze passt
-  function vernetzen(formen, netz, rotation) {
+  function vernetzen(formen, netz, rotation, beruehrt) {
     const ecken = formen.filter(r => !istKreis(r)), kreise = formen.filter(istKreis), gross = spanne(ecken);
     // Zellen an Kanten: ein Viertel der Netzweite, rotationssymmetrisch höchstens ein Fünftel des Radius.
     // Passt das Netz nicht, wird es erst weit weg von Kanten und Kreisen gröber, dann überall (grob)
     let hMax = Math.max(netz, gross / 2000), grob = 1, xs, ys, hKreis;
     for (;;) {
-      const hKante = Math.max(0.5, netz / 4) * grob, achse = a => ecken.flatMap(r => [r[a + '0'], r[a + '1']]).map(v => [v, a === 'x' && rotation && v > 0 ? Math.min(hKante, v / 5) : hKante]);
+      const hKante = Math.max(0.5, netz / 4) * grob, achse = a => ecken.flatMap(r => [r[a + '0'], r[a + '1']]).map(v => [v, a === 'x' && rotation && v > 0 ? Math.min(hKante, v / 5) : hKante])
+        .concat(beruehrt.map(([x, y, h]) => [a === 'x' ? x : y, Math.min(hKante, h * grob)]));
       hKreis = kreise.map(k => k.d / 2).map(r => Math.min(r / 4, grob * Math.max(r / JE_RADIUS[1], Math.min(r / JE_RADIUS[0], netz / 4))));
       [xs, ys] = ['x', 'y'].map(a => linien(achse(a), kreise.map((k, i) => [k[a], k.d / 2, hKreis[i]]), hMax));
       if (xs.length * ys.length <= KNOTEN_MAX) break;
@@ -243,15 +245,28 @@
     return true;
   }
 
-  function rechnen(modell, bibliothek) {
-    const t0 = jetzt();
+  // Wo sich zwei Umgebungen verschiedener Temperatur berühren, fließt Wärme auf kurzem Weg durch das Material, und die Temperatur
+  // fällt auf einer Strecke der Größe λ/h ab (Dämmung an Außenluft: 1 mm). Das Netz muss dort feiner sein als diese Strecke.
+  function beruehrungen(raender, el, bereiche, X, Y) {
+    const dran = new Map(), stellen = [], h = b => hVon(b) + (strahlt(b) ? 4 * b.eps * SIGMA * 300 ** 3 : 0);
+    for (const r of raender) for (const k of [r.a, r.b]) dran.set(k, (dran.get(k) || new Set()).add(r.z));
+    for (const [k, nr] of dran) {
+      const b = Array.from(nr, z => bereiche[z]);
+      const leit = Math.max(0, ...b.flatMap(p => b.filter(q => p.T !== q.T && !(p.unendlich && q.unendlich)).map(q => 1 / (1 / h(p) + 1 / h(q)))));
+      if (leit) stellen.push([X[k], Y[k], Math.max(0.05, 1000 * Math.min(...el.filter(e => e.n.includes(k)).map(e => e.l)) / (32 * leit))]);
+    }
+    return stellen;
+  }
+
+  const rechnen = (modell, bibliothek) => rechne(modell, bibliothek, jetzt(), null);
+  function rechne(modell, bibliothek, t0, beruehrt) {
     const stoffe = stoffTabelle(modell, bibliothek), rotation = modell.form === 'rotation';
     const bereiche = (modell.bereiche || []).map(b => Object.assign({}, b));
     const formen = (modell.rechtecke || []).filter(r => (istKreis(r) ? r.d > 1e-6 : r.x1 - r.x0 > 1e-6 && r.y1 - r.y0 > 1e-6));
     const fehler = eingabeFehler(modell, formen, bereiche, stoffe);
     if (fehler.length) return { ok: false, fehler };
 
-    const raster = vernetzen(formen, Math.min(200, Math.max(2, modell.netz || 20)), rotation);
+    const raster = vernetzen(formen, Math.min(200, Math.max(2, modell.netz || 20)), rotation, beruehrt || []);
     if (!raster) return { ok: false, fehler: ['Für so viele Flächen reicht das Netz nicht aus. Nehmen Sie weniger Kreise oder einen kleineren Ausschnitt.'] };
     const { xs, ys, NX, NY, EX, EY, X, Y, eckenVon, stuecke, formDer, hMax, grob } = raster;
     const bIndex = new Map(bereiche.map((b, i) => [b.id, i])), stoffListe = [], stoffNr = new Map();
@@ -317,6 +332,10 @@
       const [p, q] = b === a + 1 ? [ganze(i, j - 1), ganze(i, j)] : [ganze(i - 1, j), ganze(i, j)];
       kante(a, b, p || q, st);
     }
+
+    // Erst mit dem Netz steht fest, wo sich Umgebungen berühren. Dann noch einmal, dort feiner
+    const stellen = beruehrt ? [] : beruehrungen(raender, el, bereiche, X, Y);
+    if (stellen.length) return rechne(modell, bibliothek, t0, stellen);
 
     // Knoten des Materials nummerieren: Reverse Cuthill-McKee je zusammenhängendem Teil, jeder Teil braucht einen Rand
     const id = new Int32Array(X.length).fill(-1);

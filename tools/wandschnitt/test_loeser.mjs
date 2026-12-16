@@ -5,7 +5,7 @@
 // Sollwerte: Außenecke aus tools/sollwerte/p1_uebungen.py (scikit-fem, P2-Dreiecke) und ANSYS (Felix, 20.10.2026),
 // Wärmestrom innen mit scikit-fem auf demselben Netz nachgerechnet (9,6775 W/m bei 4 und 6 mm Netzweite),
 // 1D-Wand gegen die Handrechnung mit Widerständen in Reihe, Kreise und Rotationssymmetrie gegen die Formeln für Rohr
-// und Zylinder. Beispiele aus dem Praktikum: Sollwert und Toleranz wie auf der Kursseite.
+// und Zylinder. Beispiele aus dem Praktikum: Sollwert und Toleranz wie auf der Kursseite. Dazu die 2D-Prüffälle der DIN EN ISO 10211.
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -48,6 +48,35 @@ const strom = (e, id) => e.auswertung.find(z => z.id === id).strom;
   // Netzkonvergenz an der Ecke
   const werte = [40, 20, 10].map(h => L.sonde(rechne(Object.assign(vorlage('aussenecke'), { netz: h })), 315, 315).T);
   pruefe('Netzkonvergenz Ecke (40, 20, 10 mm)', werte.every(t => nahe(t, 17.385, 0.02)), werte.map(t => t.toFixed(4)).join(', '));
+}
+
+// Prüffälle 1 und 2 nach DIN EN ISO 10211, Anhang mit der Validierung von Rechenverfahren: höchstens 0,1 K und 0,1 W/m Abweichung
+{
+  const luft = (bereich, x0, x1, y0, y1) => ({ art: 'luft', bereich, x0, x1, y0, y1 }), mat = (stoff, x0, x1, y0, y1) => ({ art: 'material', stoff, x0, x1, y0, y1 });
+  const stoffe = o => Object.entries(o).map(([id, lambda]) => ({ id, name: id, lambda }));
+  // Fall 1: halbe Viereckstütze 200 x 400 mm, oben 20 °C, sonst 0 °C. Sollwerte: Reihe über sin(kx) · sinh(ky) / sinh(400k) mit k = nπ/400
+  const reihe = (x, y) => {
+    let s = 0;
+    for (let n = 1; n < 200; n += 2) {
+      const k = n * Math.PI / 400;
+      s += 80 / (n * Math.PI) * Math.sin(k * x) * (Math.exp(k * (y - 400)) - Math.exp(-k * (y + 400))) / (1 - Math.exp(-800 * k));
+    }
+    return s;
+  };
+  const punkte = [50, 100, 150, 200, 250, 300, 350].flatMap(y => [50, 100, 150, 200].map(x => [x, y]));
+  // Fall 2: gedämmte Wand mit Aluminium. Geometrie und Sollwerte: https://www.simscale.com/docs/validation-cases/thermal-bridge-case-2/
+  const soll = [[0, 47.5, 7.1], [500, 47.5, 0.8], [0, 41.5, 7.9], [15, 41.5, 6.3], [500, 41.5, 0.8], [0, 36.5, 16.4], [15, 36.5, 16.3], [0, 0, 16.8], [500, 0, 18.3]];
+  for (const netz of [20, 5]) {
+    const e1 = rechne({ netz, bereiche: [{ id: 'oben', T: 20, unendlich: true }, { id: 'rest', T: 0, unendlich: true }], eigeneStoffe: stoffe({ m: 1 }),
+      rechtecke: [luft('oben', 0, 200, 400, 450), luft('rest', -50, 0, 0, 400), luft('rest', 0, 200, -50, 0), mat('m', 0, 200, 0, 400)] });
+    const d1 = Math.max(...punkte.map(([x, y]) => Math.abs(L.sonde(e1, x, y).T - reihe(x, y))));
+    pruefe(`ISO 10211 Fall 1, Netz ${netz} mm`, d1 < 0.1, `an 28 Punkten höchstens ${d1.toFixed(3)} K`);
+    const e2 = rechne({ netz, bereiche: [{ id: 'kalt', T: 0, h: 1 / 0.06 }, { id: 'warm', T: 20, h: 1 / 0.11 }], eigeneStoffe: stoffe({ beton: 1.15, holz: 0.12, daemmung: 0.029, alu: 230 }),
+      rechtecke: [luft('kalt', 0, 500, 47.5, 60), luft('warm', 0, 500, -20, 0), mat('daemmung', 0, 500, 1.5, 41.5), mat('beton', 0, 500, 41.5, 47.5), mat('holz', 0, 15, 36.5, 41.5),
+        mat('alu', 0, 15, 35, 36.5), mat('alu', 0, 1.5, 1.5, 35), mat('alu', 0, 500, 0, 1.5)] });
+    const d2 = Math.max(...soll.map(([x, y, T]) => Math.abs(L.sonde(e2, x, y).T - T)));
+    pruefe(`ISO 10211 Fall 2, Netz ${netz} mm`, d2 < 0.1 && nahe(strom(e2, 'warm'), 9.5, 0.1), `an 9 Punkten höchstens ${d2.toFixed(3)} K, ${strom(e2, 'warm').toFixed(3)} W/m gegen 9,5`);
+  }
 }
 
 // 1D-Wand: Streifen 200 mm hoch, oben und unten adiabat
@@ -241,6 +270,18 @@ pruefe('Alle Vorlagen: Energiebilanz und höchstens 10 000 Knoten', D.VORLAGEN.e
   const block = rechne({ netz: 20, bereiche: [fest('o', 100), fest('r', 0)], eigeneStoffe: [{ id: 'm', lambda: 1 }], rechtecke: [luft('o', 0, 200, 400, 450), luft('r', -50, 0, 0, 400), luft('r', 200, 250, 0, 400), luft('r', 0, 200, -50, 0), mat('m', 0, 200, 0, 400)] });
   pruefe('Zwei feste Temperaturen in einer Ecke: Wärmestrom ohne Wert, Temperatur stimmt', block.auswertung.every(z => z.sprung && z.sprung[1] === 400) && nahe(L.sonde(block, 100, 200).T, 5.49, 0.15), L.sonde(block, 100, 200).T.toFixed(2) + ' gegen 5,49 °C in der Mitte');
   pruefe('Feste Temperaturen mit Abstand haben einen Wärmestrom', rechne(wand1d(4, 25, true)).auswertung.every(z => !z.sprung));
+
+  // Zwei Umgebungen verschiedener Temperatur berühren sich: der Wärmestrom hängt nicht von der Netzweite ab.
+  // Sollwerte für λ 0,035 und 0,5: scikit-fem, P2-Dreiecke, um die Berührstelle verfeinert
+  const heiss = fest('warm', 60), kalt = { id: 'kalt', T: 10, h: 25 };
+  for (const [name, bereiche, rechtecke, soll] of [
+    ['Ecke, fest 60 °C neben Luft', [heiss, kalt], [luft('warm', -50, 100, -50, 0), luft('kalt', -50, 0, 0, 300), mat('m', 0, 100, 0, 300)], [5.6829, 41.3572]],
+    ['Fläche, fest 60 °C neben Luft', [heiss, kalt], [luft('warm', -50, 0, 0, 200), luft('kalt', -50, 0, 200, 400), mat('m', 0, 100, 0, 400)], [3.3907, 27.8626]],
+    ['Fläche, Raum neben Außenluft', [{ id: 'warm', T: 20, h: 1 / 0.13 }, { ...kalt, T: -5 }], [luft('warm', -50, 0, 0, 200), luft('kalt', -50, 0, 200, 400), mat('m', 0, 100, 0, 400)], [1.2268, 7.9434]],
+  ]) {
+    const w = [0.035, 0.5].flatMap((lambda, i) => [100, 20, 5].map(netz => strom(rechne({ netz, bereiche, rechtecke, eigeneStoffe: [{ id: 'm', lambda }] }), 'warm') / soll[i] - 1));
+    pruefe(`Berührstelle: ${name} (1,5 %, Netz 100, 20, 5 mm)`, w.every(x => Math.abs(x) < 0.015), w.map(x => (100 * x).toFixed(1)).join(', ') + ' %');
+  }
 
   // Wärmestromdichte an Sonden
   const rohr = rechne(vorlage('fernwaermerohr'));
