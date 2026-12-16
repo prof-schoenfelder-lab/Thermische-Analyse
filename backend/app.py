@@ -15,7 +15,7 @@ Environment variables (see .env.example):
   DB_PATH                                 SQLite file (default: results.db)
   PCNAMES_PATH                            JSON {ip: "Pool-PC 07"} fürs Dashboard
                                           (default: pc-names.json, auto-reload)
-  ANWESEND_PATH                           flüchtige Datei „wer ist gerade wo“ (default: Temp-Ordner)
+  ANWESEND_PATH                           flüchtige Datei „wer ist gerade wo“ (default: anwesend.db neben DB_PATH)
 """
 
 import base64
@@ -28,7 +28,6 @@ import math
 import os
 import secrets
 import sqlite3
-import tempfile
 import threading
 import time
 import urllib.parse
@@ -980,15 +979,16 @@ def help_request():
 
 # --- Wer ist gerade wo? ---------------------------------------------------------
 # Jede offene Kursseite meldet sich alle 20 s (docs/assets/js/anwesend.js), das Dashboard zählt je Seite.
-# Bewusst nicht in results.db (und damit nicht im Backup), sondern in einer Datei im Temp-Ordner, die sich
+# Bewusst nicht in results.db (und damit nicht im Backup), sondern in einer eigenen Datei, die sich
 # alle gunicorn-Prozesse teilen. Je Person steht dort nur die aktuelle Seite, nach ANWESEND_S ist sie weg.
 # 90 s, weil Browser verdeckte Fenster (ANSYS liegt davor) auf eine Meldung pro Minute drosseln.
-ANWESEND_PATH = os.environ.get("ANWESEND_PATH", os.path.join(tempfile.gettempdir(), "thermo-anwesend.db"))
+ANWESEND_PATH = os.environ.get("ANWESEND_PATH", os.path.join(os.path.dirname(os.path.abspath(DB_PATH)), "anwesend.db"))
 ANWESEND_S = 90
 
 
 def anwesend_db():
     db = sqlite3.connect(ANWESEND_PATH)
+    os.chmod(ANWESEND_PATH, 0o600)
     db.execute("CREATE TABLE IF NOT EXISTS anwesend (who TEXT PRIMARY KEY, page TEXT NOT NULL, t REAL NOT NULL)")
     db.execute("DELETE FROM anwesend WHERE t < ?", (time.time() - ANWESEND_S,))
     return db

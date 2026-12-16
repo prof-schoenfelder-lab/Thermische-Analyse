@@ -190,7 +190,7 @@ AGS gemeldeten Punktestände pro Kursmitglied im OPAL-Bewertungswerkzeug.
 **„Wer ist gerade wo?“** zeigt die Kursnavigation mit der Zahl der Leute je Seite, gehobene Hände
 in Magenta. Jede offene Kursseite meldet sich alle 20 s (`docs/assets/js/anwesend.js`), bei mehreren
 Tabs nur der zuletzt angesehene. Gespeichert wird je Person (Pseudonym, Gäste nach IP-Adresse) nur
-die aktuelle Seite, in einer Datei im Temp-Ordner (`ANWESEND_PATH`), nicht in der Datenbank und
+die aktuelle Seite, in einer eigenen Datei (`ANWESEND_PATH`, `data/anwesend.db`), nicht in `results.db` und
 nicht im Backup; Einträge älter als 90 s löscht der nächste Aufruf. Gäste hinter derselben
 IP-Adresse (VPN, WLAN) zählen als eine Person. Der Aufbau kommt aus `assets/kursnav.json` der
 Kursseite (`scripts/kursnav_hook.py`) und passt so immer zur veröffentlichten Navigation.
