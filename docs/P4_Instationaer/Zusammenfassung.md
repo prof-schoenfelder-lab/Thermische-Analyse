@@ -18,7 +18,7 @@ Die wichtigsten Kernaussagen:
     </figure>
     <ul>
       <li><b>Material:</b> zusätzlich Dichte und spezifische Wärmekapazität</li>
-      <li><b>Anfangsbedingung:</b> konstante Temperatur oder Temperaturverlauf aus einer stationären Rechnung (Steady-State Thermal)</li>
+      <li><b>Anfangsbedingung:</b> konstante Temperatur oder variabel (je Körper anders oder als Verlauf) über eine Steady-State Thermal davor</li>
       <li><b>Zeiteinstellung:</b> Endzeit (Step End Time) und Zeitschritt (Time Step)</li>
     </ul>
   </div>
