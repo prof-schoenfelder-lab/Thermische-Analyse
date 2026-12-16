@@ -36,7 +36,7 @@ die Raumluft oder überall 12 °C wie die Nachtluft.
 </figure>
 
 - **Weg 1, `Transient Thermal` allein:** Bei `Initial Temperature` lässt sich nur **eine** Temperatur eintragen (`Uniform Temperature`). Sie gilt für das ganze Modell
-- **Weg 2, `Steady-State Thermal` davor:** Einen ungleichmäßigen Start (`Non-Uniform Temperature`) gibt es bei `Initial Temperature` nur als Ergebnis einer stationären Rechnung desselben Modells, die mit der instationären verknüpft ist. Von Hand eintragen lässt sich ein Temperaturverlauf nicht
+- **Weg 2, `Steady-State Thermal` davor:** Im Projektmenü `Transient Thermal` aus der Toolbox auf die Zelle **Solution** der `Steady-State Thermal` ziehen. Ihr Ergebnis wird damit der Start. Einen ungleichmäßigen Start (`Non-Uniform Temperature`) gibt es bei `Initial Temperature` nur als Ergebnis einer stationären Rechnung desselben Modells, die mit der instationären verknüpft ist. Von Hand eintragen lässt sich ein Temperaturverlauf nicht
 
 Auch Weg 2 bleibt eine Näherung: Eine echte Wand ist nie stationär, sie trägt
 die vergangenen Tage in sich.
