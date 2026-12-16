@@ -81,7 +81,7 @@ die Lösung. Wer kleinere Zeitschritte braucht, verfeinert zuerst das Netz.
 
 ## Vorgehen
 
-1. **Zeitschritt aus dem Vorgang wählen:** so klein, dass der Verlauf gut aufgelöst ist. Für 4 h Sonne auf Beton reichen 20 s
+1. **Zeitschritt aus dem Vorgang wählen:** so klein, dass sich das Ergebnis kaum noch ändert, wenn man ihn verdoppelt. Am empfindlichsten ist der Anfang, wenn die Temperatur steil steigt. Für 4 h Sonne auf Beton reichen 20 s: Mit 60 s ändert sich die Außenoberfläche nach 10 min nur um 0,1 K, mit 600 s um 1,3 K
 2. **Temperaturleitfähigkeit** $a$ des Materials ausrechnen
 3. **Elementgröße:** höchstens $\Delta x_\mathrm{max}$ in Richtung des Wärmestroms, dort wo sich die Temperatur schnell ändert. Quer dazu darf das Netz grob sein
 4. **Zeitschritt fest einstellen:** **Auto Time Stepping** `Off`. Mit der Voreinstellung `Program Controlled` beginnt ANSYS mit einem Hundertstel der Endzeit und darf bis auf ein Tausendstel verkleinern, auch unter $\Delta t_\mathrm{min}$
