@@ -44,6 +44,7 @@ hooks:
       - scripts/answers_hook.py
       - scripts/spickzettel_hook.py
       - scripts/anleitungen_hook.py
+      - scripts/kursnav_hook.py
 
 plugins:
       - macros
@@ -92,6 +93,7 @@ extra_javascript:
       - "assets/js/backend-config.js"
       - "assets/js/backend-sync.js"
       - "assets/js/help-button.js"
+      - "assets/js/anwesend.js"
       - "assets/js/modern-ui.js"
       - "assets/js/anleitung.js"
       - "assets/js/tutorials.js"
