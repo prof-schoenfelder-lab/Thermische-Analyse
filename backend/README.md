@@ -188,7 +188,7 @@ in OPAL: im Kursbaustein die **Bewertung aktivieren**, dann erscheinen die per
 AGS gemeldeten Punktestände pro Kursmitglied im OPAL-Bewertungswerkzeug.
 
 **„Wer ist gerade wo, und wo hakt es?“** zeigt die Kursnavigation, daneben die Raumkarte.
-Vor jedem Seitennamen steht die Zahl der Leute, dahinter nur, was auffällt: gehobene Hände (Magenta) und
+Vor jedem Seitennamen steht die Zahl der Leute (je mehr, desto breiter das Feld), dahinter nur, was auffällt: gehobene Hände (Magenta) und
 Teilaufgaben mit Problemen. Rot = mindestens zwei haben es heute versucht und niemand hat es richtig,
 orange = viele falsch (mindestens zwei und mindestens die Hälfte noch falsch, dreimal derselbe falsche
 Wert oder im Mittel zwei falsche Eingaben je Person). Grüner Name = mindestens 80 % sind mit der Seite durch, mit
