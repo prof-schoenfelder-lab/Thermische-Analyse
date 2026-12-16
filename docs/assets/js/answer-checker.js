@@ -31,6 +31,13 @@
     var punkte = h.split(';').map(function (p) { return p.trim(); }).filter(Boolean);
     return '<div class="' + cls + '">Hinweis:' + (punkte.length > 1 ? '<ul><li>' + punkte.join('</li><li>') + '</li></ul>' : ' ' + h) + '</div>';
   }
+  // Bekannter falscher Wert: data-erkannt="Wert;Toleranz;Hinweis|…", der passende Hinweis ersetzt den allgemeinen
+  function erkannterHinweis(erkannt, val) {
+    var treffer = (erkannt || '').split('|').map(function (e) { return e.split(';'); }).filter(function (t) {
+      return t.length > 2 && Math.abs(val - parseFloat(t[0])) <= parseFloat(t[1]);
+    })[0];
+    return treffer ? [treffer.slice(2).join(';').trim()] : null;
+  }
   var CHECK_OFFLINE_MSG = 'Antwortprüfung nicht erreichbar — dafür ist das HTWK-Netz oder VPN nötig.';
   function opalLoginLink() {
     var url = window.AC_OPAL_URL;
@@ -1037,7 +1044,7 @@
           } else {
             var aa = res.attemptsAllowed || attemptsAllowed;
             var s2 = '<span class="numeric-wrong">Noch nicht richtig (' + attempts + '/' + aa + ').</span>';
-            s2 += hinweisHtml(hints, attempts, 'numeric-hint');
+            s2 += hinweisHtml(erkannterHinweis(q.dataset.erkannt, val) || hints, attempts, 'numeric-hint');
             fb.innerHTML = s2;
             if (attempts >= aa) {
               if (res.authed) scoreEl.textContent = 'Punkte: 0/' + points;
@@ -1084,7 +1091,7 @@
         try { showSolutionImages(); } catch (e) { }
       } else {
         var s = '<span class="numeric-wrong">Noch nicht richtig (' + attempts + '/' + attemptsAllowed + ').</span>';
-        s += hinweisHtml(hints, attempts, 'numeric-hint');
+        s += hinweisHtml(erkannterHinweis(q.dataset.erkannt, val) || hints, attempts, 'numeric-hint');
         fb.innerHTML = s;
         if (attempts >= attemptsAllowed) {
           scoreEl.textContent = 'Punkte: 0/' + points;

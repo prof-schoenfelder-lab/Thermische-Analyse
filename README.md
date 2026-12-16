@@ -37,6 +37,9 @@ Die Seiten liegen unter `docs/`. Übungsfragen wie folgt einbauen:
      data-points="5" data-attempts="5" data-hints="Hinweis 1|Hinweis 2"></div>
 ```
 
+Typischer falscher Wert mit eigenem Hinweis (ersetzt den allgemeinen Hinweis, mehrere mit `|` trennen):
+`data-erkannt="22.86;0.1;Der Wert passt zu …"` (Wert, Toleranz, Hinweis).
+
 Der Ordner `notion-export/` (lokal, nicht im Repo) enthält den
 Original-Export der alten Notion-Unterlagen als Referenz.
 
