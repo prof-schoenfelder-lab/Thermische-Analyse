@@ -191,9 +191,9 @@ AGS gemeldeten Punktestände pro Kursmitglied im OPAL-Bewertungswerkzeug.
 Vor jedem Seitennamen steht die Zahl der Leute, dahinter nur, was auffällt: gehobene Hände (Magenta) und
 Teilaufgaben mit Problemen. Rot = mindestens zwei haben es heute versucht und niemand hat es richtig,
 orange = viele falsch (mindestens zwei und mindestens die Hälfte noch falsch, dreimal derselbe falsche
-Wert oder im Mittel zwei falsche Eingaben je Person). Grüner Name mit Haken = alle heute im Praktikum
-Aktiven sind mit der Seite durch (jede Frage gelöst oder Versuche aufgebraucht, ohne optionale Fragen),
-davor steht dort „5/8 fertig“. Den Stand je Teilaufgabe zeigt die Zeile beim Überfahren mit der Maus.
+Wert oder im Mittel zwei falsche Eingaben je Person). Grüner Name = mindestens 80 % sind mit der Seite durch, mit
+Haken = alle (jede Frage gelöst oder Versuche aufgebraucht, ohne optionale Fragen), dazu „5/8 fertig“.
+Es zählt, wer heute im Praktikum etwas eingegeben und gerade eine Kursseite offen hat. Den Stand je Teilaufgabe zeigt die Zeile beim Überfahren mit der Maus.
 Richtige Antworten zählen nur mit Login, falsche auch von
 Gästen. Die Statistiken darunter sind zugeklappt. Jede offene Kursseite meldet sich alle 20 s (`docs/assets/js/anwesend.js`), bei mehreren
 Tabs nur der zuletzt angesehene. Gespeichert wird je Person (Pseudonym, Gäste nach IP-Adresse) nur
