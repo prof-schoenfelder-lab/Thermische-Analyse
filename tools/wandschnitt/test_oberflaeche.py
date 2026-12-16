@@ -1,0 +1,378 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["playwright"]
+# ///
+"""Tests für die Oberfläche von Wandschnitt 2D (docs/assets/js/wandschnitt.js) mit dem installierten Chrome, ohne mkdocs.
+
+Aufruf:  uv run tools/wandschnitt/test_oberflaeche.py
+"""
+import asyncio
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+
+from playwright.async_api import async_playwright
+
+WURZEL = Path(__file__).resolve().parents[2] / 'docs'
+ADRESSE = 'http://localhost:1/werkzeuge/wandschnitt/'          # wird unten aus Dateien beantwortet, kein Server nötig
+SEITE = '''<!doctype html><html lang="de"><meta charset="utf-8"><link rel="stylesheet" href="/assets/styles/wandschnitt.css">
+<style>html { font-size: 21.6px } body { margin: 100px 17px 0; font: 20px Arial }</style><div id="wandschnitt" class="ws"%s></div>
+<script src="/assets/js/wandschnitt-loeser.js"></script><script src="/assets/js/wandschnitt-daten.js"></script><script src="/assets/js/wandschnitt.js"></script></html>'''
+fehlgeschlagen = 0
+
+
+def pruefe(name, ok, info=''):
+    global fehlgeschlagen
+    print(f"{'ok    ' if ok else 'FEHLER'} {name}{': ' + str(info) if info != '' else ''}")
+    fehlgeschlagen += not ok
+
+
+async def lauf():
+    async with async_playwright() as p:
+        browser = await p.chromium.launch(channel='chrome', headless=True)
+        kontext = await browser.new_context(viewport={'width': 1440, 'height': 810}, permissions=['clipboard-read', 'clipboard-write'])
+        s = await kontext.new_page()
+        seitenfehler, sperre = [], {'attribut': ''}
+        s.on('pageerror', lambda e: seitenfehler.append(str(e)))
+
+        async def antworten(route):
+            pfad = re.sub(r'^http://localhost:1/|[?#].*$', '', route.request.url)
+            if pfad.startswith('assets/'):
+                return await route.fulfill(path=WURZEL / pfad)
+            await route.fulfill(content_type='text/html', body=SEITE % sperre['attribut'])
+        await s.route('**/*', antworten)
+
+        # Wartet in der Seite statt nach der Uhr: zwei Bildwechsel (dort rechnet das Werkzeug), danach ms Millisekunden
+        ruhe = lambda ms=0: s.evaluate('ms => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, ms))))', ms)
+
+        async def laden(anker='', leeren=True):
+            await s.goto('about:blank')
+            await s.goto(ADRESSE)
+            if leeren:
+                await s.evaluate('localStorage.clear()')
+            await s.goto('about:blank')
+            await s.goto(ADRESSE + anker)
+            await ruhe(100)
+
+        async def modell():
+            await ruhe(450)                                    # gespeichert wird 400 ms nach der letzten Änderung
+            return json.loads(await s.evaluate("localStorage.getItem('wandschnitt-modell')"))['modell']
+
+        async def punkt(x, y):
+            """Bildschirmkoordinaten zu einer Stelle im Modell (mm), gemessen an der Anzeige unter dem Zeiger"""
+            k = await s.locator('.ws-bild').bounding_box()
+            werte = []
+            for fx, fy in ((.3, .3), (.6, .7)):
+                px, py = k['x'] + fx * k['width'], k['y'] + fy * k['height']
+                await s.mouse.move(px, py)
+                a, b = re.match(r'[xr] (\S+) mm, y (\S+) mm', await s.locator('.ws-status').inner_text()).groups()
+                werte.append((px, py, *(float(v.replace('.', '').replace(',', '.').replace('−', '-')) for v in (a, b))))
+            (px0, py0, x0, y0), (px1, py1, x1, y1) = werte
+            return px0 + (x - x0) * (px1 - px0) / (x1 - x0), py0 + (y - y0) * (py1 - py0) / (y1 - y0)
+
+        async def ziehen(von, nach, taste=None):
+            a, b = await punkt(*von), await punkt(*nach)
+            if taste:
+                await s.keyboard.down(taste)
+            await s.mouse.move(*a)
+            await s.mouse.down()
+            await s.mouse.move((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, steps=4)
+            await s.mouse.move(*b, steps=4)
+            await s.mouse.up()
+            if taste:
+                await s.keyboard.up(taste)
+
+        knopf = lambda t: s.get_by_role('button', name=t, exact=True)
+        feld = lambda key: s.locator(f'[data-fokus="{key}"]')
+
+        async def link_kopieren():
+            await s.evaluate("document.querySelector('.ws-meldung').textContent = ''")
+            await knopf('Link kopieren').click()
+            await s.locator('.ws-meldung', has_text='Link kopiert').wait_for()
+            return await s.evaluate('navigator.clipboard.readText()')
+
+        # Alle Vorlagen
+        await laden()
+        ids = await s.evaluate('WandschnittDaten.VORLAGEN.map(v => v.id)')
+        for n in ids:
+            await laden('#vorlage=' + n)
+            ok = await s.locator('.ws-fehler').is_hidden() and await s.locator('.ws-ergebnisse .ws-t tr').count() > 2
+            if not ok:
+                pruefe(f'Vorlage {n}', False)
+        pruefe('Alle Vorlagen zeigen Ergebnisse', not seitenfehler, f'{len(ids)} Vorlagen')
+
+        # Zahlen eingeben: Tabulatortaste führt zum nächsten Feld, dort ist der Inhalt markiert
+        await laden('#vorlage=aussenwand')
+        await s.get_by_role('tab', name='Aufbau ändern').click()
+        await feld('f2-x1').click()
+        await feld('f2-x1').fill('150')
+        await s.keyboard.press('Tab')
+        await ruhe()
+        pruefe('Tabulator nach Zahl: Fokus im nächsten Feld', await s.evaluate('document.activeElement.dataset.fokus') == 'f2-y0')
+        pruefe('Zahl kommt im Modell an', (await modell())['rechtecke'][2]['x1'] == 150)
+        await feld('u0-name').fill('Nordseite')
+        await s.keyboard.press('Tab')
+        await ruhe()
+        pruefe('Tabulator nach Name: Fokus bei der Rolle', await s.evaluate('document.activeElement.dataset.fokus') == 'u0-rolle')
+        pruefe('Neuer Name in Liste und Ergebnissen', 'Nordseite' in await s.locator('.ws-ergebnisse').text_content() and 'Nordseite' in await feld('f0').text_content())
+        await feld('f2-x1').fill('')
+        await s.keyboard.press('Tab')
+        pruefe('Leeres Feld stellt den alten Wert wieder her', await feld('f2-x1').input_value() == '150')
+
+        # Angefangene Eingabe übersteht eine Neuberechnung und den Neuaufbau der Listen, zählt aber erst nach dem Verlassen des Feldes
+        for art, ausloesen in (('Neuberechnung', "q('f2-x0').value = 10; q('f2-x0').dispatchEvent(new Event('input')); q('f2-x0').dispatchEvent(new Event('change'))"),
+                               ('Neuaufbau', "q('u1-rolle').dispatchEvent(new Event('change'))")):
+            await feld('f3-x1').click()
+            await s.keyboard.press('ControlOrMeta+a')
+            await s.keyboard.type('33')
+            await s.evaluate('(() => { const q = k => document.querySelector(`[data-fokus="${k}"]`); %s; })()' % ausloesen)
+            await ruhe()
+            vorher = (await modell())['rechtecke'][3]['x1']
+            await s.keyboard.type('0')
+            await s.keyboard.press('Tab')
+            pruefe(f'Angefangene Zahl übersteht: {art}', vorher == 315 and (await modell())['rechtecke'][3]['x1'] == 330, [vorher, (await modell())['rechtecke'][3]['x1']])
+            await feld('f3-x1').fill('315')
+            await s.keyboard.press('Tab')
+
+        # „von“ und „bis“ der Reihe nach, auch wenn „von“ zunächst hinter „bis“ liegt
+        for f, v in (('x0', 400), ('x1', 500)):
+            await feld(f'f3-{f}').fill(str(v))
+            await s.keyboard.press('Tab')
+        r = (await modell())['rechtecke'][3]
+        pruefe('Von und bis nacheinander eintippen', [r['x0'], r['x1']] == [400, 500], [r['x0'], r['x1']])
+        for f, v in (('x1', 100), ('x0', 50)):
+            await feld(f'f3-{f}').fill(str(v))
+            await s.keyboard.press('Tab')
+        r = (await modell())['rechtecke'][3]
+        pruefe('Bis und von nacheinander eintippen', [r['x0'], r['x1']] == [50, 100], [r['x0'], r['x1']])
+        await feld('f3-x0').fill('400')
+        await s.keyboard.press('Tab')
+        await ruhe()
+        await s.keyboard.type('500')
+        await s.keyboard.press('Tab')
+        r = (await modell())['rechtecke'][3]
+        pruefe('Weitertippen nach dem Tabulator ersetzt die nachgeführte Zahl', [r['x0'], r['x1']] == [400, 500], [r['x0'], r['x1']])
+
+        # Kleine Wärmeleitfähigkeit mit allen Stellen, in Feld, Auswahl und U-Wert-Tabelle
+        await laden('#vorlage=aussenwand')
+        await s.get_by_role('tab', name='Aufbau ändern').click()
+        await knopf('+ Eigenes Material').click()
+        await feld('f2').select_option('s:' + (await modell())['eigeneStoffe'][0]['id'])
+        await feld('s0-l').fill('0.0245')
+        await s.keyboard.press('Tab')
+        await ruhe()
+        pruefe('λ 0,0245 im Feld und in der Auswahl', await feld('s0-l').input_value() == '0.0245' and 'λ 0,0245' in await feld('f2').text_content())
+        pruefe('λ 0,0245 in der U-Wert-Tabelle', '0,0245' in await s.locator('.ws-ergebnisse').text_content())
+
+        # Kante ziehen, mit Umschalt und Alt, Rückgängig
+        await laden('#vorlage=aussenwand')
+        await ziehen((315, 800), (365, 800), 'Shift')
+        m = await modell()
+        pruefe('Kante ziehen: Wand und Raum wandern mit', m['rechtecke'][3]['x1'] == m['rechtecke'][1]['x0'] == 370 or m['rechtecke'][3]['x1'] == m['rechtecke'][1]['x0'] == 360, m['rechtecke'][3]['x1'])
+        await knopf('Rückgängig').click()
+        pruefe('Rückgängig nimmt das Ziehen zurück', (await modell())['rechtecke'][3]['x1'] == 315)
+        await ziehen((0, 800), (-50, 800), 'Alt')
+        m = await modell()
+        pruefe('Mit Alt nur eine Kante', (m['rechtecke'][0]['x1'] < 0) != (m['rechtecke'][2]['x0'] < 0), [m['rechtecke'][0]['x1'], m['rechtecke'][2]['x0']])
+
+        # Rückgängig mitten im Ziehen: der Rest der Bewegung ändert nichts mehr
+        await laden('#vorlage=aussenwand')
+        a, b, c = await punkt(315, 800), await punkt(360, 800), await punkt(420, 800)
+        await s.mouse.move(*a)
+        await s.mouse.down()
+        await s.mouse.move(*b, steps=3)
+        await s.keyboard.press('ControlOrMeta+z')
+        await s.mouse.move(*c, steps=3)
+        await s.mouse.up()
+        m = await modell()
+        pruefe('Rückgängig mitten im Ziehen', m['rechtecke'][3]['x1'] == 315 and len(m['sonden']) == 2, m['rechtecke'][3]['x1'])
+
+        # Sonden: Klick, Ziehen, Eingabe, Löschen
+        await laden('#vorlage=aussenwand')
+        await s.mouse.click(*await punkt(230, 300))
+        m = await modell()
+        pruefe('Klick setzt eine Sonde', len(m['sonden']) == 3 and abs(m['sonden'][2]['x'] - 230) < 4, m['sonden'][-1])
+        await ziehen((m['sonden'][2]['x'], m['sonden'][2]['y']), (200, 200))
+        pruefe('Sonde ziehen', abs((await modell())['sonden'][2]['y'] - 200) < 5)
+        await feld('p2-x').fill('140')
+        await s.keyboard.press('Tab')
+        await ruhe()
+        pruefe('Tabulator in der Sondentabelle', await s.evaluate('document.activeElement.dataset.fokus') == 'p2-y')
+        pruefe('Sonde per Zahl an die Trennfuge', '17,88' in await s.locator('.ws-ergebnisse .ws-t').last.inner_text())
+        await knopf('Sonde S3 löschen').click()
+        pruefe('Sonde löschen', len((await modell())['sonden']) == 2)
+
+        # Kreise: Mitte verschiebt alle mit derselben Mitte, der Rand ändert den Durchmesser
+        await laden('#vorlage=heizungsrohr-daemmung')
+        await ziehen((0, 0), (10, 5))
+        k = [r for r in (await modell())['rechtecke'] if r.get('form') == 'kreis']
+        pruefe('Kreise wandern gemeinsam', all(abs(r['x'] - 10) < .3 and abs(r['y'] - 5) < .3 for r in k), [(r['x'], r['y']) for r in k])
+        await knopf('Rückgängig').click()
+        await ziehen((33.45 * .8, -33.45 * .6), (40 * .8, -40 * .6))
+        k = [r for r in (await modell())['rechtecke'] if r.get('form') == 'kreis']
+        pruefe('Rand ziehen ändert den Durchmesser', abs(k[0]['d'] - 80) < 1 and k[1]['d'] == 26.9, [r['d'] for r in k])
+
+        # Zoom und Verschieben
+        await laden('#vorlage=erdkabel')
+        await knopf('Detail').click()
+        status = lambda: s.locator('.ws-status').text_content()
+        await s.mouse.move(*await punkt(0, -1000))
+        pruefe('Detail zeigt das Kabel', 'Aluminium' in await status(), await status())
+        a = await punkt(0, -1000)
+        await s.mouse.move(*a)
+        await s.keyboard.down('Control')
+        await s.mouse.wheel(0, -50)
+        await s.keyboard.up('Control')
+        b, c = await punkt(0, -1000), await punkt(10, -1000)
+        pruefe('Strg und Mausrad zoomt um den Zeiger', abs(a[0] - b[0]) < 1.5 and abs(a[1] - b[1]) < 1.5 and c[0] - b[0] > 20, [round(v, 1) for v in (*a, *b)])
+        await ziehen((25, -1000), (35, -1000))
+        d = await punkt(0, -1000)
+        pruefe('Freie Stelle ziehen verschiebt den Ausschnitt', d[0] - b[0] > 30 and len((await modell())['sonden']) == 2, round(d[0] - b[0]))
+        await knopf('Alles').click()
+        pruefe('Alles zeigt wieder das ganze Modell', abs((await punkt(2000, 0))[0] - (await punkt(-2000, 0))[0]) < 800)
+
+        # Vorlagen wechseln, zurücksetzen, Rückgängig über den Wechsel
+        await laden('#vorlage=aussenwand')
+        await ziehen((315, 800), (400, 800))
+        await knopf('Zurücksetzen').click()
+        pruefe('Vorlage zurücksetzen', (await modell())['rechtecke'][3]['x1'] == 315 and await knopf('Zurücksetzen').is_disabled())
+        await s.get_by_label('Vorlage', exact=True).first.select_option('flansch')
+        pruefe('Wechsel ohne Rückfrage', (await modell()).get('form') == 'rotation')
+        await knopf('Rückgängig').click()
+        pruefe('Rückgängig holt das vorige Modell', len((await modell())['rechtecke']) == 4 and await s.get_by_label('Vorlage', exact=True).first.input_value() == 'aussenwand')
+
+        # Strahlung, Wärmequelle, Normwert mit Strahlung
+        await laden('#vorlage=heizungsrohr')
+        pruefe('Anteil der Strahlung steht bei den Ergebnissen', '46,7 %' in await s.locator('.ws-ergebnisse').text_content())
+        await s.get_by_role('tab', name='Aufbau ändern').click()
+        await feld('u0-rand').select_option('rsi013')
+        await ruhe()
+        pruefe('Warnung bei R_si und Strahlung', await s.locator('.ws-achtung').count() == 1)
+        await feld('u0-rand').select_option('fest')
+        await ruhe()
+        m = await modell()
+        pruefe('Feste Temperatur entfernt Strahlung', m['bereiche'][0]['unendlich'] and 'eps' not in m['bereiche'][0])
+        await knopf('Fläche 2: Wärmequelle in W/m³ eingeben').click()
+        pruefe('Quelle: Fokus im neuen Feld', await s.evaluate('document.activeElement.dataset.fokus') == 'f1-quelle')
+        await s.keyboard.type('50000')
+        await s.keyboard.press('Enter')
+        await ruhe()
+        pruefe('Wärmequelle zählt in der Bilanz', 'Wärmequellen im Material' in await s.locator('.ws-ergebnisse').text_content())
+
+        # Sonne: Konvektion und eingetragene Wärmestromdichte getrennt, f_Rsi mit Begründung nicht angezeigt
+        await laden('#vorlage=betonwand-sonne')
+        t = await s.locator('.ws-ergebnisse').text_content()
+        pruefe('Sonne: Anteile am Wärmestrom', 'Konvektion −395,7 W/m' in t and 'Wärmestromdichte 420,0 W/m' in t and 'f_Rsi gibt es nur' in t)
+
+        # Lässt sich eine Anordnung nicht rechnen, steht eine Meldung da und keine alten Zahlen
+        await laden('#vorlage=aussenwand')
+        await s.evaluate("(() => { const f = WandschnittLoeser.rechnen; let n = 0; WandschnittLoeser.rechnen = (...a) => { if (n++ === 0) throw new Error('Probe'); return f(...a); }; })()")
+        await s.get_by_role('tab', name='Aufbau ändern').click()
+        await feld('f3-x1').fill('330')
+        await s.keyboard.press('Tab')
+        await ruhe()
+        pruefe('Fehler im Löser: Meldung statt alter Zahlen', await s.locator('.ws-fehler').is_visible() and '6,90' not in await s.locator('.ws-ergebnisse').text_content())
+        await knopf('Rückgängig').click()
+        pruefe('Danach rechnet es wieder', await s.locator('.ws-fehler').is_hidden() and '6,90' in await s.locator('.ws-ergebnisse').text_content())
+
+        # Leeres Modell von Hand: Wand zwischen zwei Umgebungen
+        await knopf('Leeres Modell').click()
+        await ruhe()
+        pruefe('Leeres Modell ohne Fehlermeldung', await s.locator('.ws-fehler').is_hidden() and await s.get_by_text('Noch keine Fläche. Beginnen').is_visible())
+        for _ in range(3):
+            await knopf('+ Rechteck').click()
+            await ruhe()
+        for k, (was, x0, x1) in enumerate((('b:aussen', -100, 0), ('s:ks1800', 0, 200), ('b:raum', 200, 300))):
+            await feld(f'f{k}').select_option(was)
+            await ruhe()
+            for f, v in (('x0', x0), ('x1', x1), ('y0', 0), ('y1', 500)):
+                await feld(f'f{k}-{f}').fill(str(v))
+                await s.keyboard.press('Enter')
+        await ruhe()
+        q = 25 / (.13 + .2 / .99 + .04)
+        pruefe('Wand von Hand wie die Handrechnung', f'{q:.2f}'.replace('.', ',') in await s.locator('.ws-ergebnisse').text_content(), f'{q:.2f} W/m²')
+        pruefe('U-Wert der geraden Wand', f'{q / 25:.3f}'.replace('.', ',') in await s.locator('.ws-gross').text_content())
+
+        # Links: kurz bei unveränderter Vorlage, sonst mit Modell; nach einer Änderung gilt der gespeicherte Stand
+        await laden('#vorlage=aussenwand')
+        pruefe('Kurzer Link für eine Vorlage', (await link_kopieren()).endswith('#vorlage=aussenwand'))
+        await ziehen((315, 800), (400, 800))
+        geaendert = (await modell())['rechtecke'][3]['x1']
+        pruefe('Änderung löscht den Anker in der Adresse', '#' not in s.url)
+        link = await link_kopieren()
+        await laden(link[link.index('#'):])
+        pruefe('Link bringt das geänderte Modell zurück', (await modell())['rechtecke'][3]['x1'] == geaendert, f'{len(link)} Zeichen')
+        await laden(leeren=False)
+        pruefe('Letztes Modell bleibt beim Neuladen', (await modell())['rechtecke'][3]['x1'] == geaendert)
+
+        # Ein Link verdrängt das eigene Modell nicht: es kommt mit Rückgängig zurück und bleibt gespeichert, bis jemand etwas ändert
+        await laden('#vorlage=flansch', leeren=False)
+        gezeigt = lambda: s.get_by_label('Vorlage', exact=True).first.input_value()
+        pruefe('Link öffnet die Vorlage', await gezeigt() == 'flansch')
+        pruefe('Eigenes Modell bleibt gespeichert', (await modell())['rechtecke'][3]['x1'] == geaendert)
+        await knopf('Rückgängig').click()
+        pruefe('Rückgängig holt das eigene Modell', (await modell())['rechtecke'][3]['x1'] == geaendert and await gezeigt() == '' and '#' not in s.url)
+        await laden('#vorlage=flansch', leeren=False)
+        await laden(leeren=False)
+        pruefe('Nach dem Link kommt wieder das eigene Modell', (await modell())['rechtecke'][3]['x1'] == geaendert and await gezeigt() == '')
+
+        # Datei speichern und laden
+        async with s.expect_download() as warten:
+            await knopf('Datei speichern').click()
+        datei = await (await warten.value).path()
+        await s.get_by_label('Vorlage', exact=True).first.select_option('flansch')
+        await s.locator('input[type=file]').set_input_files(files=[{'name': 'wandschnitt.json', 'mimeType': 'application/json', 'buffer': Path(datei).read_bytes()}])
+        await ruhe(100)
+        pruefe('Datei speichern und laden', (await modell())['rechtecke'][3]['x1'] == geaendert and 'form' not in await modell())
+        await s.locator('input[type=file]').set_input_files(files=[{'name': 'falsch.json', 'mimeType': 'application/json', 'buffer': b'{"a": 1}'}])
+        await s.locator('.ws-meldung', has_text='kein gültiges Modell').wait_for()
+        pruefe('Falsche Datei wird gemeldet', 'kein gültiges Modell' in await s.locator('.ws-meldung').text_content() and (await modell())['rechtecke'][3]['x1'] == geaendert)
+
+        # Das Bild bleibt stehen, wenn sich etwas ändert, sonst springt die Kante beim Ziehen unter dem Zeiger weg
+        for breite in (1280, 1440, 1920):
+            await s.set_viewport_size({'width': breite, 'height': 810})
+            await laden('#vorlage=aussenwand')
+            vorher = await s.locator('.ws-bild').bounding_box()
+            await s.get_by_role('tab', name='Aufbau ändern').click() if breite < 1800 else None
+            await feld('f3-x1').fill('400')
+            await s.keyboard.press('Tab')
+            await link_kopieren()
+            pruefe(f'Bild springt nicht, Breite {breite}', vorher == await s.locator('.ws-bild').bounding_box(), await s.locator('.ws-meldung').text_content())
+
+        # Schmales Fenster: nichts ragt seitlich heraus
+        await s.set_viewport_size({'width': 390, 'height': 844})
+        for n in ('balkonplatte', 'heizungsrohr', 'betonwand-sonne'):
+            await laden('#vorlage=' + n)
+            for reiter in ('Ergebnisse', 'Aufbau ändern'):
+                await s.get_by_role('tab', name=reiter).click()
+                mehr = await s.evaluate('document.documentElement.scrollWidth - innerWidth')
+                pruefe(f'Handybreite, {n}, {reiter}', mehr <= 0, f'{mehr} px zu breit' if mehr > 0 else '')
+        await s.set_viewport_size({'width': 1440, 'height': 810})
+
+        # Wechsel zwischen hell und dunkel zeichnet das Bild neu
+        await laden('#vorlage=aussenwand')
+        bild = lambda: s.evaluate("document.querySelector('.ws-bild').toDataURL()")
+        hell = await bild()
+        await s.evaluate("document.body.style.setProperty('--kurs-text-2', '#a3b1ba'); document.body.setAttribute('data-md-color-scheme', 'slate')")
+        await ruhe()
+        pruefe('Hell/Dunkel: Bild wird neu gezeichnet', await bild() != hell)
+
+        # Passwortsperre mit einem Testpasswort
+        sperre['attribut'] = ' data-passwort="salz:%s"' % hashlib.sha256(b'salzprobe').hexdigest()
+        await laden('#vorlage=aussenwand')
+        pruefe('Sperre verdeckt das Werkzeug', await s.locator('.ws-bild').count() == 0)
+        for wort, offen in (('falsch', 0), ('probe', 1)):
+            await s.get_by_label('Passwort').fill(wort)
+            await knopf('Öffnen').click()
+            await ruhe(150)
+            pruefe(f'Passwort „{wort}“', await s.locator('.ws-bild').count() == offen)
+
+        pruefe('Keine Fehler in der Seite', not seitenfehler, '; '.join(seitenfehler))
+        await browser.close()
+
+
+asyncio.run(lauf())
+print(f'\n{fehlgeschlagen} Test(s) fehlgeschlagen' if fehlgeschlagen else '\nAlle Tests bestanden')
+sys.exit(1 if fehlgeschlagen else 0)

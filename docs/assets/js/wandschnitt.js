@@ -7,10 +7,19 @@
   const BAENDER = [[0, 0, 255], [0, 178, 255], [0, 255, 255], [0, 255, 178], [0, 255, 0], [178, 255, 0], [255, 255, 0], [255, 178, 0], [255, 0, 0]];
   const SPEICHER = 'wandschnitt-modell';
   const ROLLEN = [['innen', 'innen'], ['aussen', 'außen'], ['sonstige', 'sonstige']];
-  const TOENUNG = { innen: 'rgba(229, 48, 9, .10)', aussen: 'rgba(0, 158, 227, .13)', sonstige: 'rgba(135, 147, 154, .16)' };
-  const de = (v, n) => (Number.isFinite(v) ? v.toFixed(n).replace('.', ',').replace('-', '−') : '');
+  // Umgebungen: Tönung der Fläche [r, g, b, a] und Farbe der Kanten, nach der Richtung des Wärmestroms
+  const TON = { hinein: [[229, 48, 9, 26], '#e53009'], hinaus: [[0, 158, 227, 33], '#009ee3'], ohne: [[135, 147, 154, 41], '#87939a'] };
+  const NETZWEITEN = [2, 5, 10, 20, 50, 100, 200];
+  const EIGENE_FARBEN = ['#eadff0', '#dfe8d2', '#f3dfc8', '#d6e3ee', '#ead2d2', '#dcd7c4'];
+  const SCHRIFT = '"Source Sans Pro", Arial, sans-serif';
+  const de = (v, n) => (Number.isFinite(v) ? v.toFixed(n).replace(/^-(0(\.0*)?)$/, '$1').replace('.', ',').replace('-', '−') : '');
+  const dz = v => de(v, Math.abs(v) >= 100 ? 1 : Math.abs(v) >= 10 ? 2 : 3);
   const zahl = s => parseFloat(String(s).replace(',', '.'));
   const ganz = v => Math.round(v * 1000) / 1000;
+  const stellen4 = v => (Math.abs(v) < 1 && Math.abs(v) >= 1e-6 ? +v.toPrecision(4) : ganz(v));      // im Zahlenfeld, kleine Werte mit vier gültigen Stellen
+  const lam = v => String(stellen4(v)).replace('.', ',');
+  const istKreis = r => r.form === 'kreis';
+  const kasten = r => (istKreis(r) ? { x0: r.x - r.d / 2, x1: r.x + r.d / 2, y0: r.y - r.d / 2, y1: r.y + r.d / 2 } : r);
 
   function el(tag, attrs, ...kinder) {
     const e = document.createElement(tag);
@@ -21,326 +30,455 @@
       else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
       else e.setAttribute(k, v === true ? '' : v);
     }
-    for (const c of kinder.flat()) if (c !== null && c !== undefined && c !== false) e.append(c);
+    for (const c of kinder.flat(2)) if (c !== null && c !== undefined && c !== false) e.append(c);
     return e;
   }
 
   function starten(wurzel) {
     const L = window.WandschnittLoeser, D = window.WandschnittDaten;
-    let modell = null, erg = null, iso = null, vorlageId = '', geaendert = false;
+    let modell = null, erg = null, iso = null, feld = null, vorlageId = '', geaendert = false;
     const opt = { baender: true, isolinien: true, netz: false, mass: 'aussen' };
     const ansicht = { s: 1, ox: 0, oy: 0, w: 0, h: 0 };
-    let markiert = -1, zug = null, kanteUnter = null, druck = null;
+    const verlauf = [], aufgeklappt = new Set();
+    let schonen = false;      // ein Link hat das eigene Modell abgelöst: im Speicher bleibt es, bis jemand etwas ändert
+    let markiert = null, griff = null, griffUnter = null, druck = null;
 
     const stoffe = () => {
       const m = new Map(D.BIBLIOTHEK.map(s => [s.id, s]));
-      for (const s of modell.eigeneStoffe) m.set(s.id, Object.assign({ eigen: true, gruppe: 'Eigene Materialien', quelle: 'eigener Wert', farbe: '#eadff0' }, s));
+      modell.eigeneStoffe.forEach((s, k) => m.set(s.id, Object.assign({ eigen: true, gruppe: 'Eigene Materialien', quelle: 'eigener Wert', farbe: EIGENE_FARBEN[k % EIGENE_FARBEN.length] }, s)));
       return m;
     };
     const bereichVon = id => modell.bereiche.find(b => b.id === id);
+    const vorlageVon = id => D.VORLAGEN.find(v => v.id === id);
+    function tonVon(id) {
+      const z = erg && erg.ok && erg.auswertung.find(q => q.id === id);
+      return !z || Math.abs(z.strom) < 1e-6 ? TON.ohne : z.strom > 0 ? TON.hinein : TON.hinaus;
+    }
+    const tonFarbe = id => { const [r, g, b] = tonVon(id)[0]; return `rgba(${r}, ${g}, ${b}, .45)`; };
 
     // ---------- Gerüst ----------
     const ui = {};
+    const knopf = (text, fn, attrs) => el('button', Object.assign({ type: 'button', onclick: fn }, attrs), text);
+    const klein = (text, titel, fn, attrs) => knopf(text, fn, Object.assign({ class: 'ws-klein', title: titel, 'aria-label': titel }, attrs));
+    const gruppiert = (liste, gruppe, eintrag) => Array.from(new Set(liste.map(gruppe)), g => el('optgroup', { label: g }, liste.filter(q => gruppe(q) === g).map(eintrag)));
     ui.vorlage = el('select', { 'aria-label': 'Vorlage', onchange: () => vorlageLaden(ui.vorlage.value) },
-      el('option', { value: '', text: 'Vorlage wählen …' }), D.VORLAGEN.map(v => el('option', { value: v.id, text: v.titel })));
+      el('option', { value: '', text: 'Vorlage wählen …' }), gruppiert(D.VORLAGEN, v => v.gruppe, v => el('option', { value: v.id, text: v.titel })));
+    ui.seite = el('a', { class: 'ws-link', target: '_blank', rel: 'noopener' }, 'Zur Kursseite');
+    ui.ursprung = knopf('Zurücksetzen', () => vorlageLaden(vorlageId), { title: 'Vorlage im Ausgangszustand laden' });
+    ui.zurueck = knopf('Rückgängig', rueckgaengig, { title: 'Letzte Änderung zurücknehmen (Strg+Z)', disabled: true });
     ui.meldung = el('span', { class: 'ws-meldung', 'aria-live': 'polite' });
-    ui.datei = el('input', { type: 'file', accept: '.json,application/json', onchange: jsonLaden });
-    ui.vorlagetext = el('div', { class: 'ws-vorlagetext' });
+    ui.datei = el('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: jsonLaden });
+    ui.text = el('span');
+    ui.vorlagetext = el('div', { class: 'ws-vorlagetext' }, ui.text, ' ', ui.seite);
     ui.legende = el('div', { class: 'ws-legende', 'aria-label': 'Farblegende Temperatur' });
     ui.bild = el('canvas', { class: 'ws-bild', role: 'img', 'aria-label': 'Wandschnitt mit Temperaturfeld' });
+    ui.detail = knopf('Detail', () => zeigen(detailKasten()), { title: 'Auf die wichtigste Stelle zoomen, zum Beispiel das Rohr' });
+    ui.fehler = el('div', { class: 'ws-fehler', 'aria-live': 'polite', hidden: true });
     ui.status = el('div', { class: 'ws-status', 'aria-live': 'off' });
-    ui.netz = el('input', { type: 'range', min: 5, max: 50, step: 5, 'aria-label': 'Netzweite', oninput: () => aendern(() => { modell.netz = +ui.netz.value; }) });
-    ui.netzWert = el('output');
+    ui.netz = el('select', { 'aria-label': 'Netzweite', onchange: () => aendern(() => { modell.netz = +ui.netz.value; }) });
     ui.grenze = el('input', { type: 'number', step: 'any', 'aria-label': 'Grenzlinie in °C', onchange: () => aendern(() => { const v = zahl(ui.grenze.value); modell.grenze = Number.isFinite(v) ? v : null; }) });
-    const schalter = (key, text) => el('label', {}, el('input', { type: 'checkbox', checked: opt[key], onchange: e => { opt[key] = e.target.checked; zeichnen(); } }), text);
-    ui.ergebnisse = el('div', { class: 'ws-ergebnisse' });
-    ui.rechtecke = el('tbody');
-    ui.bereiche = el('tbody');
-    ui.stoffe = el('tbody');
+    const schalter = (key, text) => el('label', {}, el('input', { type: 'checkbox', checked: opt[key], onchange: e => { opt[key] = e.target.checked; feld = null; zeichnen(); } }), text);
+    ui.hilfe = el('ul', { class: 'ws-hilfe', hidden: true }, [
+      'Kante ziehen: Alle Kanten auf derselben Linie wandern mit. Mit Alt bewegt sich nur die Kante dieser Fläche, mit Umschalt geht es in groben Schritten.',
+      'Kreis: an der Mitte ziehen verschiebt ihn, am Rand ziehen ändert den Durchmesser.',
+      'Klick ins Material setzt eine Sonde. Sonden lassen sich ziehen.',
+      'Freie Stelle ziehen verschiebt den Ausschnitt. Strg und Mausrad zoomt, auf dem Trackpad das Spreizen von zwei Fingern.',
+      'Ränder: Rot heißt, dort strömt in Summe Wärme in das Bauteil, Blau heißt hinaus. Schraffiert heißt adiabat, also Schnitt oder Symmetrie.',
+    ].map(t => el('li', { text: t })));
+    ui.ergebnisse = el('div', { class: 'ws-ergebnisse', role: 'tabpanel' });
+    ui.schnitt = el('select', { 'aria-label': 'Art des Schnitts', onchange: () => aendern(() => { if (ui.schnitt.value) modell.form = 'rotation'; else delete modell.form; }, true) },
+      el('option', { value: '', text: 'eben, je Meter Tiefe' }), el('option', { value: 'rotation', text: 'rotationssymmetrisch, x = Radius' }));
+    ui.flaechen = el('div', { class: 'ws-liste' });
+    ui.umgebungen = el('div', { class: 'ws-liste' });
+    ui.stoffe = el('div', { class: 'ws-liste' });
+    const karte = (titel, ...inhalt) => el('section', { class: 'ws-karte' }, el('div', { class: 'ws-kartentitel' }, titel), inhalt);
+    const text = t => el('div', { class: 'ws-text', text: t }), achtung = t => el('div', { class: 'ws-text ws-achtung', text: t });
+    const mm = v => `${String(ganz(v)).replace('.', ',').replace('-', '−')} mm`;
+    ui.aufbau = el('div', { class: 'ws-aufbau', role: 'tabpanel' },
+      karte('Flächen', el('label', { class: 'ws-feld' }, 'Schnitt', ui.schnitt), ui.flaechen,
+        el('div', { class: 'ws-knoepfe' }, knopf('+ Rechteck', () => flaecheNeu()), knopf('+ Kreis', () => flaecheNeu('kreis'))),
+        text('Maße in mm. Spätere Flächen überdecken frühere. Kreise wirken nur dort, wo schon ein Rechteck liegt. Kanten ins Leere sind adiabat. Die Materialwerte sind vorläufig und werden noch gegen die Normen geprüft.')),
+      karte('Umgebungen (Randbedingungen)', ui.umgebungen,
+        el('div', { class: 'ws-knoepfe' }, knopf('+ Umgebung', umgebungNeu)),
+        text('Eine Umgebung wirkt an allen Materialkanten, die ihre Fläche berühren. Die Rolle innen oder außen brauchen nur f_Rsi und ψ.')),
+      karte('Eigene Materialien', ui.stoffe, el('div', { class: 'ws-knoepfe' }, knopf('+ Eigenes Material', stoffNeu))));
+    const tafeln = [['ergebnisse', 'Ergebnisse'], ['aufbau', 'Aufbau ändern']];
+    ui.reiter = el('div', { class: 'ws-reiter', role: 'tablist' }, tafeln.map(([id, t]) => knopf(t, () => reiterWaehlen(id), { role: 'tab', 'data-tafel': id })));
 
     wurzel.textContent = '';
     wurzel.append(
       el('div', { class: 'ws-leiste' },
-        el('label', {}, 'Vorlage', ui.vorlage),
-        el('button', { type: 'button', onclick: () => leerLaden() }, 'Leeres Modell'),
-        el('button', { type: 'button', onclick: () => { einpassen(); zeichnen(); } }, 'Ansicht einpassen'),
-        el('button', { type: 'button', onclick: linkKopieren }, 'Link kopieren'),
-        el('button', { type: 'button', onclick: jsonSpeichern }, 'JSON speichern'),
-        el('label', { class: 'ws-datei' }, 'JSON laden', ui.datei),
-        ui.meldung),
-      ui.vorlagetext,
+        el('label', {}, 'Vorlage', ui.vorlage), ui.ursprung, ui.zurueck,
+        knopf('Leeres Modell', leerLaden), knopf('Link kopieren', linkKopieren), knopf('Datei speichern', jsonSpeichern, { title: 'Modell als JSON-Datei speichern' }),
+        knopf('Datei laden', () => ui.datei.click(), { title: 'Modell aus einer JSON-Datei laden' }), ui.datei),
       el('div', { class: 'ws-haupt' },
         el('div', { class: 'ws-bildspalte' },
-          el('div', { class: 'ws-bildrahmen' }, ui.legende, ui.bild),
-          ui.status,
+          el('div', { class: 'ws-bildrahmen' }, ui.legende,
+            el('div', { class: 'ws-leinwand' }, ui.bild, ui.hilfe, ui.meldung,
+              el('div', { class: 'ws-zoom' }, ui.detail, knopf('Alles', () => einpassen(), { title: 'Ganzes Modell zeigen' }),
+                klein('−', 'Verkleinern', () => zoomen(1 / 1.5)), klein('+', 'Vergrößern', () => zoomen(1.5))))),
+          ui.fehler,
+          el('div', { class: 'ws-statuszeile' }, ui.status,
+            knopf('Bedienung', ev => { ui.hilfe.hidden = !ui.hilfe.hidden; ev.target.setAttribute('aria-expanded', String(!ui.hilfe.hidden)); }, { class: 'ws-klein', 'aria-expanded': 'false' })),
           el('div', { class: 'ws-anzeige' },
             schalter('baender', 'Temperaturbänder'), schalter('isolinien', 'Isothermen'), schalter('netz', 'Netz'),
-            el('label', {}, 'Grenzlinie', ui.grenze, '°C'),
-            el('label', {}, 'Netzweite', ui.netz, ui.netzWert)),
-          el('div', { class: 'ws-text',  class: 'ws-hinweis', text: 'Kanten im Bild ziehen: alle Kanten auf derselben Linie wandern mit, mit gedrückter Alt-Taste nur die Kante dieses Rechtecks, mit Umschalt in 10-mm-Schritten. Ein Klick ins Material setzt eine Sonde.' })),
-        ui.ergebnisse),
-      el('section', { class: 'ws-abschnitt' },
-        el('div', { class: 'ws-abschnitt-titel', text: 'Rechtecke' }),
-        el('div', { class: 'ws-tabelle' }, el('table', { class: 'ws-t' },
-          el('thead', {}, el('tr', {}, ['Nr.', 'Art', 'Material oder Luftbereich', 'x von', 'x bis', 'y von', 'y bis', ''].map(t => el('th', { text: t })))),
-          ui.rechtecke)),
-        el('div', { class: 'ws-text',  class: 'ws-hinweis', text: 'Maße in mm. Spätere Rechtecke überdecken frühere. Materialkanten an einem Luftbereich bekommen dessen Konvektion, Kanten ins Leere sind adiabat (Schnittrand). Die Materialwerte sind vorläufig und werden noch gegen die Normen geprüft.' }),
-        el('div', { class: 'ws-knoepfe' },
-          el('button', { type: 'button', onclick: () => rechteckNeu('material') }, '+ Materialrechteck'),
-          el('button', { type: 'button', onclick: () => rechteckNeu('luft') }, '+ Luftrechteck'))),
-      el('section', { class: 'ws-abschnitt' },
-        el('div', { class: 'ws-abschnitt-titel', text: 'Luftbereiche (Randbedingungen)' }),
-        el('div', { class: 'ws-tabelle' }, el('table', { class: 'ws-t' },
-          el('thead', {}, el('tr', {}, ['Name', 'Rolle', 'Lufttemperatur (Ambient Temperature) °C', 'Wärmeübergang', 'h (Film Coefficient) W/(m²·K)', 'R = 1/h m²·K/W', 'h → ∞', ''].map(t => el('th', { text: t })))),
-          ui.bereiche)),
-        el('div', { class: 'ws-text',  class: 'ws-hinweis', text: 'Rolle innen und außen braucht f_Rsi und ψ. h → ∞ heißt: die Oberfläche nimmt die Lufttemperatur an (feste Temperatur wie Fall a in P1).' }),
-        el('div', { class: 'ws-knoepfe' }, el('button', { type: 'button', onclick: bereichNeu }, '+ Luftbereich'))),
-      el('section', { class: 'ws-abschnitt' },
-        el('div', { class: 'ws-abschnitt-titel', text: 'Eigene Materialien' }),
-        el('div', { class: 'ws-tabelle' }, el('table', { class: 'ws-t' },
-          el('thead', {}, el('tr', {}, ['Name', 'λ W/(m·K)', ''].map(t => el('th', { text: t })))),
-          ui.stoffe)),
-        el('div', { class: 'ws-knoepfe' }, el('button', { type: 'button', onclick: stoffNeu }, '+ Eigenes Material'))));
+            el('label', {}, 'Grenzlinie', ui.grenze, '°C'), el('label', {}, 'Netzweite', ui.netz))),
+        el('div', { class: 'ws-tafel' }, ui.vorlagetext, ui.reiter, ui.ergebnisse, ui.aufbau)));
+    function reiterWaehlen(id) {
+      for (const b of ui.reiter.children) b.setAttribute('aria-selected', String(b.dataset.tafel === id));
+      for (const [t] of tafeln) ui[t].hidden = t !== id;
+    }
+    reiterWaehlen('ergebnisse');
 
     // ---------- Modell ändern ----------
-    function aendern(fn, tabellenNeu) {
-      fn();
-      geaendert = true;
-      if (tabellenNeu) tabellen();
-      rechnenSpaeter();
+    // Ab der ersten Änderung gilt der Link in der Adresse nicht mehr, sonst lädt ein Neuladen ihn wieder
+    function linkVorbei() {
+      schonen = false;
+      if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     }
-    let geplant = false;
-    function rechnenSpaeter() {
+    // Stand vor einer Änderung für „Rückgängig“ merken, mit dem Ausschnitt
+    function merken(ausLink) {
+      if (!ausLink) linkVorbei();
+      verlauf.push(JSON.stringify({ modell, vorlageId, geaendert, ansicht }));
+      if (verlauf.length > 100) verlauf.shift();
+    }
+    function aendern(fn, listenNeu) {
+      merken();
+      fn();
+      nachAenderung(listenNeu);
+    }
+    function nachAenderung(listenNeu) {
+      geaendert = true;
+      rechnenSpaeter(listenNeu);
+    }
+    let geplant = false, listenFaellig = false;
+    function rechnenSpaeter(listenNeu) {
+      listenFaellig = listenFaellig || !!listenNeu;
       if (geplant) return;
       geplant = true;
       requestAnimationFrame(() => { geplant = false; rechnenJetzt(); });
     }
     function rechnenJetzt() {
-      erg = L.rechnen(modell, D.BIBLIOTHEK);
-      iso = null;
-      ui.netz.value = modell.netz;
-      ui.netzWert.textContent = modell.netz + ' mm';
-      if (document.activeElement !== ui.grenze) ui.grenze.value = modell.grenze === null ? '' : modell.grenze;
+      try { erg = L.rechnen(modell, D.BIBLIOTHEK); }
+      catch (e) { erg = { ok: false, fehler: ['Diese Anordnung lässt sich nicht rechnen. Verschieben Sie die letzte Fläche ein wenig oder nehmen Sie die Änderung zurück.'] }; }
+      iso = null; feld = null;
+      if (listenFaellig) { listenFaellig = false; listen(); } else werteNachfuehren();
+      kopfzeile();
       zeichnen();
       ergebnisse();
       speichernSpaeter();
+    }
+    function kopfzeile() {
+      const v = vorlageVon(vorlageId);
+      ui.vorlage.value = v ? vorlageId : '';
+      ui.ursprung.disabled = !v || !geaendert;              // nur sperren, nicht ausblenden: die Leiste darf beim Ziehen nicht umbrechen
+      ui.zurueck.disabled = !verlauf.length;
+      ui.vorlagetext.hidden = !v;
+      if (v) { ui.text.textContent = v.text; ui.seite.href = '../../' + v.seite; }
+      ui.detail.hidden = !detailKasten();
+      ui.netz.textContent = '';
+      for (const n of Array.from(new Set(NETZWEITEN.concat(modell.netz))).sort((a, b) => a - b)) ui.netz.append(el('option', { value: n, text: `${ganz(n)} mm`.replace('.', ',') }));
+      ui.netz.value = modell.netz;
+      if (document.activeElement !== ui.grenze) ui.grenze.value = modell.grenze === null ? '' : modell.grenze;
+      ui.schnitt.value = modell.form || '';
     }
     function setzen(m, id) {
       modell = D.normalisieren(m);
       vorlageId = id || '';
       geaendert = false;
-      ui.vorlage.value = vorlageId;
-      const v = D.VORLAGEN.find(x => x.id === vorlageId);
-      ui.vorlagetext.textContent = v ? v.text : '';
-      tabellen();
-      einpassen();
+      listenFaellig = true;
+      einpassen(ausschnitt(), true);
       rechnenJetzt();
     }
     function vorlageLaden(id) {
-      const v = D.VORLAGEN.find(x => x.id === id);
+      const v = vorlageVon(id);
       if (!v) return;
-      if (geaendert && !window.confirm('Das aktuelle Modell durch die Vorlage ersetzen? Ungespeicherte Änderungen gehen verloren.')) { ui.vorlage.value = vorlageId; return; }
+      merken();
       setzen(v.modell(), id);
     }
     function leerLaden() {
-      if (geaendert && !window.confirm('Ein leeres Modell beginnen? Ungespeicherte Änderungen gehen verloren.')) return;
+      merken();
       setzen({ netz: 20, grenze: null, rechtecke: [], sonden: [], eigeneStoffe: [], bereiche: [
         { id: 'aussen', name: 'Außenluft', rolle: 'aussen', T: -5, h: 25, vorlage: 'rse004' },
         { id: 'raum', name: 'Raum', rolle: 'innen', T: 20, h: 1 / 0.13, vorlage: 'rsi013' }] }, '');
+      reiterWaehlen('aufbau');
     }
-    function rechteckNeu(art) {
-      const b = huelle(), w = Math.max(50, Math.round((b.x1 - b.x0) / 5)), h = Math.max(50, Math.round((b.y1 - b.y0) / 5));
-      const x0 = Math.round((b.x0 + b.x1) / 2 - w / 2), y0 = Math.round((b.y0 + b.y1) / 2 - h / 2);
-      aendern(() => {
-        modell.rechtecke.push(art === 'luft'
-          ? { art, bereich: modell.bereiche[0] ? modell.bereiche[0].id : '', x0, x1: x0 + w, y0, y1: y0 + h }
-          : { art: 'material', stoff: 'ks1800', x0, x1: x0 + w, y0, y1: y0 + h });
-      }, true);
+    function rueckgaengig() {
+      if (!verlauf.length) return;
+      const s = JSON.parse(verlauf.pop()), breite = ansicht.w;
+      griff = griffUnter = druck = markiert = null;
+      linkVorbei();
+      modell = s.modell; vorlageId = s.vorlageId; geaendert = s.geaendert;
+      if (s.ansicht.w === breite) { Object.assign(ansicht, s.ansicht); ui.bild.style.height = ansicht.h + 'px'; } else einpassen(null, true);
+      listenFaellig = true;
+      rechnenJetzt();
     }
-    function bereichNeu() {
-      let n = modell.bereiche.length + 1;
-      while (bereichVon('b' + n)) n++;
-      aendern(() => modell.bereiche.push({ id: 'b' + n, name: 'Bereich ' + n, rolle: 'sonstige', T: 20, h: 1 / 0.13, vorlage: 'rsi013', unendlich: false }), true);
+    document.addEventListener('keydown', ev => {
+      if ((ev.ctrlKey || ev.metaKey) && !ev.shiftKey && ev.key.toLowerCase() === 'z' && !/^(text|number)$/.test(ev.target.type || '')) { ev.preventDefault(); rueckgaengig(); }
+    });
+    function flaecheNeu(form) {
+      const b = sichtbar(), g = Math.max(1, Math.round(Math.min(b.x1 - b.x0, b.y1 - b.y0) / 5)), x = Math.round((b.x0 + b.x1) / 2), y = Math.round((b.y0 + b.y1) / 2);
+      const inhalt = { art: 'material', stoff: form ? 'stahl' : 'ks1800' };
+      aendern(() => modell.rechtecke.push(form ? Object.assign({ form }, inhalt, { x, y, d: g }) : Object.assign(inhalt, { x0: x - g, x1: x + g, y0: y - g, y1: y + g })), true);
+    }
+    const freieId = (liste, vorsilbe) => { let n = liste.length + 1; while (liste.some(q => q.id === vorsilbe + n)) n++; return n; };
+    function umgebungNeu() {
+      const n = freieId(modell.bereiche, 'b');
+      aendern(() => modell.bereiche.push({ id: 'b' + n, name: 'Umgebung ' + n, rolle: 'sonstige', T: 20, h: 8, vorlage: 'frei', unendlich: false }), true);
     }
     function stoffNeu() {
-      let n = modell.eigeneStoffe.length + 1;
-      while (modell.eigeneStoffe.some(s => s.id === 'eigen' + n)) n++;
+      const n = freieId(modell.eigeneStoffe, 'eigen');
       aendern(() => modell.eigeneStoffe.push({ id: 'eigen' + n, name: 'Eigenes Material ' + n, lambda: 1 }), true);
     }
 
-    // ---------- Tabellen ----------
-    function tabellen() { tabelleRechtecke(); tabelleBereiche(); tabelleStoffe(); }
-
-    function stoffAuswahl(r) {
-      const gruppen = new Map();
-      for (const s of stoffe().values()) {
-        if (!gruppen.has(s.gruppe)) gruppen.set(s.gruppe, []);
-        gruppen.get(s.gruppe).push(s);
+    // ---------- Listen im Reiter „Aufbau ändern“ ----------
+    const listen = () => neuAufbauen(() => { listeFlaechen(); listeUmgebungen(); listeStoffe(); });
+    // Nach dem Neuaufbau bekommt dasselbe Bedienelement den Fokus zurück (Schlüssel data-fokus), damit die Tabulatortaste weiterführt.
+    // Eine angefangene Eingabe (offen) bleibt stehen; ohne sie zu schließen, übernähme der Browser sie beim Entfernen des Feldes.
+    function neuAufbauen(fn) {
+      const a = document.activeElement, key = a && wurzel.contains(a) ? a.dataset.fokus : null, eingabe = a && a.offen ? a.value : null;
+      if (a) a.offen = false;
+      fn();
+      const neu = key && wurzel.querySelector(`[data-fokus="${key}"]`);
+      if (!neu) return;
+      if (neu !== a) {
+        neu.focus({ preventScroll: true });
+        if (eingabe !== null) neu.value = eingabe; else if (neu.select) neu.select();
       }
-      const sel = el('select', { 'aria-label': 'Material' },
-        Array.from(gruppen, ([g, liste]) => el('optgroup', { label: g }, liste.map(s => el('option', { value: s.id, text: `${s.name} (λ ${de(s.lambda, s.lambda < 0.1 ? 3 : 2)})` })))));
-      sel.value = r.stoff;
-      const s = stoffe().get(r.stoff);
-      sel.title = s ? `λ = ${de(s.lambda, 3)} W/(m·K), Quelle: ${s.quelle}` : '';
-      sel.addEventListener('change', () => aendern(() => { r.stoff = sel.value; }, true));
+      neu.offen = eingabe !== null;
+    }
+    // Eingabefeld: übernimmt beim Verlassen oder mit der Eingabetaste, bis dahin ist die Eingabe offen
+    function eingabefeld(key, attrs, uebernehmen) {
+      const inp = el('input', Object.assign({ 'data-fokus': key }, attrs)), fertig = () => { if (inp.offen) { inp.offen = false; uebernehmen(); } };
+      inp.addEventListener('input', () => { inp.offen = true; });
+      inp.addEventListener('change', fertig);
+      inp.addEventListener('blur', fertig);
+      return inp;
+    }
+    // Zahlenfeld: lesen liefert den Wert aus dem Modell, schreiben setzt ihn (leer: auch null); die Liste wird dabei nicht neu aufgebaut
+    function zahlenfeld(key, lesen, schreiben, { leer, listenNeu, ...attrs }) {
+      const inp = eingabefeld(key, Object.assign({ type: 'number', step: 'any' }, attrs), () => {
+        const v = zahl(inp.value);
+        const erlaubt = Number.isFinite(v) ? !(inp.min !== '' && v < +inp.min) && !(inp.max !== '' && v > +inp.max) : leer;
+        if (!erlaubt || v === lesen()) inp.nachfuehren();
+        else aendern(() => schreiben(Number.isFinite(v) ? v : null), listenNeu);
+      });
+      inp.nachfuehren = () => {
+        if (inp.offen) return;
+        const v = lesen(), vorher = inp.value;
+        inp.value = v === null || v === undefined ? '' : stellen4(v);
+        if (inp.value !== vorher && inp === document.activeElement) inp.select();      // sonst hängt sich die nächste Eingabe hinten an
+      };
+      inp.nachfuehren();
+      return inp;
+    }
+    function werteNachfuehren() {
+      for (const inp of ui.aufbau.querySelectorAll('input[type="number"]')) inp.nachfuehren();
+      for (const f of ui.aufbau.querySelectorAll('[data-umgebung]')) f.style.background = tonFarbe(f.dataset.umgebung);
+    }
+    const beschriftet = (t, ...teile) => el('label', { class: 'ws-feld' }, t, teile);
+    function textfeld(key, objekt, label) {
+      const inp = eingabefeld(key, { type: 'text', value: objekt.name, 'aria-label': label }, () => {
+        const name = inp.value.trim();
+        if (name && name !== objekt.name) aendern(() => { objekt.name = name; }, true); else inp.value = objekt.name;
+      });
+      return inp;
+    }
+    function auswahl(key, label, optionen, wert, schreiben) {
+      const sel = el('select', { 'data-fokus': key, 'aria-label': label }, optionen);
+      sel.value = wert;
+      sel.addEventListener('change', () => aendern(() => schreiben(sel.value), true));
       return sel;
     }
-    function bereichAuswahl(r) {
-      const sel = el('select', { 'aria-label': 'Luftbereich' }, modell.bereiche.map(b => el('option', { value: b.id, text: b.name })));
-      sel.value = r.bereich;
-      sel.addEventListener('change', () => aendern(() => { r.bereich = sel.value; }));
-      return sel;
-    }
-    function tabelleRechtecke() {
-      ui.rechtecke.textContent = '';
-      modell.rechtecke.forEach((r, k) => {
-        const art = el('select', { 'aria-label': `Rechteck ${k + 1}: Art` },
-          el('option', { value: 'material', text: 'Material' }), el('option', { value: 'luft', text: 'Luftbereich' }));
-        art.value = r.art;
-        art.addEventListener('change', () => aendern(() => {
-          if (art.value === 'luft') { r.art = 'luft'; delete r.stoff; r.bereich = modell.bereiche[0] ? modell.bereiche[0].id : ''; }
-          else { r.art = 'material'; delete r.bereich; r.stoff = 'ks1800'; }
-        }, true));
-        const koord = ['x0', 'x1', 'y0', 'y1'].map(f => {
-          const inp = el('input', { type: 'number', step: 'any', value: ganz(r[f]), 'data-k': k, 'data-f': f, 'aria-label': `Rechteck ${k + 1}: ${f}` });
-          inp.addEventListener('change', () => aendern(() => {
-            const v = zahl(inp.value);
-            if (Number.isFinite(v)) r[f] = v;
-            if (r.x0 > r.x1) [r.x0, r.x1] = [r.x1, r.x0];
-            if (r.y0 > r.y1) [r.y0, r.y1] = [r.y1, r.y0];
-          }, true));
-          return el('td', {}, inp);
+    const entfernen = (titel, benutzt, fn) => (benutzt ? el('small', { text: 'in Benutzung' }) : klein('✕', titel, () => aendern(fn, true)));
+    const zeile = (kopf, ...rest) => el('div', { class: 'ws-zeile' }, el('div', { class: 'ws-zeilenkopf' }, kopf), rest);
+
+    function listeFlaechen() {
+      ui.flaechen.textContent = '';
+      const st = stoffe(), liste = modell.rechtecke;
+      const material = gruppiert(Array.from(st.values()).sort((a, b) => !!b.eigen - !!a.eigen), s => s.gruppe, s => el('option', { value: 's:' + s.id, text: `${s.name} (λ ${lam(s.lambda)})` }));
+      const tauschen = (a, b) => { if (b >= 0 && b < liste.length) [liste[a], liste[b]] = [liste[b], liste[a]]; };
+      liste.forEach((r, k) => {
+        const luft = r.art === 'luft', kreis = istKreis(r), s = st.get(r.stoff), nr = `Fläche ${k + 1}`;
+        const was = auswahl(`f${k}`, nr + ': Umgebung oder Material', [
+          el('optgroup', { label: 'Umgebungen' }, modell.bereiche.map(b => el('option', { value: 'b:' + b.id, text: b.name }))), material.map(g => g.cloneNode(true))],
+        luft ? 'b:' + r.bereich : 's:' + r.stoff, v => {
+          if (v[0] === 'b') { r.art = 'luft'; r.bereich = v.slice(2); delete r.stoff; delete r.quelle; } else { r.art = 'material'; r.stoff = v.slice(2); delete r.bereich; }
         });
-        const knopf = (text, titel, fn) => el('button', { type: 'button', class: 'ws-klein', title: titel, 'aria-label': titel, onclick: fn }, text);
-        const tr = el('tr', { class: k === markiert ? 'ws-markiert' : null },
-          el('td', { class: 'ws-nr', text: k + 1 }), el('td', {}, art),
-          el('td', {}, r.art === 'luft' ? bereichAuswahl(r) : stoffAuswahl(r)),
-          koord,
-          el('td', {},
-            knopf('↑', `Rechteck ${k + 1} nach vorn (wird früher gezeichnet)`, () => aendern(() => tauschen(k, k - 1), true)),
-            knopf('↓', `Rechteck ${k + 1} nach hinten (überdeckt mehr)`, () => aendern(() => tauschen(k, k + 1), true)),
-            knopf('✕', `Rechteck ${k + 1} löschen`, () => aendern(() => modell.rechtecke.splice(k, 1), true))));
-        tr.addEventListener('mouseenter', () => { markiert = k; zeichnen(); });
-        tr.addEventListener('mouseleave', () => { markiert = -1; zeichnen(); });
-        ui.rechtecke.append(tr);
+        if (s && !luft) was.title = `λ = ${lam(s.lambda)} W/(m·K), Quelle: ${s.quelle}`;
+        // Läge „von“ hinter „bis“, wandert das andere Ende mit und die Breite bleibt: so lassen sich beide der Reihe nach eintippen
+        const mass = (feldname, t) => zahlenfeld(`f${k}-${feldname}`, () => r[feldname], v => {
+          const von = feldname[0] + '0', bis = feldname[0] + '1', breite = r[bis] - r[von];
+          r[feldname] = v;
+          if (!kreis && r[von] >= r[bis]) r[feldname === von ? bis : von] = ganz(feldname === von ? v + breite : v - breite);
+        }, { 'aria-label': `${nr}: ${t}`, min: feldname === 'd' ? 0 : null });
+        const quelleKey = `f${k}-quelle`, quelleZeigen = r.quelle || aufgeklappt.has(r);
+        const z = zeile([
+          el('span', { class: 'ws-nr', text: k + 1 }),
+          el('span', { class: 'ws-farbe' + (kreis ? ' ws-rund' : ''), 'data-umgebung': luft ? r.bereich : null, style: `background: ${luft ? tonFarbe(r.bereich) : s ? s.farbe : '#dddddd'}` }), was,
+          el('span', { class: 'ws-zeilenknoepfe' }, klein('⌖', nr + ' heranzoomen', () => { const q = kasten(r), rand = 0.15 * Math.max(q.x1 - q.x0, q.y1 - q.y0); zeigen({ x0: q.x0 - rand, x1: q.x1 + rand, y0: q.y0 - rand, y1: q.y1 + rand }); }),
+            klein('↑', nr + ' früher zeichnen', () => aendern(() => tauschen(k, k - 1), true), { disabled: !k }),
+            klein('↓', nr + ' später zeichnen (überdeckt mehr)', () => aendern(() => tauschen(k, k + 1), true), { disabled: k === liste.length - 1 }),
+            klein('✕', nr + ' löschen', () => aendern(() => liste.splice(k, 1), true)))],
+        el('div', { class: 'ws-felder' },
+          kreis ? [beschriftet('Mitte x', mass('x', 'x der Mitte')), beschriftet('y', mass('y', 'y der Mitte')), beschriftet('Ø', mass('d', 'Durchmesser'))]
+            : [el('span', { class: 'ws-feld' }, 'x', mass('x0', 'x von'), 'bis', mass('x1', 'x bis')), el('span', { class: 'ws-feld' }, 'y', mass('y0', 'y von'), 'bis', mass('y1', 'y bis'))],
+          luft ? null : quelleZeigen
+            ? beschriftet('Wärmequelle', zahlenfeld(quelleKey, () => r.quelle || null, v => { if (v) r.quelle = v; else delete r.quelle; }, { leer: true, 'aria-label': nr + ': Wärmequelle in W/m³', title: 'In Mechanical: Internal Heat Generation' }), 'W/m³')
+            : klein('+ Quelle', nr + ': Wärmequelle in W/m³ eingeben', () => { aufgeklappt.add(r); listen(); wurzel.querySelector(`[data-fokus="${quelleKey}"]`).focus(); })));
+        z.addEventListener('mouseenter', () => { markiert = r; zeichnen(); });
+        z.addEventListener('mouseleave', () => { markiert = null; zeichnen(); });
+        ui.flaechen.append(z);
+      });
+      if (!liste.length) ui.flaechen.append(text('Noch keine Fläche. Beginnen Sie mit einem Rechteck und legen Sie daneben ein zweites, dessen Füllung eine Umgebung ist.'));
+    }
+
+    function listeUmgebungen() {
+      ui.umgebungen.textContent = '';
+      const benutzt = new Set(modell.rechtecke.filter(r => r.art === 'luft').map(r => r.bereich));
+      modell.bereiche.forEach((b, k) => {
+        const norm = D.NORMWERTE.find(n => n.id === b.vorlage);
+        const rand = auswahl(`u${k}-rand`, `${b.name}: Randbedingung`, [
+          el('option', { value: 'frei', text: 'α eingeben' }), D.NORMWERTE.map(n => el('option', { value: n.id, text: n.name, title: n.quelle })),
+          el('option', { value: 'fest', text: 'feste Temperatur (α → ∞)' })],
+        b.unendlich ? 'fest' : norm ? b.vorlage : 'frei', v => {
+          b.unendlich = v === 'fest';
+          b.vorlage = b.unendlich ? 'frei' : v;
+          const n = D.NORMWERTE.find(q => q.id === v);
+          if (n) b.h = 1 / n.R;
+          if (b.unendlich) { delete b.eps; delete b.Ts; delete b.q; }
+        });
+        const mehr = art => !b.unendlich && (b[art] || aufgeklappt.has(b.id + art));
+        const dazu = (art, t, titel) => klein(t, titel, () => { aufgeklappt.add(b.id + art); listen(); wurzel.querySelector(`[data-fokus="u${k}-${art}"]`).focus(); });
+        const setzenOderWeg = art => v => { if (v) b[art] = v; else delete b[art]; };
+        ui.umgebungen.append(zeile([
+          el('span', { class: 'ws-farbe', 'data-umgebung': b.id, style: `background: ${tonFarbe(b.id)}` }), textfeld(`u${k}-name`, b, 'Name der Umgebung'),
+          beschriftet('Rolle', auswahl(`u${k}-rolle`, `${b.name}: Rolle`, ROLLEN.map(([v, t]) => el('option', { value: v, text: t })), b.rolle, v => { b.rolle = v; })),
+          el('span', { class: 'ws-zeilenknoepfe' }, entfernen(`Umgebung ${b.name} löschen`, benutzt.has(b.id), () => modell.bereiche.splice(k, 1)))],
+        el('div', { class: 'ws-felder' },
+          beschriftet('T', zahlenfeld(`u${k}-T`, () => b.T, v => { b.T = v; }, { 'aria-label': `${b.name}: Temperatur in °C`, title: 'In Mechanical: Ambient Temperature' }), '°C'), rand,
+          b.unendlich ? null : beschriftet('α', zahlenfeld(`u${k}-h`, () => b.h, v => { b.h = v; }, { min: 0, disabled: !!norm, 'aria-label': `${b.name}: Wärmeübergangskoeffizient α`, title: 'In Mechanical: Film Coefficient' }), 'W/(m²·K)')),
+        mehr('eps') ? el('div', { class: 'ws-felder' },
+          beschriftet('Strahlung: ε', zahlenfeld(`u${k}-eps`, () => b.eps || null, setzenOderWeg('eps'), { min: 0, max: 1, leer: true, 'aria-label': `${b.name}: Emissionsgrad ε der Oberfläche`, title: 'In Mechanical: Radiation, Emissivity' })),
+          beschriftet('zu Flächen mit', zahlenfeld(`u${k}-Ts`, () => (Number.isFinite(b.Ts) ? b.Ts : b.T), v => { if (v === null || v === b.T) delete b.Ts; else b.Ts = v; }, { leer: true, 'aria-label': `${b.name}: Temperatur der umgebenden Flächen` }), '°C')) : null,
+        mehr('eps') && norm ? el('div', { class: 'ws-text ws-achtung', text: `${norm.name.replace(/^.*(R_s[ie]).*$/, '$1')} enthält die Strahlung schon. Mit ε zählt sie doppelt: lieber „α eingeben“ wählen.` }) : null,
+        mehr('q') ? el('div', { class: 'ws-felder' },
+          beschriftet('Wärmestromdichte', zahlenfeld(`u${k}-q`, () => b.q || null, setzenOderWeg('q'), { leer: true, 'aria-label': `${b.name}: Wärmestromdichte in das Bauteil`, title: 'In Mechanical: Heat Flux' }), 'W/m² in das Bauteil')) : null,
+        b.unendlich || (mehr('eps') && mehr('q')) ? null : el('div', { class: 'ws-felder' },
+          mehr('eps') ? null : dazu('eps', '+ Strahlung', `${b.name}: Strahlung zur Umgebung dazunehmen`),
+          mehr('q') ? null : dazu('q', '+ Wärmestromdichte', `${b.name}: Wärmestromdichte dazunehmen, zum Beispiel Sonne`))));
       });
     }
-    function tauschen(a, b) {
-      const r = modell.rechtecke;
-      if (b < 0 || b >= r.length) return;
-      [r[a], r[b]] = [r[b], r[a]];
-    }
-    function tabelleBereiche() {
-      ui.bereiche.textContent = '';
-      const benutzt = new Set(modell.rechtecke.filter(r => r.art === 'luft').map(r => r.bereich));
-      for (const b of modell.bereiche) {
-        const name = el('input', { type: 'text', value: b.name, 'aria-label': 'Name des Luftbereichs', size: 12 });
-        name.addEventListener('change', () => aendern(() => { b.name = name.value.trim() || b.name; }, true));
-        const rolle = el('select', { 'aria-label': 'Rolle' }, ROLLEN.map(([v, t]) => el('option', { value: v, text: t })));
-        rolle.value = b.rolle;
-        rolle.addEventListener('change', () => aendern(() => { b.rolle = rolle.value; }));
-        const T = el('input', { type: 'number', step: 'any', value: b.T, 'aria-label': 'Lufttemperatur in °C' });
-        T.addEventListener('change', () => aendern(() => { const v = zahl(T.value); if (Number.isFinite(v)) b.T = v; }));
-        const vorlage = el('select', { 'aria-label': 'Wärmeübergang' },
-          D.NORMWERTE.map(n => el('option', { value: n.id, text: n.name, title: n.quelle })), el('option', { value: 'frei', text: 'eigener Wert' }));
-        vorlage.value = D.NORMWERTE.some(n => n.id === b.vorlage) ? b.vorlage : 'frei';
-        vorlage.addEventListener('change', () => aendern(() => {
-          b.vorlage = vorlage.value;
-          const n = D.NORMWERTE.find(x => x.id === b.vorlage);
-          if (n) b.h = 1 / n.R;
-        }, true));
-        const h = el('input', { type: 'number', step: 'any', min: 0, value: ganz(b.h), disabled: b.vorlage !== 'frei' || b.unendlich, 'aria-label': 'h in W/(m²·K)' });
-        h.addEventListener('change', () => aendern(() => { const v = zahl(h.value); if (v > 0) b.h = v; }, true));
-        const unendlich = el('input', { type: 'checkbox', checked: b.unendlich, 'aria-label': 'h unendlich' });
-        unendlich.addEventListener('change', () => aendern(() => { b.unendlich = unendlich.checked; }, true));
-        const loeschen = benutzt.has(b.id) ? el('small', { text: 'in Benutzung' })
-          : el('button', { type: 'button', class: 'ws-klein', 'aria-label': `Luftbereich ${b.name} löschen`, onclick: () => aendern(() => modell.bereiche.splice(modell.bereiche.indexOf(b), 1), true) }, '✕');
-        ui.bereiche.append(el('tr', {},
-          el('td', {}, name), el('td', {}, rolle), el('td', {}, T), el('td', {}, vorlage), el('td', {}, h),
-          el('td', { text: b.unendlich ? '0' : de(1 / b.h, 3) }), el('td', {}, unendlich), el('td', {}, loeschen)));
-      }
-    }
-    function tabelleStoffe() {
+
+    function listeStoffe() {
       ui.stoffe.textContent = '';
       const benutzt = new Set(modell.rechtecke.filter(r => r.art !== 'luft').map(r => r.stoff));
-      if (!modell.eigeneStoffe.length) ui.stoffe.append(el('tr', {}, el('td', { colspan: 3, text: 'Noch keine eigenen Materialien.' })));
-      for (const s of modell.eigeneStoffe) {
-        const name = el('input', { type: 'text', value: s.name, size: 24, 'aria-label': 'Name des Materials' });
-        name.addEventListener('change', () => aendern(() => { s.name = name.value.trim() || s.name; }, true));
-        const lam = el('input', { type: 'number', step: 'any', min: 0, value: s.lambda, 'aria-label': 'λ in W/(m·K)' });
-        lam.addEventListener('change', () => aendern(() => { const v = zahl(lam.value); if (v > 0) s.lambda = v; }, true));
-        const loeschen = benutzt.has(s.id) ? el('small', { text: 'in Benutzung' })
-          : el('button', { type: 'button', class: 'ws-klein', 'aria-label': `${s.name} löschen`, onclick: () => aendern(() => modell.eigeneStoffe.splice(modell.eigeneStoffe.indexOf(s), 1), true) }, '✕');
-        ui.stoffe.append(el('tr', {}, el('td', {}, name), el('td', {}, lam), el('td', {}, loeschen)));
-      }
-    }
-    // Während des Ziehens nur die Zahlen in der Rechtecktabelle nachführen
-    function koordinatenNachfuehren() {
-      for (const inp of ui.rechtecke.querySelectorAll('input[data-f]')) {
-        const r = modell.rechtecke[+inp.dataset.k];
-        if (r) inp.value = ganz(r[inp.dataset.f]);
-      }
+      modell.eigeneStoffe.forEach((s, k) => ui.stoffe.append(zeile([
+        textfeld(`s${k}-name`, s, 'Name des Materials'),
+        beschriftet('λ', zahlenfeld(`s${k}-l`, () => s.lambda, v => { if (v > 0) s.lambda = v; }, { listenNeu: true, min: 0, 'aria-label': `${s.name}: Wärmeleitfähigkeit λ` }), 'W/(m·K)'),
+        el('span', { class: 'ws-zeilenknoepfe' }, entfernen(`${s.name} löschen`, benutzt.has(s.id), () => modell.eigeneStoffe.splice(k, 1)))])));
+      if (!modell.eigeneStoffe.length) ui.stoffe.append(text('Noch keine. Die Auswahl oben enthält die üblichen Baustoffe.'));
     }
 
     // ---------- Ansicht ----------
     function huelle() {
-      const r = modell.rechtecke;
-      if (!r.length) return { x0: 0, x1: 1000, y0: 0, y1: 1000 };
-      return { x0: Math.min(...r.map(q => q.x0)), x1: Math.max(...r.map(q => q.x1)), y0: Math.min(...r.map(q => q.y0)), y1: Math.max(...r.map(q => q.y1)) };
+      const r = modell.rechtecke.filter(q => !istKreis(q)), k = (r.length ? r : modell.rechtecke).map(kasten);
+      if (!k.length) return { x0: 0, x1: 1000, y0: 0, y1: 1000 };
+      return { x0: Math.min(...k.map(q => q.x0)), x1: Math.max(...k.map(q => q.x1)), y0: Math.min(...k.map(q => q.y0)), y1: Math.max(...k.map(q => q.y1)) };
     }
-    function einpassen() {
-      const b = huelle(), bw = Math.max(1, b.x1 - b.x0), bh = Math.max(1, b.y1 - b.y0);
-      const w = Math.max(240, ui.bild.clientWidth || 600);
-      const hoechstens = Math.max(320, Math.min(760, (window.innerHeight || 900) * 0.78));
-      const h = Math.round(Math.min(Math.max(w * bh / bw, 320), hoechstens));
+    // Startansicht einer Vorlage, wenn sie nicht das ganze Modell zeigt
+    function ausschnitt() {
+      const v = vorlageVon(vorlageId);
+      if (!v || !v.ausschnitt) return null;
+      const [x0, x1, y0, y1] = v.ausschnitt;
+      return { x0, x1, y0, y1 };
+    }
+    // Wichtigste Stelle für „Detail“: alle Kreise mit Rand, sonst die Startansicht
+    function detailKasten() {
+      const k = modell.rechtecke.filter(istKreis).map(kasten);
+      if (!k.length) return ausschnitt();
+      const x0 = Math.min(...k.map(q => q.x0)), x1 = Math.max(...k.map(q => q.x1)), y0 = Math.min(...k.map(q => q.y0)), y1 = Math.max(...k.map(q => q.y1));
+      const rand = 0.4 * Math.max(x1 - x0, y1 - y0);
+      return { x0: x0 - rand, x1: x1 + rand, y0: y0 - rand, y1: y1 + rand };
+    }
+    const sichtbar = () => ({ x0: invX(0), x1: invX(ansicht.w), y0: invY(ansicht.h), y1: invY(0) });
+    function zeigen(b, still) {
+      const rand = 22, bw = Math.max(1, b.x1 - b.x0), bh = Math.max(1, b.y1 - b.y0);
+      ansicht.s = Math.min((ansicht.w - 2 * rand) / bw, (ansicht.h - 2 * rand) / bh);
+      ansicht.ox = (ansicht.w - ansicht.s * bw) / 2 - ansicht.s * b.x0;
+      ansicht.oy = (ansicht.h + ansicht.s * bh) / 2 + ansicht.s * b.y0;
+      feld = null;
+      if (!still) zeichnen();
+    }
+    // Bildhöhe nach dem Seitenverhältnis, aber so, dass das Bild mit der Anzeigeleiste darunter ohne Scrollen in das Fenster passt
+    function einpassen(kastenNeu, still) {
+      const b = kastenNeu || huelle();
+      const w = Math.max(240, ui.bild.clientWidth || 600), oben = ui.bild.closest('.ws-haupt').getBoundingClientRect().top + window.scrollY;
+      const hoechstens = Math.max(380, Math.min(760, (window.innerHeight || 900) - oben - 78));
+      const h = Math.round(Math.min(Math.max(w * Math.max(1, b.y1 - b.y0) / Math.max(1, b.x1 - b.x0), 320), hoechstens));
       ui.bild.style.height = h + 'px';
-      const rand = 22;
       ansicht.w = w; ansicht.h = h;
-      ansicht.s = Math.min((w - 2 * rand) / bw, (h - 2 * rand) / bh);
-      ansicht.ox = (w - ansicht.s * bw) / 2 - ansicht.s * b.x0;
-      ansicht.oy = (h + ansicht.s * bh) / 2 + ansicht.s * b.y0;
+      zeigen(b, still);
+    }
+    function zoomen(f, px = ansicht.w / 2, py = ansicht.h / 2) {
+      const x = invX(px), y = invY(py);
+      ansicht.s = Math.min(400, Math.max(0.01, ansicht.s * f));
+      ansicht.ox = px - x * ansicht.s; ansicht.oy = py + y * ansicht.s;
+      feld = null;
+      zeichnen();
     }
     const X = x => ansicht.ox + x * ansicht.s, Y = y => ansicht.oy - y * ansicht.s;
     const invX = px => (px - ansicht.ox) / ansicht.s, invY = py => (ansicht.oy - py) / ansicht.s;
     const farbeVar = (name, ersatz) => getComputedStyle(wurzel).getPropertyValue(name).trim() || ersatz;
 
+    // Nachkommastellen, mit denen sich die neun Stufen der Legende unterscheiden
+    const stufenStellen = () => Math.max(1, Math.min(4, Math.ceil(-Math.log10((erg.tMax - erg.tMin) / 9 || 1))));
     function bandVon(T) {
       if (!(erg.tMax > erg.tMin)) return 4;
-      return Math.max(0, Math.min(8, Math.floor((T - erg.tMin) / (erg.tMax - erg.tMin) * 9)));
+      return Math.max(0, Math.min(8, Math.floor((T - erg.tMin) / (erg.tMax - erg.tMin) * 9 + 1e-6)));      // Zugabe gegen Rundungsrauschen auf der Bandgrenze
     }
 
-    // Feld in Bildschirmauflösung: jede Pixelmitte bilinear aus den Knoten, Farbe nach Band oder Material
+    // Feld in Bildschirmauflösung: jede Pixelmitte aus den Knoten, Farbe nach Band oder Material, Umgebungen getönt
     function feldBild() {
       const w = Math.round(ansicht.w), h = Math.round(ansicht.h);
       const c = document.createElement('canvas');
       c.width = w; c.height = h;
       const g = c.getContext('2d'), img = g.createImageData(w, h), px = img.data;
-      const { xs, ys, NX, EX, art, T, stoffDer, stoffListe } = erg;
+      const { xs, ys, NX, EX, art, T, stoffDer, bereichDer } = erg;
       const ci = new Int32Array(w), cf = new Float64Array(w);
       for (let p = 0; p < w; p++) {
         const x = invX(p + 0.5), i = L.zelleBei(xs, x);
         ci[p] = i;
         cf[p] = i < 0 ? 0 : (x - xs[i]) / (xs[i + 1] - xs[i]);
       }
-      const farben = stoffListe.map(s => {
-        const f = (s.farbe || '#dddddd').replace('#', '');
-        return [parseInt(f.slice(0, 2), 16), parseInt(f.slice(2, 4), 16), parseInt(f.slice(4, 6), 16)];
+      const st = stoffe(), farben = erg.stoffListe.map(s => {
+        const f = ((st.get(s.id) || s).farbe || '#dddddd').replace('#', '');
+        return [parseInt(f.slice(0, 2), 16), parseInt(f.slice(2, 4), 16), parseInt(f.slice(4, 6), 16), 255];
       });
+      const toene = erg.bereiche.map(b => tonVon(b.id)[0]);
+      const setzen = (o, f) => { px[o] = f[0]; px[o + 1] = f[1]; px[o + 2] = f[2]; px[o + 3] = f.length > 3 ? f[3] : 255; };
       for (let q = 0; q < h; q++) {
         const y = invY(q + 0.5), j = L.zelleBei(ys, y);
         if (j < 0) continue;
         const fy = (y - ys[j]) / (ys[j + 1] - ys[j]);
         for (let p = 0; p < w; p++) {
-          const i = ci[p];
-          if (i < 0 || art[i + j * EX] !== 1) continue;
-          let rgb;
-          if (opt.baender) {
+          const i = ci[p], z = i < 0 ? 0 : art[i + j * EX];
+          if (z === 1) {
             const k = i + j * NX, fx = cf[p];
-            const t = (1 - fy) * ((1 - fx) * T[k] + fx * T[k + 1]) + fy * ((1 - fx) * T[k + NX] + fx * T[k + NX + 1]);
-            rgb = BAENDER[bandVon(t)];
-          } else rgb = farben[stoffDer[i + j * EX]];
-          const o = 4 * (q * w + p);
-          px[o] = rgb[0]; px[o + 1] = rgb[1]; px[o + 2] = rgb[2]; px[o + 3] = 255;
+            setzen(4 * (q * w + p), opt.baender ? BAENDER[bandVon((1 - fy) * ((1 - fx) * T[k] + fx * T[k + 1]) + fy * ((1 - fx) * T[k + NX] + fx * T[k + NX + 1]))] : farben[stoffDer[i + j * EX]]);
+          } else if (z === 2) setzen(4 * (q * w + p), toene[bereichDer[i + j * EX]]);
+        }
+      }
+      // Von Kreisen geschnittene Zellen dreiecksweise
+      for (const teile of erg.stuecke.values()) for (const st of teile) if (st.art) for (const [a, b, d] of st.dreiecke) {
+        const ax = X(erg.X[a]), ay = Y(erg.Y[a]), bx = X(erg.X[b]) - ax, by = Y(erg.Y[b]) - ay, dx = X(erg.X[d]) - ax, dy = Y(erg.Y[d]) - ay, D = bx * dy - dx * by;
+        if (!D) continue;
+        const p0 = Math.max(0, Math.ceil(ax + Math.min(0, bx, dx) - 0.5)), p1 = Math.min(w - 1, Math.floor(ax + Math.max(0, bx, dx) - 0.5));
+        const q0 = Math.max(0, Math.ceil(ay + Math.min(0, by, dy) - 0.5)), q1 = Math.min(h - 1, Math.floor(ay + Math.max(0, by, dy) - 0.5));
+        for (let q = q0; q <= q1; q++) for (let p = p0; p <= p1; p++) {
+          const x = p + 0.5 - ax, y = q + 0.5 - ay, u = (x * dy - dx * y) / D, v = (bx * y - x * by) / D;
+          if (u < -1e-6 || v < -1e-6 || u + v > 1 + 1e-6) continue;
+          setzen(4 * (q * w + p), st.art === 2 ? toene[st.nr] : opt.baender ? BAENDER[bandVon(T[a] + u * (T[b] - T[a]) + v * (T[d] - T[a]))] : farben[st.nr]);
         }
       }
       g.putImageData(img, 0, 0);
@@ -349,186 +487,249 @@
 
     function isolinienHolen() {
       if (iso) return iso;
-      iso = { stufen: [], grenze: null };
-      if (erg.tMax > erg.tMin) {
-        for (let k = 1; k < 9; k++) {
-          const w = erg.tMin + k * (erg.tMax - erg.tMin) / 9;
-          iso.stufen.push({ w, seg: L.isolinie(erg, w) });
-        }
-      }
-      if (modell.grenze !== null && modell.grenze > erg.tMin && modell.grenze < erg.tMax) iso.grenze = { w: modell.grenze, seg: L.isolinie(erg, modell.grenze) };
+      iso = [];
+      if (erg.tMax > erg.tMin) for (let k = 1; k < 9; k++) { const w = erg.tMin + k * (erg.tMax - erg.tMin) / 9; iso.push({ w, seg: L.isolinie(erg, w) }); }
+      if (modell.grenze !== null && modell.grenze > erg.tMin && modell.grenze < erg.tMax) iso.push({ w: modell.grenze, grenze: true, seg: L.isolinie(erg, modell.grenze) });
       return iso;
     }
 
-    // Beschriftung einer Linie an der Strecke nahe ihrem Schwerpunkt, ohne andere Beschriftungen zu überdecken
-    function beschriften(g, seg, text, belegt, farbe) {
-      if (!seg.length) return;
-      let sx = 0, sy = 0;
-      for (const s of seg) { sx += s[0] + s[2]; sy += s[1] + s[3]; }
-      sx /= 2 * seg.length; sy /= 2 * seg.length;
-      const kandidaten = seg.map(s => [(s[0] + s[2]) / 2, (s[1] + s[3]) / 2]).sort((a, b) => Math.hypot(a[0] - sx, a[1] - sy) - Math.hypot(b[0] - sx, b[1] - sy));
-      for (const [mx, my] of kandidaten.slice(0, 60)) {
-        const px = X(mx), py = Y(my);
-        if (px < 30 || py < 12 || px > ansicht.w - 30 || py > ansicht.h - 12) continue;
-        if (belegt.some(([bx, by]) => Math.abs(bx - px) < 58 && Math.abs(by - py) < 16)) continue;
-        belegt.push([px, py]);
-        g.font = '600 11px "Source Sans Pro", Arial, sans-serif';
-        g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.lineWidth = 3; g.strokeStyle = 'rgba(255, 255, 255, .9)'; g.strokeText(text, px, py);
-        g.fillStyle = farbe; g.fillText(text, px, py);
-        return;
-      }
+    // ---------- Zeichnen ----------
+    // belegt: Kästen [x0, y0, x1, y1] von Beschriftungen, damit sich keine zwei überdecken
+    const passt = (k, belegt) => k[0] >= 2 && k[1] >= 2 && k[2] <= ansicht.w - 2 && k[3] <= ansicht.h - 2 && !belegt.some(b => k[0] < b[2] && k[2] > b[0] && k[1] < b[3] && k[3] > b[1]);
+    function schreiben(g, t, x, y, farbe, ohneHof) {
+      if (!ohneHof) { g.lineJoin = 'round'; g.lineWidth = 3.5; g.strokeStyle = 'rgba(255, 255, 255, .92)'; g.strokeText(t, x, y); }
+      g.fillStyle = farbe; g.fillText(t, x, y);
     }
-
-    function zeichnen() {
-      if (!modell) return;
-      const dpr = Math.min(2, window.devicePixelRatio || 1), b = ui.bild;
-      const w = Math.round(ansicht.w), h = Math.round(ansicht.h);
-      if (b.width !== Math.round(w * dpr) || b.height !== Math.round(h * dpr)) { b.width = Math.round(w * dpr); b.height = Math.round(h * dpr); }
-      const g = b.getContext('2d');
-      g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      g.clearRect(0, 0, w, h);
-      const text2 = farbeVar('--kurs-text-2', '#566166');
-      const akzent = farbeVar('--kurs-accent', '#009ee3'), warn = farbeVar('--kurs-c-warn', '#e53009');
-
-      // Luftbereiche in Listenreihenfolge, darüber das Feld (dort, wo Material ist)
-      for (const r of modell.rechtecke) {
-        if (r.art !== 'luft') continue;
-        const z = bereichVon(r.bereich);
-        g.fillStyle = TOENUNG[z ? z.rolle : 'sonstige'];
-        g.fillRect(X(r.x0), Y(r.y1), (r.x1 - r.x0) * ansicht.s, (r.y1 - r.y0) * ansicht.s);
-      }
-      if (erg && erg.ok) {
-        g.imageSmoothingEnabled = false;
-        g.drawImage(feldBild(), 0, 0, w, h);
-        materialgrenzen(g);
-        if (opt.netz) netzZeichnen(g);
-        if (opt.isolinien && opt.baender) {
-          const I = isolinienHolen(), belegt = [];
-          g.lineWidth = 1; g.strokeStyle = 'rgba(0, 0, 0, .55)';
-          for (const st of I.stufen) strecken(g, st.seg);
-          if (I.grenze) { g.lineWidth = 2.4; g.strokeStyle = warn; g.setLineDash([7, 4]); strecken(g, I.grenze.seg); g.setLineDash([]); }
-          if (I.grenze) beschriften(g, I.grenze.seg, de(I.grenze.w, 1) + ' °C', belegt, warn);
-          for (const st of I.stufen) beschriften(g, st.seg, de(st.w, Math.abs(erg.tMax - erg.tMin) < 10 ? 2 : 1), belegt, '#1b2327');
-        }
-        markenZeichnen(g);
-      } else {
-        // Ohne Rechnung (Fehler im Modell) wenigstens die Materialrechtecke zeigen
-        const st = stoffe();
-        for (const r of modell.rechtecke) {
-          if (r.art === 'luft') continue;
-          g.fillStyle = (st.get(r.stoff) || {}).farbe || '#dddddd';
-          g.fillRect(X(r.x0), Y(r.y1), (r.x1 - r.x0) * ansicht.s, (r.y1 - r.y0) * ansicht.s);
-          g.lineWidth = 1; g.strokeStyle = 'rgba(20, 28, 32, .8)';
-          g.strokeRect(X(r.x0), Y(r.y1), (r.x1 - r.x0) * ansicht.s, (r.y1 - r.y0) * ansicht.s);
-        }
-      }
-      bereichsnamen(g, text2);
-      if (markiert >= 0 && modell.rechtecke[markiert]) {
-        const r = modell.rechtecke[markiert];
-        g.lineWidth = 2; g.strokeStyle = akzent; g.setLineDash([5, 3]);
-        g.strokeRect(X(r.x0), Y(r.y1), (r.x1 - r.x0) * ansicht.s, (r.y1 - r.y0) * ansicht.s);
-        g.setLineDash([]);
-      }
-      const kante = zug || kanteUnter;
-      if (kante) kanteZeichnen(g, kante, akzent);
-      legende();
+    function umriss(g, r) {
+      g.beginPath();
+      if (istKreis(r)) g.arc(X(r.x), Y(r.y), r.d / 2 * ansicht.s, 0, 2 * Math.PI);
+      else g.rect(X(r.x0), Y(r.y1), (r.x1 - r.x0) * ansicht.s, (r.y1 - r.y0) * ansicht.s);
     }
     function strecken(g, seg) {
       g.beginPath();
       for (const s of seg) { g.moveTo(X(s[0]), Y(s[1])); g.lineTo(X(s[2]), Y(s[3])); }
       g.stroke();
     }
-    // Grenzen zwischen verschiedenen Materialien und zum Luftbereich, aus den Rasterzellen
-    function materialgrenzen(g) {
-      const { xs, ys, EX, EY, art, stoffDer, bereichDer } = erg;
-      const sorte = (i, j) => (i < 0 || j < 0 || i >= EX || j >= EY ? -2 : art[i + j * EX] === 1 ? stoffDer[i + j * EX] : art[i + j * EX] === 2 ? -10 - bereichDer[i + j * EX] : -1);
-      g.beginPath();
-      for (let j = 0; j < EY; j++) for (let i = 0; i <= EX; i++) {
-        const a = sorte(i - 1, j), c = sorte(i, j);
-        if (a !== c && (a >= 0 || c >= 0)) { g.moveTo(X(xs[i]), Y(ys[j])); g.lineTo(X(xs[i]), Y(ys[j + 1])); }
+
+    function zeichnen() {
+      if (!modell || !ansicht.w) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1), b = ui.bild;
+      const w = Math.round(ansicht.w), h = Math.round(ansicht.h);
+      if (b.width !== Math.round(w * dpr) || b.height !== Math.round(h * dpr)) { b.width = Math.round(w * dpr); b.height = Math.round(h * dpr); }
+      const g = b.getContext('2d');
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, w, h);
+      const text2 = farbeVar('--kurs-text-2', '#566166'), akzent = farbeVar('--kurs-accent', '#009ee3'), warn = farbeVar('--kurs-c-warn', '#e53009');
+      const zoom = ui.detail.parentElement, belegt = [[zoom.offsetLeft - 4, 0, w, zoom.offsetTop + zoom.offsetHeight + 4]];
+      const schild = griff && griffSchild(g);
+      if (schild) belegt.push(schild.k);
+      if (erg && erg.ok) {
+        raender(g, text2);                       // unter dem Feld: zu sehen ist nur die Seite außerhalb des Materials
+        if (!feld) feld = feldBild();
+        g.imageSmoothingEnabled = false;
+        g.drawImage(feld, 0, 0, w, h);
+        g.lineWidth = 1.2; g.strokeStyle = 'rgba(20, 28, 32, .8)';
+        strecken(g, erg.grenzen.map(([p, q]) => [erg.X[p], erg.Y[p], erg.X[q], erg.Y[q]]));
+        if (opt.netz) netzZeichnen(g);
+        const I = opt.isolinien && opt.baender ? isolinienHolen() : [];
+        for (const st of I) {
+          g.lineWidth = st.grenze ? 2.4 : 1; g.strokeStyle = st.grenze ? warn : 'rgba(0, 0, 0, .55)';
+          if (st.grenze) g.setLineDash([7, 4]);
+          strecken(g, st.seg);
+          g.setLineDash([]);
+        }
+        if (erg.rotation) drehachse(g, text2, belegt);
+        markenZeichnen(g, belegt);
+        umgebungsnamen(g, text2, belegt);
+        isothermenBeschriften(g, I, warn, belegt);
+      } else {
+        // Ohne Rechnung (Fehler im Modell) wenigstens die Flächen zeigen
+        const st = stoffe();
+        for (const r of modell.rechtecke) {
+          g.fillStyle = r.art === 'luft' ? 'rgba(135, 147, 154, .16)' : (st.get(r.stoff) || {}).farbe || '#dddddd';
+          umriss(g, r); g.fill();
+          g.lineWidth = 1; g.strokeStyle = 'rgba(20, 28, 32, .8)';
+          if (r.art !== 'luft') g.stroke();
+        }
       }
-      for (let i = 0; i < EX; i++) for (let j = 0; j <= EY; j++) {
-        const a = sorte(i, j - 1), c = sorte(i, j);
-        if (a !== c && (a >= 0 || c >= 0)) { g.moveTo(X(xs[i]), Y(ys[j])); g.lineTo(X(xs[i + 1]), Y(ys[j])); }
+      if (markiert) { umriss(g, markiert); g.lineWidth = 2; g.strokeStyle = akzent; g.setLineDash([5, 3]); g.stroke(); g.setLineDash([]); }
+      if (griff || griffUnter) griffZeichnen(g, griff || griffUnter, akzent);
+      if (schild) {
+        const [x0, y0, x1, y1] = schild.k;
+        g.fillStyle = '#ffffff'; g.fillRect(x0, y0, x1 - x0, y1 - y0);
+        g.lineWidth = 1.5; g.strokeStyle = akzent; g.strokeRect(x0, y0, x1 - x0, y1 - y0);
+        g.font = `700 12px ${SCHRIFT}`; g.textAlign = 'left'; g.textBaseline = 'middle';
+        schreiben(g, schild.t, x0 + 6, (y0 + y1) / 2 + 0.5, '#1b2327', true);
       }
-      g.lineWidth = 1.2; g.strokeStyle = 'rgba(20, 28, 32, .8)'; g.stroke();
+      legende();
+    }
+    // Ränder außerhalb des Materials: farbiges Band, wo eine Umgebung wirkt, Schraffur an adiabaten Kanten (nicht an der Drehachse)
+    function raender(g, farbe) {
+      const zuege = new Map();                                // Farbe → Pfad; einzeln gezeichnete Teilstücke hätten feine Lücken
+      const zug = f => { if (!zuege.has(f)) zuege.set(f, new Path2D()); return zuege.get(f); };
+      for (const [a, b, art] of erg.grenzen) {
+        const x0 = X(erg.X[a]), y0 = Y(erg.Y[a]), x1 = X(erg.X[b]), y1 = Y(erg.Y[b]);
+        if (art === -2 || (art === -1 && erg.rotation && erg.X[a] < 1e-6 && erg.X[b] < 1e-6)) continue;
+        if (Math.max(x0, x1) < -8 || Math.min(x0, x1) > ansicht.w + 8 || Math.max(y0, y1) < -8 || Math.min(y0, y1) > ansicht.h + 8) continue;
+        if (art >= 0) { const z = zug(tonVon(erg.bereiche[art].id)[1]); z.moveTo(x0, y0); z.lineTo(x1, y1); } else {
+          const senkrecht = Math.abs(x1 - x0) < Math.abs(y1 - y0), [u, v] = senkrecht ? [Math.min(y0, y1), Math.max(y0, y1)] : [Math.min(x0, x1), Math.max(x0, x1)];
+          for (let t = Math.ceil(Math.max(u, -8) / 8) * 8; t < Math.min(v, Math.max(ansicht.w, ansicht.h) + 8); t += 8) {
+            const x = senkrecht ? x0 : t, y = senkrecht ? t : y0;
+            zug('').moveTo(x - 6, y + 6); zug('').lineTo(x + 6, y - 6);
+          }
+        }
+      }
+      for (const [f, z] of zuege) { g.lineWidth = f ? 6 : 1; g.strokeStyle = f || farbe; g.stroke(z); }
     }
     function netzZeichnen(g) {
       const { xs, ys, EX, EY, art } = erg;
       g.beginPath();
       for (let j = 0; j < EY; j++) for (let i = 0; i < EX; i++) {
-        if (art[i + j * EX] !== 1) continue;
-        g.rect(X(xs[i]), Y(ys[j + 1]), (xs[i + 1] - xs[i]) * ansicht.s, (ys[j + 1] - ys[j]) * ansicht.s);
+        if (art[i + j * EX] === 1) g.rect(X(xs[i]), Y(ys[j + 1]), (xs[i + 1] - xs[i]) * ansicht.s, (ys[j + 1] - ys[j]) * ansicht.s);
       }
-      g.lineWidth = 0.5; g.strokeStyle = 'rgba(0, 0, 0, .35)'; g.stroke();
+      for (const teile of erg.stuecke.values()) for (const st of teile) if (st.art === 1) for (const n of st.dreiecke) {
+        n.forEach((k, i) => (i ? g.lineTo(X(erg.X[k]), Y(erg.Y[k])) : g.moveTo(X(erg.X[k]), Y(erg.Y[k]))));
+        g.closePath();
+      }
+      g.lineWidth = 0.5; g.strokeStyle = 'rgba(0, 0, 0, .45)'; g.stroke();
+    }
+    function drehachse(g, farbe, belegt) {
+      const x = X(0);
+      g.beginPath(); g.moveTo(x, 0); g.lineTo(x, ansicht.h);
+      g.lineWidth = 1.2; g.strokeStyle = farbe; g.setLineDash([14, 4, 2, 4]); g.stroke(); g.setLineDash([]);
+      g.font = `600 12px ${SCHRIFT}`; g.textAlign = 'right'; g.textBaseline = 'middle';
+      const k = [x - 8 - g.measureText('Drehachse').width, 6, x - 4, 22];
+      if (passt(k, belegt)) { belegt.push(k); schreiben(g, 'Drehachse', x - 6, 14, farbe, true); }
     }
     // Punkt mit Beschriftung; die Beschriftung nimmt die erste freie Lage (rechts oben, links oben, rechts unten, links unten)
-    function marke(g, x, y, text, farbe, belegt) {
+    function marke(g, x, y, t, farbe, belegt) {
       const px = X(x), py = Y(y);
+      if (px < -5 || py < -5 || px > ansicht.w + 5 || py > ansicht.h + 5) return;
       g.beginPath(); g.arc(px, py, 4.5, 0, 2 * Math.PI);
       g.fillStyle = farbe; g.fill(); g.lineWidth = 2; g.strokeStyle = '#ffffff'; g.stroke();
-      g.font = '600 12px "Source Sans Pro", Arial, sans-serif';
-      g.textBaseline = 'middle'; g.textAlign = 'left';
-      const tw = g.measureText(text).width;
-      const lagen = [[9, -11], [-9 - tw, -11], [9, 11], [-9 - tw, 11]].map(([dx, dy]) => [px + dx, py + dy]);
-      const frei = ([tx, ty]) => tx >= 2 && tx + tw <= ansicht.w - 2 && !belegt.some(([bx, by, bw]) => tx < bx + bw + 4 && tx + tw + 4 > bx && Math.abs(ty - by) < 15);
-      const [tx, ty] = lagen.find(frei) || lagen[0];
-      belegt.push([tx, ty, tw]);
-      g.lineWidth = 3.5; g.strokeStyle = 'rgba(255, 255, 255, .92)'; g.strokeText(text, tx, ty);
-      g.fillStyle = '#1b2327'; g.fillText(text, tx, ty);
+      g.font = `600 12px ${SCHRIFT}`; g.textBaseline = 'middle'; g.textAlign = 'left';
+      const tw = g.measureText(t).width;
+      const lagen = [[9, -11], [-9 - tw, -11], [9, 11], [-9 - tw, 11]].map(([dx, dy]) => [px + dx - 2, py + dy - 8, px + dx + tw + 2, py + dy + 8]);
+      const k = lagen.find(l => passt(l, belegt)) || lagen[0];
+      belegt.push(k, [px - 6, py - 6, px + 6, py + 6]);
+      schreiben(g, t, k[0] + 2, k[1] + 8, '#1b2327');
     }
-    function markenZeichnen(g) {
-      const belegt = [];
-      modell.sonden.forEach(s => {
+    function markenZeichnen(g, belegt) {
+      for (const s of modell.sonden) {
         const p = L.sonde(erg, s.x, s.y);
         marke(g, s.x, s.y, p ? `${s.name}: ${de(p.T, 2)} °C` : `${s.name}: kein Material`, '#1b2327', belegt);
-      });
-      // Kleinste Oberflächentemperatur je Innenbereich, außer eine Sonde sitzt schon dort
+      }
+      // Kleinste Oberflächentemperatur je Innenraum, außer eine Sonde sitzt schon dort oder sie ist überall gleich
       for (const z of erg.auswertung) {
-        if (z.rolle !== 'innen' || !z.ortMin) continue;
-        if (modell.sonden.some(s => Math.abs(s.x - z.ortMin[0]) < 1 && Math.abs(s.y - z.ortMin[1]) < 1)) continue;
+        if (z.rolle !== 'innen' || z.tMax - z.tMin < 0.005 || modell.sonden.some(s => Math.abs(s.x - z.ortMin[0]) < 1 && Math.abs(s.y - z.ortMin[1]) < 1)) continue;
         marke(g, z.ortMin[0], z.ortMin[1], `${z.name} min ${de(z.tMin, 2)} °C`, '#0b4f9c', belegt);
       }
     }
-    function bereichsnamen(g, farbe) {
-      const groesste = new Map();
-      for (const r of modell.rechtecke) {
-        if (r.art !== 'luft') continue;
-        const f = (r.x1 - r.x0) * (r.y1 - r.y0);
-        if (!groesste.has(r.bereich) || f > groesste.get(r.bereich).f) groesste.set(r.bereich, { r, f });
-      }
-      g.font = '600 12px "Source Sans Pro", Arial, sans-serif';
-      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = farbe;
-      for (const [id, { r }] of groesste) {
-        const z = bereichVon(id);
-        if (!z) continue;
-        const pw = (r.x1 - r.x0) * ansicht.s, ph = (r.y1 - r.y0) * ansicht.s;
-        if (pw < 70 || ph < 18) continue;
-        g.fillText(`${z.name} ${de(z.T, 1)} °C`, X((r.x0 + r.x1) / 2), Y((r.y0 + r.y1) / 2));
+    // Name, Temperatur und Wärmestrom jeder Umgebung an ihrer freiesten Stelle, bei kleinen Kreisen daneben
+    function umgebungsnamen(g, farbe, belegt) {
+      const R = 8, nx = Math.floor(ansicht.w / R), ny = Math.floor(ansicht.h / R), B = nx + 1, einheit = erg.rotation ? 'W' : 'W/m';
+      const ci = Array.from({ length: nx }, (_, p) => L.zelleBei(erg.xs, invX((p + 0.5) * R))), cj = Array.from({ length: ny }, (_, q) => L.zelleBei(erg.ys, invY((q + 0.5) * R)));
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      const zeilenSchreiben = (zeilen, mx, oben, f, ohneHof) => zeilen.forEach((t, i) => { g.font = `${i === zeilen.length - 1 && i ? 400 : 600} 12px ${SCHRIFT}`; schreiben(g, t, mx, oben + 8 + 15 * i, f, ohneHof); });
+      erg.bereiche.forEach((b, nr) => {
+        const z = erg.auswertung.find(q => q.id === b.id);
+        if (!z) return;
+        const T = `${de(b.T, 1)} °C`, strom = z.sprung ? [] : [`${dz(z.strom)} ${einheit}`];
+        g.font = `600 12px ${SCHRIFT}`;
+        const breiteVon = zeilen => Math.max(...zeilen.map(t => g.measureText(t).width)) + 6;
+        const S = new Int32Array(B * (ny + 1));          // Summenfeld: Rasterpunkte in dieser Umgebung
+        for (let q = 0; q < ny; q++) for (let p = 0; p < nx; p++) {
+          const c = ci[p] < 0 || cj[q] < 0 ? -1 : ci[p] + cj[q] * erg.EX;
+          S[p + 1 + (q + 1) * B] = (c >= 0 && erg.art[c] === 2 && erg.bereichDer[c] === nr ? 1 : 0) + S[p + (q + 1) * B] + S[p + 1 + q * B] - S[p + q * B];
+        }
+        for (const zeilen of [[`${b.name} ${T}`, ...strom], [b.name, T, ...strom], [[`${b.name} ${T}`, ...strom].join(', ')]]) {
+          const tw = breiteVon(zeilen), th = 15 * zeilen.length + 2;
+          for (const luft of [3, 2, 1.4, 1]) {
+            const a = Math.ceil(tw * luft / R), c = Math.ceil(th * luft / R), stellen = [];
+            for (let q = 0; q + c <= ny; q++) for (let p = 0; p + a <= nx; p++) {
+              if (S[p + a + (q + c) * B] - S[p + (q + c) * B] - S[p + a + q * B] + S[p + q * B] !== a * c) continue;
+              const mx = (p + a / 2) * R, my = (q + c / 2) * R, k = [mx - tw / 2, my - th / 2, mx + tw / 2, my + th / 2];
+              if (passt(k, belegt)) stellen.push([mx, my, k]);
+            }
+            if (!stellen.length) continue;
+            const sx = stellen.reduce((s, q) => s + q[0], 0) / stellen.length, sy = stellen.reduce((s, q) => s + q[1], 0) / stellen.length;
+            const [mx, , k] = stellen.reduce((m, q) => (Math.hypot(q[0] - sx, q[1] - sy) < Math.hypot(m[0] - sx, m[1] - sy) ? q : m));
+            belegt.push(k);
+            zeilenSchreiben(zeilen, mx, k[1], farbe, true);
+            return;
+          }
+        }
+        const kreise = modell.rechtecke.filter(istKreis), r = kreise.find(q => q.art === 'luft' && q.bereich === b.id);
+        if (!r || X(r.x) < 0 || X(r.x) > ansicht.w || Y(r.y) < 0 || Y(r.y) > ansicht.h) return;
+        const zeilen = [`${b.name} ${T}`, ...strom], tw = breiteVon(zeilen), th = 2 + 15 * zeilen.length, weg = 0.36 * ansicht.s * Math.max(...kreise.filter(q => q.x === r.x && q.y === r.y).map(q => q.d)) + 4;
+        // möglichst weit weg von den anderen Kreisen, damit der Name nicht beim falschen Rohr steht
+        const andere = kreise.filter(q => q.x !== r.x || q.y !== r.y), fern = k => Math.min(1e6, ...andere.map(q => Math.hypot((k[0] + k[2]) / 2 - X(q.x), (k[1] + k[3]) / 2 - Y(q.y))));
+        const k = [[1, -1], [-1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => { const x = X(r.x) + sx * weg - (sx < 0 ? tw : 0), y = Y(r.y) + sy * weg - (sy < 0 ? th : 0); return [x, y, x + tw, y + th]; })
+          .filter(q => passt(q, belegt)).sort((a, c) => fern(c) - fern(a))[0];
+        if (!k) return;
+        belegt.push(k);
+        zeilenSchreiben(zeilen, (k[0] + k[2]) / 2, k[1], '#1b2327');
+      });
+    }
+    // Isothermen nur dort beschriften, wo kein anderer Text und keine andere Isotherme im Weg ist; enge Stellen liest man an der Legende ab
+    function isothermenBeschriften(g, I, warn, belegt) {
+      const R = 6, nx = Math.ceil(ansicht.w / R), ny = Math.ceil(ansicht.h / R), spur = new Uint8Array(nx * ny);
+      const drin = (x, y) => x >= 0 && y >= 0 && x < ansicht.w && y < ansicht.h;
+      I.forEach((st, k) => {
+        for (const s of st.seg) {
+          const x0 = X(s[0]), y0 = Y(s[1]), x1 = X(s[2]), y1 = Y(s[3]), n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 3) || 1;
+          for (let i = 0; i <= n && n < 2000; i++) {
+            const x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n, c = ((x / R) | 0) + ((y / R) | 0) * nx;
+            if (drin(x, y)) spur[c] = spur[c] && spur[c] !== k + 1 ? 255 : k + 1;
+          }
+        }
+      });
+      g.font = `600 11px ${SCHRIFT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const stellen = stufenStellen();
+      for (const k of I.map((_, i) => i).reverse()) {                    // die Grenzlinie steht hinten und kommt zuerst dran
+        const st = I[k], t = de(st.w, stellen) + (st.grenze ? ' °C' : ''), tw = g.measureText(t).width;
+        const punkte = st.seg.map(s => [X((s[0] + s[2]) / 2), Y((s[1] + s[3]) / 2)]).filter(p => drin(...p));
+        const sx = punkte.reduce((s, p) => s + p[0], 0) / punkte.length, sy = punkte.reduce((s, p) => s + p[1], 0) / punkte.length;
+        punkte.sort((a, b) => Math.hypot(a[0] - sx, a[1] - sy) - Math.hypot(b[0] - sx, b[1] - sy));
+        const kastenUm = p => [p[0] - tw / 2 - 3, p[1] - 8, p[0] + tw / 2 + 3, p[1] + 8];
+        const allein = q => {
+          for (let y = Math.max(0, (q[1] / R) | 0); y <= q[3] / R && y < ny; y++) for (let x = Math.max(0, (q[0] / R) | 0); x <= q[2] / R && x < nx; x++) if (spur[x + y * nx] && spur[x + y * nx] !== k + 1) return false;
+          return true;
+        };
+        const p = punkte.find(q => passt(kastenUm(q), belegt) && allein(kastenUm(q))) || (st.grenze && punkte.find(q => passt(kastenUm(q), belegt)));
+        if (!p) continue;
+        belegt.push(kastenUm(p));
+        schreiben(g, t, p[0], p[1], st.grenze ? warn : '#1b2327');
       }
     }
-    function kanteZeichnen(g, k, farbe) {
-      g.lineWidth = 3; g.strokeStyle = farbe;
+    function griffZeichnen(g, k, farbe) {
+      const z = k.ziele[0];
       g.beginPath();
-      for (const { r, key } of k.ziele) {
-        if (k.achse === 'x') { g.moveTo(X(r[key]), Y(r.y0)); g.lineTo(X(r[key]), Y(r.y1)); }
-        else { g.moveTo(X(r.x0), Y(r[key])); g.lineTo(X(r.x1), Y(r[key])); }
+      if (k.art === 'kante') for (const { r, key } of k.ziele) {
+        if (k.achse === 'x') { g.moveTo(X(r[key]), Y(r.y0)); g.lineTo(X(r[key]), Y(r.y1)); } else { g.moveTo(X(r.x0), Y(r[key])); g.lineTo(X(r.x1), Y(r[key])); }
+      } else if (z.d > 0) umriss(g, z); else g.arc(X(z.x), Y(z.y), 7, 0, 2 * Math.PI);
+      g.lineWidth = 3; g.strokeStyle = farbe; g.stroke();
+    }
+    // Maß am gezogenen Griff: Text und Kasten [x0, y0, x1, y1]
+    function griffSchild(g) {
+      const n = ansicht.s > 4 ? 1 : 0, z = griff.ziele[0], x = griff.achse === 'x';
+      let px, py, t;
+      if (griff.art === 'kante') {
+        const r = z.r, wert = r[z.key];
+        px = x ? X(wert) + 8 : X((r.x0 + r.x1) / 2); py = x ? Y((r.y0 + r.y1) / 2) : Y(wert) - 16;
+        t = `${griff.achse} = ${de(wert, n)} mm`;
+      } else {
+        px = X(z.x) + (z.d > 0 ? z.d / 2 * ansicht.s : 0) + 12; py = Y(z.y);
+        t = griff.art === 'durchmesser' ? `Ø ${de(z.d, n)} mm` : `x ${de(z.x, n)}, y ${de(z.y, n)} mm`;
       }
-      g.stroke();
-      if (zug) {
-        const r = k.ziele[0].r, wert = r[k.ziele[0].key];
-        const px = k.achse === 'x' ? X(wert) + 6 : X((r.x0 + r.x1) / 2), py = k.achse === 'x' ? Y((r.y0 + r.y1) / 2) : Y(wert) - 10;
-        g.font = '700 12px "Source Sans Pro", Arial, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
-        const t = `${k.achse} = ${de(wert, 0)} mm`;
-        g.lineWidth = 3.5; g.strokeStyle = 'rgba(255, 255, 255, .92)'; g.strokeText(t, px, py);
-        g.fillStyle = farbe; g.fillText(t, px, py);
-      }
+      g.font = `700 12px ${SCHRIFT}`;
+      const b = g.measureText(t).width + 12, x0 = Math.max(2, Math.min(px, ansicht.w - 2 - b)), y0 = Math.max(2, Math.min(py - 10, ansicht.h - 22));
+      return { t, k: [x0, y0, x0 + b, y0 + 20] };
     }
     function legende() {
       ui.legende.textContent = '';
       if (!erg || !erg.ok || !opt.baender) return;
-      const n = Math.abs(erg.tMax - erg.tMin) < 10 ? 2 : 1;
+      const n = stufenStellen();
       ui.legende.append(el('b', { text: '°C' }));
       for (let k = 8; k >= 0; k--) {
         const oben = erg.tMin + (k + 1) * (erg.tMax - erg.tMin) / 9;
@@ -540,156 +741,176 @@
     }
 
     // ---------- Ergebnisse ----------
-    function ergebnisse() {
+    const ergebnisse = () => neuAufbauen(ergebnisseBauen);
+    function ergebnisseBauen() {
       const E = ui.ergebnisse;
       E.textContent = '';
-      if (!erg.ok) { E.append(el('div', { class: 'ws-fehler' }, erg.fehler.map(f => el('div', { text: f })))); ui.status.textContent = ''; return; }
-      const karte = (titel, ...inhalt) => el('div', { class: 'ws-karte' }, el('div', { class: 'ws-kartentitel', text: titel }), inhalt);
-      const frsiVon = id => erg.frsi.find(f => f.id === id);
+      ui.fehler.textContent = '';
+      ui.fehler.hidden = erg.ok || !modell.rechtecke.length;      // ein leeres Modell ist kein Fehler
+      if (!erg.ok) { ui.fehler.append(...erg.fehler.map(text)); ui.status.textContent = ''; delete ui.status.dataset.rechnung; return; }
+      const tabelle = (koepfe, ...reihen) => el('table', { class: 'ws-t' }, el('tr', {}, koepfe.map(t => el('th', { text: t }))), reihen);
+      const reihe = (attrs, ...zellen) => el('tr', attrs, zellen.map(z => (z instanceof Node ? el('td', {}, z) : el('td', { text: z }))));
+      const einheit = erg.rotation ? 'W' : 'W/m', A = erg.auswertung;
 
-      E.append(karte('Oberflächentemperaturen',
-        el('table', { class: 'ws-t' }, el('tr', {}, ['Luftbereich', 'min °C', 'max °C', 'f_Rsi'].map(t => el('th', { text: t }))),
-          erg.auswertung.map(z => {
-            const f = frsiVon(z.id);
-            return el('tr', {}, el('td', { text: `${z.name} (${ROLLEN.find(r => r[0] === z.rolle)[1]})` }), el('td', { text: de(z.tMin, 2) }), el('td', { text: de(z.tMax, 2) }),
-              el('td', {}, f ? el('span', { class: f.wert >= 0.7 ? 'ws-ok' : 'ws-warn', title: f.wert >= 0.7 ? 'Mindestwert 0,70 eingehalten' : 'unter 0,70: Schimmelgefahr' }, de(f.wert, 3)) : ''));
-          })),
-        el('div', { class: 'ws-text',  text: 'f_Rsi = (θsi,min − θe)/(θi − θe), Mindestwert 0,70 nach DIN 4108-2 mit R_si 0,25.' })));
-
-      E.append(karte('Wärmeströme je Meter Bauteiltiefe',
-        el('table', { class: 'ws-t' }, el('tr', {}, el('th', { text: 'Luftbereich' }), el('th', { text: 'W/m' })),
-          erg.auswertung.map(z => el('tr', {}, el('td', { text: z.name }), el('td', { text: de(z.strom, 3) }))),
-          el('tr', {}, el('td', { text: 'Bilanz' }), el('td', { text: de(Math.abs(erg.bilanz) < 1e-9 ? 0 : erg.bilanz, 3) }))),
-        el('div', { class: 'ws-text',  text: 'Positiv: Wärme strömt aus dem Luftbereich in das Bauteil (wie Reaction Probe in ANSYS).' })));
+      // Je Umgebung: Wärmestrom, mittlere Wärmestromdichte, Oberflächentemperaturen, f_Rsi
+      const frsi = new Map(erg.frsi.map(f => [f.id, f]));
+      const ampel = f => el('span', { class: f.wert >= 0.7 ? 'ws-ok' : 'ws-warn', title: f.wert >= 0.7 ? 'Mindestwert 0,70 eingehalten' : 'unter 0,70: Schimmelgefahr' }, de(f.wert, 3));
+      // Anteile am Wärmestrom einer Umgebung, in Prozent nur, wenn alle in dieselbe Richtung gehen
+      const anteile = z => {
+        const teile = [['Strahlung', z.strahlung], ['Konvektion', z.strom - z.strahlung - z.eintrag], ['aus der Wärmestromdichte', z.eintrag]].filter(q => Math.abs(q[1]) > 1e-9);
+        const prozent = teile.every(q => q[1] * z.strom > 0);
+        return `${z.name}: davon ${teile.map(([t, v]) => `${t} ${dz(v)} ${einheit}${prozent ? ` (${de(100 * v / z.strom, 1)} %)` : ''}`).join(', ')}.`;
+      };
+      const sprung = A.filter(z => z.sprung);
+      const nicht025 = erg.frsi.some(f => Math.abs(1 / bereichVon(f.id).h - 0.25) > 0.001);
+      E.append(karte('Wärmeströme und Oberflächentemperaturen',
+        tabelle(['Umgebung', 'Wärmestrom ' + einheit, 'im Mittel W/m²', 'min °C', 'max °C'].concat(frsi.size ? 'f_Rsi' : []),
+          A.map(z => reihe({}, z.name, z.sprung ? 'kein Wert' : dz(z.strom), z.sprung ? '' : dz(z.strom / z.flaeche), de(z.tMin, 2), de(z.tMax, 2), ...(frsi.size ? [frsi.has(z.id) ? ampel(frsi.get(z.id)) : ''] : []))),
+          erg.quelle ? reihe({}, 'Wärmequellen im Material', dz(erg.quelle), '', '', '', ...(frsi.size ? [''] : [])) : null),
+        text(`${erg.rotation ? 'Für den ganzen Umfang (360°)' : 'Je Meter Bauteiltiefe'}. Positiv: Wärme strömt in das Bauteil, wie bei der Reaction Probe in Mechanical.`),
+        sprung.length ? achtung(`${sprung.map(z => z.name).join(' und ')}: Bei x = ${mm(sprung[0].sprung[0])}, y = ${mm(sprung[0].sprung[1])} stoßen zwei feste Temperaturen aneinander. Der Wärmestrom hat dort keinen endlichen Wert, jedes feinere Netz gäbe einen größeren. Mit α statt fester Temperatur an einer der beiden Kanten ist er bestimmt.`) : null,
+        erg.grob > 1 ? achtung(`Für die eingestellte Netzweite bräuchte das Modell zu viele Knoten. An Kanten und Kreisen ist das Netz ${de(erg.grob, 1)}-mal so grob wie eingestellt.`) : null,
+        A.filter(z => z.strahlung || z.eintrag).map(z => text(anteile(z))),
+        frsi.size ? text(`f_Rsi = (θsi,${erg.frsi[0].warm ? 'min' : 'max'} − θe)/(θi − θe), Mindestwert 0,70 nach DIN 4108-2 mit R_si 0,25.` + (nicht025 ? ' Eingestellt ist innen ein anderer Wert, für den Nachweis R_si 0,25 wählen.' : '')) : null,
+        erg.frsiFehlt ? text('f_Rsi gibt es nur für genau zwei Temperaturen, ohne Wärmequellen, Strahlung und Wärmestromdichte.') : null));
 
       const p = erg.psi;
-      if (p.fehler) E.append(karte('ψ-Wert nach DIN EN ISO 10211', el('div', { class: 'ws-text',  text: p.fehler })));
-      else {
-        const key = opt.mass === 'aussen' ? 'lAussen' : 'lInnen';
-        const summe = p.elemente.reduce((s, e) => s + e.U * e[key] / 1000, 0), psi = p.L2D - summe;
-        const umschalter = el('div', { class: 'ws-umschalter', role: 'group', 'aria-label': 'Maßbezug' },
-          [['aussen', 'Außenmaß'], ['innen', 'Innenmaß']].map(([v, t]) => el('button', { type: 'button', class: 'ws-klein', 'aria-pressed': String(opt.mass === v), onclick: () => { opt.mass = v; ergebnisse(); } }, t)));
-        const kurz = s => s.name.replace(/,? (WLS|\d).*$/, '').replace(/ \(.*\)$/, '');
-        const innenNicht013 = modell.bereiche.some(b => b.rolle === 'innen' && b.vorlage !== 'rsi013');
-        E.append(karte('ψ-Wert nach DIN EN ISO 10211', umschalter,
-          el('div', { class: 'ws-text',  text: `L2D = Φ/(θi − θe) = ${de(p.phi, 3)} W/m / ${de(p.Ti - p.Te, 1)} K = ${de(p.L2D, 4)} W/(m·K)` }),
-          el('table', { class: 'ws-t' }, el('tr', {}, ['Schnitt', 'U W/(m²·K)', 'l mm', 'U·l W/(m·K)'].map(t => el('th', { text: t }))),
-            p.elemente.map(e => el('tr', { title: 'Aufbau von außen: ' + e.schichten.map(s => `${kurz(s)} ${de(s.d, 0)} mm`).join(', ') },
-              el('td', { text: e.lage }), el('td', { text: de(e.U, 4) }), el('td', { text: de(e[key], 0) }), el('td', { text: de(e.U * e[key] / 1000, 4) })))),
-          el('div', { class: 'ws-text', }, 'ψ = L2D − Σ U·l = ', el('span', { class: 'ws-gross', text: `${de(psi, 3)} W/(m·K)` })),
-          el('div', { class: 'ws-text',  text: 'Aufbau je Schnitt: Maus über die Zeile halten.' + (innenNicht013 ? ' Hinweis: Für ψ nach Norm innen R_si 0,13 wählen, die eingestellten Werte gelten für L2D und U.' : '') })));
-      }
+      if (!p.fehler) E.append(...psiKarten(p, tabelle, reihe));
+      else if (!p.entfaellt) E.append(karte('ψ-Wert', text(p.fehler)));
 
-      if (modell.sonden.length) {
-        E.append(karte('Sonden', el('table', { class: 'ws-t' },
-          el('tr', {}, ['Name', 'T °C', 'q W/m²', ''].map(t => el('th', { text: t }))),
-          modell.sonden.map((s, k) => {
-            const w = L.sonde(erg, s.x, s.y);
-            const name = el('input', { type: 'text', value: s.name, size: 14, 'aria-label': 'Name der Sonde' });
-            name.addEventListener('change', () => aendern(() => { s.name = name.value.trim() || s.name; }));
-            return el('tr', { title: `x = ${de(s.x, 0)} mm, y = ${de(s.y, 0)} mm` }, el('td', {}, name), el('td', { text: w ? de(w.T, 3) : '' }), el('td', { text: w ? de(w.q, 2) : '' }),
-              el('td', {}, el('button', { type: 'button', class: 'ws-klein', 'aria-label': `Sonde ${s.name} löschen`, onclick: () => aendern(() => modell.sonden.splice(k, 1)) }, '✕')));
-          }))));
-      }
-      ui.status.dataset.rechnung = `${erg.knoten.toLocaleString('de-DE')} Knoten, ${de(erg.ms.gesamt, 0)} ms`;
+      E.append(karte('Sonden',
+        modell.sonden.length ? tabelle(['Name', erg.rotation ? 'r mm' : 'x mm', 'y mm', 'T °C', 'q W/m²', ''], modell.sonden.map((s, k) => {
+          const w = L.sonde(erg, s.x, s.y), ort = f => zahlenfeld(`p${k}-${f}`, () => s[f], v => { s[f] = v; }, { 'aria-label': `${s.name}: ${f} in mm` });
+          return reihe({}, textfeld(`p${k}-name`, s, 'Name der Sonde'), ort('x'), ort('y'), w ? de(w.T, 3) : 'kein Material', w ? dz(w.q) : '', klein('✕', `Sonde ${s.name} löschen`, () => aendern(() => modell.sonden.splice(k, 1))));
+        })) : null,
+        text(modell.sonden.length ? 'q ist der Betrag der Wärmestromdichte.' : 'Ein Klick ins Material setzt eine Sonde.')));
+      const grob = erg.netzweite > modell.netz * 1.01 ? `, Zellen bis ${de(erg.netzweite, 0)} mm` : '';
+      ui.status.dataset.rechnung = `${erg.knoten.toLocaleString('de-DE')} Knoten${grob}, ${de(erg.ms.gesamt, 0)} ms`;
       if (!ui.status.dataset.zeiger) ui.status.textContent = ui.status.dataset.rechnung;
     }
-
-    // ---------- Ziehen, Sonden, Anzeige unter dem Zeiger ----------
-    function kanteBei(px, py) {
-      let best = null, bd = 7;
-      modell.rechtecke.forEach((r, k) => {
-        for (const key of ['x0', 'x1']) {
-          const d = Math.abs(px - X(r[key]));
-          if (d < bd && py >= Y(r.y1) - 6 && py <= Y(r.y0) + 6) { bd = d; best = { k, key, achse: 'x' }; }
-        }
-        for (const key of ['y0', 'y1']) {
-          const d = Math.abs(py - Y(r[key]));
-          if (d < bd && px >= X(r.x0) - 6 && px <= X(r.x1) + 6) { bd = d; best = { k, key, achse: 'y' }; }
-        }
-      });
-      return best;
-    }
-    function zieleVon(treffer, nurDieses) {
-      const r0 = modell.rechtecke[treffer.k], wert = r0[treffer.key];
-      const keys = treffer.achse === 'x' ? ['x0', 'x1'] : ['y0', 'y1'];
-      const ziele = nurDieses ? [{ r: r0, key: treffer.key }]
-        : modell.rechtecke.flatMap(r => keys.filter(key => Math.abs(r[key] - wert) < 1e-6).map(key => ({ r, key })));
-      let lo = -Infinity, hi = Infinity;
-      for (const { r, key } of ziele) {
-        if (key === 'x0') hi = Math.min(hi, r.x1 - 1);
-        if (key === 'x1') lo = Math.max(lo, r.x0 + 1);
-        if (key === 'y0') hi = Math.min(hi, r.y1 - 1);
-        if (key === 'y1') lo = Math.max(lo, r.y0 + 1);
+    // Gerade Wand: U-Wert mit den Widerständen der Schichten. Sonst ψ = L2D − Σ U·l mit den Schnitten durch die ungestörten Bauteile
+    function psiKarten(p, tabelle, reihe) {
+      const kurz = s => s.name.replace(/,? (WLS|\d).*$/, '').replace(/ \(.*\)$/, ''), e0 = p.elemente[0];
+      if (Math.abs(p.psiAussen) < 1e-6 && Math.abs(p.psiInnen) < 1e-6 && p.elemente.every(e => Math.abs(e.U - e0.U) < 1e-9)) {
+        return [karte('U-Wert der Wand',
+          tabelle(['Schicht von außen', 'd mm', 'λ W/(m·K)', 'R m²·K/W'],
+            reihe({}, 'Übergang außen', '', '', de(e0.Rse, 3)),
+            e0.schichten.map(s => reihe({}, kurz(s), de(s.d, 0), lam(s.lambda), de(s.d / 1000 / s.lambda, 3))),
+            reihe({}, 'Übergang innen', '', '', de(e0.Rsi, 3)),
+            reihe({ class: 'ws-summe' }, 'Summe', '', '', de(1 / e0.U, 3))),
+          el('div', { class: 'ws-text' }, 'U = 1/ΣR = ', el('span', { class: 'ws-gross', text: `${de(e0.U, 3)} W/(m²·K)` })),
+          Math.abs(e0.Rsi - 0.13) > 0.001 || Math.abs(e0.Rse - 0.04) > 0.001 ? text('Der U-Wert einer Wand nach Norm gilt mit R_si 0,13 und R_se 0,04. Eingestellt sind andere Werte.') : null)];
       }
-      return { achse: treffer.achse, ziele, lo, hi };
+      const key = opt.mass === 'aussen' ? 'lAussen' : 'lInnen', psi = p.L2D - p.elemente.reduce((s, e) => s + e.U * e[key] / 1000, 0);
+      const umschalter = el('div', { class: 'ws-umschalter', role: 'group', 'aria-label': 'Maßbezug' },
+        [['aussen', 'Außenmaß'], ['innen', 'Innenmaß']].map(([v, t]) => klein(t, `ψ mit ${t}en`, () => { opt.mass = v; ergebnisse(); }, { 'aria-pressed': String(opt.mass === v) })));
+      return [karte(['ψ-Wert', umschalter],
+        el('div', { class: 'ws-text' }, 'ψ = L2D − Σ U·l = ', el('span', { class: 'ws-gross', text: `${de(psi, 3)} W/(m·K)` })),
+        tabelle(['Schnitt', 'U W/(m²·K)', 'l mm', 'U·l W/(m·K)'], p.elemente.map(e => reihe({ title: 'Aufbau von außen: ' + e.schichten.map(s => `${kurz(s)} ${de(s.d, 0)} mm`).join(', ') }, e.lage, de(e.U, 4), de(e[key], 0), de(e.U * e[key] / 1000, 4)))),
+        text(`L2D = Φ/(θi − θe) = ${de(p.phi, 3)} W/m / ${de(p.Ti - p.Te, 1)} K = ${de(p.L2D, 4)} W/(m·K), nach DIN EN ISO 10211. Aufbau je Schnitt: Maus über die Zeile halten.`),
+        modell.bereiche.some(b => b.rolle === 'innen' && Math.abs(1 / b.h - 0.13) > 0.001) ? text('ψ nach Norm gilt mit R_si 0,13. Eingestellt ist innen ein anderer Wert.') : null)];
+    }
+
+    // ---------- Ziehen, Sonden, Zoom ----------
+    // Was unter dem Zeiger liegt: Sonde, Kreismitte, Kreisrand oder Rechteckkante. einzeln (Alt): ohne Mitläufer
+    function griffBei(px, py, einzeln) {
+      const abstand = q => Math.hypot(px - X(q.x), py - Y(q.y)), R = r => r.d / 2 * ansicht.s;
+      const sonde = erg && erg.ok && modell.sonden.filter(s => abstand(s) < 8).pop();
+      if (sonde) return { art: 'punkt', ziele: [sonde], cursor: 'move' };
+      const kreise = modell.rechtecke.filter(istKreis), mitte = kreise.filter(r => abstand(r) < (R(r) < 12 ? R(r) + 4 : 9)).pop();
+      if (mitte) return { art: 'punkt', ziele: einzeln ? [mitte] : kreise.filter(q => q.x === mitte.x && q.y === mitte.y), cursor: 'move' };
+      let best = null, bd = 7;
+      for (const r of kreise) {
+        const d = Math.abs(abstand(r) - R(r));
+        if (d < bd) { bd = d; best = { art: 'durchmesser', ziele: [r], cursor: 'nesw-resize' }; }
+      }
+      for (const r of modell.rechtecke) {
+        if (istKreis(r)) continue;
+        const inY = py >= Y(r.y1) - 6 && py <= Y(r.y0) + 6, inX = px >= X(r.x0) - 6 && px <= X(r.x1) + 6;
+        for (const [key, d, ok] of [['x0', Math.abs(px - X(r.x0)), inY], ['x1', Math.abs(px - X(r.x1)), inY], ['y0', Math.abs(py - Y(r.y0)), inX], ['y1', Math.abs(py - Y(r.y1)), inX]]) {
+          if (ok && d < bd) { bd = d; best = { art: 'kante', r, key }; }
+        }
+      }
+      return best && best.art === 'kante' ? kanteVon(best, einzeln) : best;
+    }
+    // Rechteckkante mit allen Kanten auf derselben Linie und den Grenzen, bis zu denen sie sich ziehen lässt
+    function kanteVon({ r: r0, key: k0 }, einzeln) {
+      const achse = k0[0], wert = r0[k0], paar = [achse + '0', achse + '1'];
+      const ziele = einzeln ? [{ r: r0, key: k0 }]
+        : modell.rechtecke.filter(r => !istKreis(r)).flatMap(r => paar.filter(key => Math.abs(r[key] - wert) < 1e-6).map(key => ({ r, key })));
+      let lo = -Infinity, hi = Infinity;
+      for (const { r, key } of ziele) if (key === paar[0]) hi = Math.min(hi, r[paar[1]] - 0.5); else lo = Math.max(lo, r[paar[0]] + 0.5);
+      return { art: 'kante', achse, ziele, lo, hi, cursor: achse === 'x' ? 'ew-resize' : 'ns-resize' };
+    }
+    // Schrittweite beim Ziehen: 1 mm, stark vergrößert 0,1 mm, mit Umschalt das Zehnfache
+    const runden = (v, grob) => { const s = (ansicht.s > 4 ? 0.1 : 1) * (grob ? 10 : 1); return ganz(Math.round(v / s) * s); };
+    function griffBewegen(x, y, grob) {
+      const neu = [];                                 // [Objekt, Eigenschaft, Wert]
+      if (griff.art === 'punkt') for (const z of griff.ziele) neu.push([z, 'x', runden(x, grob)], [z, 'y', runden(y, grob)]);
+      else if (griff.art === 'durchmesser') neu.push([griff.ziele[0], 'd', Math.max(0.5, runden(2 * Math.hypot(x - griff.ziele[0].x, y - griff.ziele[0].y), grob))]);
+      else for (const z of griff.ziele) neu.push([z.r, z.key, Math.min(griff.hi, Math.max(griff.lo, runden(griff.achse === 'x' ? x : y, grob)))]);
+      if (neu.every(([o, k, v]) => o[k] === v)) return;
+      if (!druck.geaendert) { druck.geaendert = true; merken(); }
+      for (const [o, k, v] of neu) o[k] = v;
+      nachAenderung();
     }
     const zeiger = ev => { const r = ui.bild.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
+    const schluessel = g => (g ? g.art + JSON.stringify(g.ziele.map(z => [modell.rechtecke.indexOf(z.r || z), modell.sonden.indexOf(z), z.key])) : '');
 
     ui.bild.addEventListener('pointerdown', ev => {
-      if (!modell) return;
+      if (!modell || ev.button) return;
       const [px, py] = zeiger(ev);
-      druck = { px, py, bewegt: false };
-      const t = kanteBei(px, py);
-      if (t) {
-        zug = zieleVon(t, ev.altKey);
-        ui.bild.setPointerCapture(ev.pointerId);
-        ev.preventDefault();
-      }
+      griff = griffBei(px, py, ev.altKey);
+      druck = { px, py, ox: ansicht.ox, oy: ansicht.oy, bewegt: false };
+      ui.bild.setPointerCapture(ev.pointerId);
+      ev.preventDefault();
     });
     ui.bild.addEventListener('pointermove', ev => {
       if (!modell) return;
       const [px, py] = zeiger(ev);
       if (druck && Math.hypot(px - druck.px, py - druck.py) > 4) druck.bewegt = true;
-      if (zug) {
-        const roh = zug.achse === 'x' ? invX(px) : invY(py), raster = ev.shiftKey ? 10 : 1;
-        const v = Math.min(zug.hi, Math.max(zug.lo, Math.round(roh / raster) * raster));
-        if (zug.ziele.some(({ r, key }) => r[key] !== v)) {
-          for (const z of zug.ziele) z.r[z.key] = v;
-          geaendert = true;
-          koordinatenNachfuehren();
-          rechnenSpaeter();
-        }
+      if (druck && !druck.bewegt) return;
+      if (griff) { griffBewegen(invX(px), invY(py), ev.shiftKey); zeigerStatus(invX(px), invY(py)); return; }
+      if (druck) {
+        ansicht.ox = druck.ox + px - druck.px; ansicht.oy = druck.oy + py - druck.py;
+        feld = null;
+        ui.bild.style.cursor = 'grabbing';
+        zeichnen();
         return;
       }
-      const t = kanteBei(px, py);
-      const neu = t ? zieleVon(t, ev.altKey) : null;
-      if (JSON.stringify(neu && neu.ziele.map(z => [modell.rechtecke.indexOf(z.r), z.key])) !== JSON.stringify(kanteUnter && kanteUnter.ziele.map(z => [modell.rechtecke.indexOf(z.r), z.key]))) {
-        kanteUnter = neu;
-        zeichnen();
-      }
-      ui.bild.style.cursor = t ? (t.achse === 'x' ? 'ew-resize' : 'ns-resize') : 'crosshair';
+      const neu = griffBei(px, py, ev.altKey);
+      if (schluessel(neu) !== schluessel(griffUnter)) { griffUnter = neu; zeichnen(); }
+      ui.bild.style.cursor = neu ? neu.cursor : 'crosshair';
       zeigerStatus(invX(px), invY(py));
     });
     const loslassen = ev => {
-      if (zug) {
-        zug = null;
-        tabellen();
-        rechnenSpaeter();
-      } else if (druck && !druck.bewegt && erg && erg.ok && ev.type === 'pointerup') {
-        const x = Math.round(invX(druck.px)), y = Math.round(invY(druck.py));
+      const klick = druck && !druck.bewegt && !griff && erg && erg.ok && ev.type === 'pointerup';
+      if (klick) {
+        const x = runden(invX(druck.px)), y = runden(invY(druck.py));
         if (L.sonde(erg, x, y)) aendern(() => modell.sonden.push({ name: 'S' + (modell.sonden.length + 1), x, y }));
       }
-      druck = null;
+      griff = null; druck = null;
+      zeichnen();
     };
     ui.bild.addEventListener('pointerup', loslassen);
     ui.bild.addEventListener('pointercancel', loslassen);
     ui.bild.addEventListener('pointerleave', () => {
-      if (!zug && kanteUnter) { kanteUnter = null; zeichnen(); }
+      if (!griff && griffUnter) { griffUnter = null; zeichnen(); }
       delete ui.status.dataset.zeiger;
       ui.status.textContent = ui.status.dataset.rechnung || '';
     });
+    ui.bild.addEventListener('wheel', ev => {
+      if (!modell || !(ev.ctrlKey || ev.metaKey)) return;          // ohne Taste scrollt die Seite wie gewohnt
+      ev.preventDefault();
+      zoomen(Math.exp(-Math.max(-50, Math.min(50, ev.deltaY)) * 0.01), ...zeiger(ev));
+    }, { passive: false });
     function zeigerStatus(x, y) {
       if (!erg || !erg.ok) return;
-      const teile = [`x ${de(x, 0)} mm, y ${de(y, 0)} mm`];
-      const s = L.sonde(erg, x, y);
-      if (s) teile.push(`${de(s.T, 2)} °C`, `q ${de(s.q, 1)} W/m²`, s.stoff.name);
+      const n = ansicht.s > 4 ? 1 : 0, teile = [`${erg.rotation ? 'r' : 'x'} ${de(x, n)} mm, y ${de(y, n)} mm`], s = L.sonde(erg, x, y);
+      if (s) teile.push(`${de(s.T, 2)} °C`, `q ${dz(s.q)} W/m²`, s.stoff.name);
       else {
-        const i = L.zelleBei(erg.xs, x), j = L.zelleBei(erg.ys, y);
-        if (i >= 0 && j >= 0 && erg.art[i + j * erg.EX] === 2) {
-          const z = erg.bereiche[erg.bereichDer[i + j * erg.EX]];
-          teile.push(`${z.name}, Luft ${de(z.T, 1)} °C`);
-        }
+        const i = L.zelleBei(erg.xs, x), j = L.zelleBei(erg.ys, y), c = i + j * erg.EX;
+        if (i >= 0 && j >= 0 && erg.art[c] === 2) { const z = erg.bereiche[erg.bereichDer[c]]; teile.push(`${z.name}, ${de(z.T, 1)} °C`); }
       }
       ui.status.dataset.zeiger = '1';
       ui.status.textContent = teile.join(' · ') + ' · ' + (ui.status.dataset.rechnung || '');
@@ -700,18 +921,17 @@
     function speichernSpaeter() {
       clearTimeout(speichernZeit);
       speichernZeit = setTimeout(() => {
-        try { localStorage.setItem(SPEICHER, JSON.stringify({ modell, vorlageId })); } catch (e) { /* Speicher gesperrt: dann eben nicht */ }
+        if (schonen) return;
+        try { localStorage.setItem(SPEICHER, JSON.stringify({ modell, vorlageId, geaendert })); } catch (e) { /* Speicher gesperrt: dann eben nicht */ }
       }, 400);
     }
-    function melden(text) {
-      ui.meldung.textContent = text;
+    function melden(t) {
+      ui.meldung.textContent = t;
       clearTimeout(melden.zeit);
       melden.zeit = setTimeout(() => { ui.meldung.textContent = ''; }, 4000);
     }
     async function linkKopieren() {
-      const code = await D.kodieren(modell);
-      const url = location.origin + location.pathname + '#modell=' + code;
-      history.replaceState(null, '', url);
+      const url = location.origin + location.pathname + (vorlageVon(vorlageId) && !geaendert ? '#vorlage=' + vorlageId : '#modell=' + await D.kodieren(modell));
       try { await navigator.clipboard.writeText(url); melden('Link kopiert'); }
       catch (e) { window.prompt('Link zum Modell (kopieren mit Strg+C bzw. Cmd+C):', url); }
     }
@@ -724,39 +944,52 @@
     function jsonLaden() {
       const f = ui.datei.files && ui.datei.files[0];
       if (!f) return;
-      f.text().then(t => { setzen(JSON.parse(t), ''); geaendert = true; melden('Modell geladen'); })
+      f.text().then(t => { const m = D.normalisieren(JSON.parse(t)); merken(); setzen(m, ''); geaendert = true; melden('Modell geladen'); })
         .catch(() => melden('Die Datei ist kein gültiges Modell.'))
         .finally(() => { ui.datei.value = ''; });
     }
     async function ausAdresse() {
-      const h = location.hash;
+      const h = location.hash, eigenes = geaendert || schonen;
+      const laden = (m, id) => {
+        if (modell) merken(true);
+        setzen(m, id);
+        schonen = eigenes;
+        if (eigenes) melden('Ihr voriges Modell kommt mit „Rückgängig“ zurück.');
+        return true;
+      };
       if (h.startsWith('#modell=')) {
-        try { setzen(await D.dekodieren(h.slice(8)), ''); geaendert = true; return true; } catch (e) { melden('Der Link enthält kein gültiges Modell.'); }
+        try { laden(await D.dekodieren(h.slice(8)), ''); geaendert = true; return true; } catch (e) { melden('Der Link enthält kein gültiges Modell.'); }
       }
-      if (h.startsWith('#vorlage=')) {
-        const v = D.VORLAGEN.find(x => x.id === h.slice(9));
-        if (v) { setzen(v.modell(), v.id); return true; }
-      }
-      return false;
+      const v = h.startsWith('#vorlage=') && vorlageVon(h.slice(9));
+      return v ? laden(v.modell(), v.id) : false;
     }
 
     // ---------- Start ----------
+    // Ein gespeichertes eigenes Modell kommt auch dann zuerst, wenn der Link ein anderes nennt: so holt „Rückgängig“ es zurück
     (async () => {
-      if (await ausAdresse()) return;
-      try {
-        const g = JSON.parse(localStorage.getItem(SPEICHER) || 'null');
-        if (g && g.modell) { setzen(g.modell, g.vorlageId); return; }
-      } catch (e) { /* kein gespeichertes Modell */ }
-      setzen(D.VORLAGEN.find(v => v.id === 'aussenecke').modell(), 'aussenecke');
+      const gespeichert = nurEigenes => {
+        try {
+          const g = JSON.parse(localStorage.getItem(SPEICHER) || 'null');
+          if (!g || !g.modell || (nurEigenes && g.geaendert === false)) return false;
+          setzen(g.modell, g.vorlageId); geaendert = g.geaendert !== false; kopfzeile();
+          return true;
+        } catch (e) { return false; }
+      };
+      const eigenes = gespeichert(true);
+      if (await ausAdresse() || eigenes || gespeichert()) return;
+      setzen(vorlageVon('aussenecke').modell(), 'aussenecke');
     })();
     window.addEventListener('hashchange', () => { ausAdresse(); });
     let breite = 0;
+    // Das Bild nimmt Farben und Schrift der Seite: neu zeichnen nach dem Wechsel Hell/Dunkel und wenn die Schrift geladen ist
+    new MutationObserver(zeichnen).observe(document.body, { attributes: true, attributeFilter: ['data-md-color-scheme'] });
+    for (const dicke of [400, 600, 700]) document.fonts.load(`${dicke} 12px ${SCHRIFT}`).then(zeichnen, () => {});
     new ResizeObserver(() => {
       const w = ui.bild.clientWidth;
       if (!modell || Math.abs(w - breite) < 2) return;
+      const erstes = !breite;
       breite = w;
-      einpassen();
-      zeichnen();
+      if (!erstes || Math.abs(w - ansicht.w) > 1) einpassen(ausschnitt());
     }).observe(ui.bild);
   }
 
