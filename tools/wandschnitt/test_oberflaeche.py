@@ -189,6 +189,40 @@ async def lauf():
         m = await modell()
         pruefe('Rückgängig mitten im Ziehen', m['rechtecke'][3]['x1'] == 315 and len(m['sonden']) == 2, m['rechtecke'][3]['x1'])
 
+        # Einrasten: an anderen Kanten mit Hilfslinie, sonst im Raster; mit Strg (Mac: cmd) frei; das Raster merkt sich der Browser
+        await laden('#vorlage=aussenwand')
+        await ziehen((140, 800), (100, 800), 'Alt')                          # nur die Kante der Dämmung, die Wand bleibt bei 140
+        x1 = (await modell())['rechtecke'][2]['x1']
+        pruefe('Vorbereitung: Dämmung endet bei 100 mm', x1 == 100, x1)
+        a, b, c, oben = await punkt(100, 800), await punkt(137, 800), await punkt(140, 800), await punkt(140, 1000)
+        k = await s.locator('.ws-bild').bounding_box()
+        await s.mouse.move(*a)
+        await s.mouse.down()
+        await s.mouse.move(*b, steps=4)
+        await ruhe()
+        # Hilfslinie: Akzentfarbe in der Spalte x = 140 oberhalb der Wand, wo sonst nichts in dieser Farbe liegt
+        linie = await s.evaluate('''([x, h]) => { const c = document.querySelector('.ws-bild'), f = c.width / c.clientWidth;
+            const d = c.getContext('2d').getImageData(Math.round(x * f) - 2, 0, 5, Math.max(1, Math.round(h * f))).data;
+            for (let i = 0; i < d.length; i += 4) if (d[i] < 60 && Math.abs(d[i + 1] - 158) < 40 && Math.abs(d[i + 2] - 227) < 40) return true;
+            return false; }''', [c[0] - k['x'], oben[1] - k['y'] - 3])
+        await s.mouse.up()
+        m = await modell()
+        pruefe('Kante rastet an der Nachbarkante ein', m['rechtecke'][2]['x1'] == 140, m['rechtecke'][2]['x1'])
+        pruefe('Beim Einrasten zeigt eine Hilfslinie die Linie', linie and oben[1] - k['y'] > 8, oben[1] - k['y'])
+        await s.get_by_label('Raster beim Ziehen').select_option('100')
+        await ziehen((315, 800), (436, 800))
+        x1 = (await modell())['rechtecke'][3]['x1']
+        pruefe('Raster 100 mm', x1 == 400, x1)
+        await ziehen((400, 800), (437, 800), 'ControlOrMeta')
+        x1 = (await modell())['rechtecke'][3]['x1']
+        pruefe('Mit Strg frei, ohne Raster', x1 % 100 != 0 and abs(x1 - 437) <= 1, x1)
+        await laden('#vorlage=aussenwand', leeren=False)
+        pruefe('Das Raster bleibt nach dem Neuladen', await s.get_by_label('Raster beim Ziehen').input_value() == '100')
+        await laden('#vorlage=aussenwand')
+        await ziehen((140, 500), (312, 300))                                 # Sonde an der Trennfuge nahe an die Oberfläche innen
+        sn = (await modell())['sonden'][1]
+        pruefe('Sonde rastet an der Oberfläche ein', sn['x'] == 315 and abs(sn['y'] - 300) <= 1, sn)
+
         # Sonden: Klick, Ziehen, Eingabe, Löschen
         await laden('#vorlage=aussenwand')
         await s.mouse.click(*await punkt(230, 300))
@@ -213,6 +247,10 @@ async def lauf():
         await ziehen((33.45 * .8, -33.45 * .6), (40 * .8, -40 * .6))
         k = [r for r in (await modell())['rechtecke'] if r.get('form') == 'kreis']
         pruefe('Rand ziehen ändert den Durchmesser', abs(k[0]['d'] - 80) < 1 and k[1]['d'] == 26.9, [r['d'] for r in k])
+        w = k[0]['d'] / 2 * 0.7071
+        await ziehen((w, w), (49.3 * 0.7071, 49.3 * 0.7071))               # bis kurz vor die Kante des Kastens bei 50 mm
+        k = [r for r in (await modell())['rechtecke'] if r.get('form') == 'kreis']
+        pruefe('Kreisrand rastet an der Kante ein', k[0]['d'] == 100, [r['d'] for r in k])
 
         # Zoom und Verschieben
         await laden('#vorlage=erdkabel')
@@ -289,7 +327,7 @@ async def lauf():
         await s.evaluate("(() => { const L = window.WandschnittLoeser, r = L.rechnen; window.rechnungen = 0; L.rechnen = (...a) => { window.rechnungen++; return r(...a); }; })()")
         await ziehen((0, 65), (-75, 65))
         p = (await modell())['pfad']
-        pruefe('Pfadende B ziehen', abs(p['x1'] + 75) <= 0.2 and abs(p['y1'] - 65) <= 0.2 and p['x0'] == 0, p)
+        pruefe('Pfadende B rastet an der Ecke ein', p['x1'] == -75 and p['y1'] == 65 and p['x0'] == 0, p)
         pruefe('Pfad ziehen rechnet nicht neu', await s.evaluate('window.rechnungen') == 0, await s.evaluate('window.rechnungen'))
         for f, v in (('x1', '-75'), ('y1', '65')):
             await feld('pf-' + f).fill(v)

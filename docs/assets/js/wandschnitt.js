@@ -5,7 +5,7 @@
 
   // ANSYS-Legende: neun Bänder von Blau nach Rot (wie hero-anim.js)
   const BAENDER = [[0, 0, 255], [0, 178, 255], [0, 255, 255], [0, 255, 178], [0, 255, 0], [178, 255, 0], [255, 255, 0], [255, 178, 0], [255, 0, 0]];
-  const SPEICHER = 'wandschnitt-modell';
+  const SPEICHER = 'wandschnitt-modell', RASTER = 'wandschnitt-raster';
   const ROLLEN = [['innen', 'innen'], ['aussen', 'außen'], ['sonstige', 'sonstige']];
   // Umgebungen: Tönung der Fläche [r, g, b, a] und Farbe der Kanten, nach der Richtung des Wärmestroms
   const TON = { hinein: [[229, 48, 9, 26], '#e53009'], hinaus: [[0, 158, 227, 33], '#009ee3'], ohne: [[135, 147, 154, 41], '#87939a'] };
@@ -38,7 +38,8 @@
   function starten(wurzel) {
     const L = window.WandschnittLoeser, D = window.WandschnittDaten;
     let modell = null, erg = null, iso = null, feld = null, vorlageId = '', geaendert = false;
-    const opt = { baender: true, isolinien: true, netz: false, mass: 'aussen', pfad: 'T' };
+    const opt = { baender: true, isolinien: true, netz: false, mass: 'aussen', pfad: 'T', raster: 1 };
+    try { const r = +localStorage.getItem(RASTER); if ([1, 10, 100].includes(r)) opt.raster = r; } catch (e) { /* ohne Speicher gilt 1 mm */ }
     // folgen: nach jeder Änderung wieder das ganze Modell zeigen; aus, sobald jemand zoomt, verschiebt oder „Detail“ wählt
     const ansicht = { s: 1, ox: 0, oy: 0, w: 0, h: 0, folgen: true };
     const verlauf = [], aufgeklappt = new Set();
@@ -82,10 +83,15 @@
     ui.fehler = el('div', { class: 'ws-fehler', 'aria-live': 'polite', hidden: true });
     ui.status = el('div', { class: 'ws-status', 'aria-live': 'off' });
     ui.netz = el('select', { 'aria-label': 'Netzweite', onchange: () => aendern(() => { modell.netz = +ui.netz.value; }) });
+    ui.raster = el('select', { 'aria-label': 'Raster beim Ziehen', title: 'Schrittweite beim Ziehen im Bild, wenn keine Kante in Reichweite ist',
+      onchange: () => { opt.raster = +ui.raster.value; try { localStorage.setItem(RASTER, ui.raster.value); } catch (e) { /* dann gilt die Wahl bis zum Neuladen */ } } },
+    [1, 10, 100].map(v => el('option', { value: v, text: `${v} mm` })));
+    ui.raster.value = String(opt.raster);
     ui.grenze = el('input', { type: 'number', step: 'any', 'aria-label': 'Grenzlinie in °C', onchange: () => aendern(() => { const v = zahl(ui.grenze.value); modell.grenze = Number.isFinite(v) ? v : null; }) });
     const schalter = (key, text) => el('label', {}, el('input', { type: 'checkbox', checked: opt[key], onchange: e => { opt[key] = e.target.checked; feld = null; zeichnen(); } }), text);
     ui.hilfe = el('ul', { class: 'ws-hilfe', hidden: true }, [
-      'Kante ziehen: Alle Kanten auf derselben Linie wandern mit. Mit Alt bewegt sich nur die Kante dieser Fläche, mit Umschalt geht es in groben Schritten.',
+      'Kante ziehen: Alle Kanten auf derselben Linie wandern mit. Mit Alt bewegt sich nur die Kante dieser Fläche.',
+      'Einrasten beim Ziehen: Kanten, Kreise, Sonden und Pfadenden rasten an anderen Kanten, an Kreisen und an den Achsen ein, eine gestrichelte Hilfslinie zeigt die Linie. Sonst gilt das Raster unter dem Bild, mit Umschalt das zehnfache. Mit Strg (Mac: cmd) geht es frei.',
       'Kreis: an der Mitte ziehen verschiebt ihn, am Rand ziehen ändert den Durchmesser.',
       'Klick ins Material setzt eine Sonde. Sonden lassen sich ziehen.',
       'Pfad: in den Ergebnissen anlegen oder mit Umschalt von einer freien Stelle aus ziehen. Die Enden A und B lassen sich ziehen.',
@@ -130,7 +136,7 @@
             knopf('Bedienung', ev => { ui.hilfe.hidden = !ui.hilfe.hidden; ev.target.setAttribute('aria-expanded', String(!ui.hilfe.hidden)); }, { class: 'ws-klein', 'aria-expanded': 'false' })),
           el('div', { class: 'ws-anzeige' },
             schalter('baender', 'Temperaturbänder'), schalter('isolinien', 'Isothermen'), schalter('netz', 'Netz'),
-            el('label', {}, 'Grenzlinie', ui.grenze, '°C'), el('label', {}, 'Netzweite', ui.netz))),
+            el('label', {}, 'Grenzlinie', ui.grenze, '°C'), el('label', {}, 'Netzweite', ui.netz), el('label', {}, 'Raster', ui.raster))),
         el('div', { class: 'ws-tafel' }, ui.vorlagetext, ui.reiter, ui.ergebnisse, ui.aufbau)));
     function reiterWaehlen(id) {
       for (const b of ui.reiter.children) b.setAttribute('aria-selected', String(b.dataset.tafel === id));
@@ -599,6 +605,7 @@
       }
       if (markiert) { umriss(g, markiert); g.lineWidth = 2; g.strokeStyle = akzent; g.setLineDash([5, 3]); g.stroke(); g.setLineDash([]); }
       if (griff || griffUnter) griffZeichnen(g, griff || griffUnter, akzent);
+      if (griff && griff.hilfe) hilfslinien(g, griff.hilfe, akzent);
       if (schild) {
         const [x0, y0, x1, y1] = schild.k;
         g.fillStyle = '#ffffff'; g.fillRect(x0, y0, x1 - x0, y1 - y0);
@@ -770,6 +777,17 @@
       }
     }
     const pfadEnde = (p, key) => (key === 'a' ? { x: p.x0, y: p.y0 } : { x: p.x1, y: p.y1 });
+    // Hilfslinien beim Einrasten: gestrichelt über das ganze Bild, auf hellem Grund, damit sie auf jedem Temperaturband zu sehen sind
+    function hilfslinien(g, h, farbe) {
+      if (!h.x.length && !h.y.length) return;
+      g.save();
+      g.beginPath();
+      for (const x of h.x) { g.moveTo(X(x), 0); g.lineTo(X(x), ansicht.h); }
+      for (const y of h.y) { g.moveTo(0, Y(y)); g.lineTo(ansicht.w, Y(y)); }
+      g.lineWidth = 4; g.strokeStyle = 'rgba(255, 255, 255, .85)'; g.stroke();
+      g.setLineDash([7, 5]); g.lineWidth = 2; g.strokeStyle = farbe; g.stroke();
+      g.restore();
+    }
     function griffZeichnen(g, k, farbe) {
       const z = k.ziele[0];
       if (!z) return;                                 // Pfad mit Umschalt, noch nicht gezogen
@@ -1012,21 +1030,69 @@
       for (const { r, key } of ziele) if (key === paar[0]) hi = Math.min(hi, r[paar[1]] - 0.5); else lo = Math.max(lo, r[paar[0]] + 0.5);
       return { art: 'kante', achse, ziele, lo, hi, cursor: achse === 'x' ? 'ew-resize' : 'ns-resize' };
     }
-    // Schrittweite beim Ziehen: 1 mm, stark vergrößert 0,1 mm, mit Umschalt das Zehnfache
-    const runden = (v, grob) => { const s = (ansicht.s > 4 ? 0.1 : 1) * (grob ? 10 : 1); return ganz(Math.round(v / s) * s); };
-    function griffBewegen(x, y, grob) {
+    // Schrittweite: 1 mm, stark vergrößert 0,1 mm, oder das Raster beim Ziehen; mit Umschalt das Zehnfache
+    const runden = (v, grob, raster = 1) => { const s = (raster > 1 ? raster : ansicht.s > 4 ? 0.1 : 1) * (grob ? 10 : 1); return ganz(Math.round(v / s) * s); };
+    // Einrasten beim Ziehen: Linien je Achse aus Rechteckkanten, Kreismitten und Kreisrändern, dazu die Achsen x = 0 und y = 0.
+    // Was mit dem Griff wandert, zählt nicht (sonst bliebe es an seiner alten Stelle hängen).
+    const FANGEN = 8;                                 // Reichweite in Bildpunkten
+    function fanglinien(g) {
+      const x = [0], y = [0], wandert = new Set(g.art === 'punkt' || g.art === 'durchmesser' ? g.ziele : []);
+      const gezogen = (r, key) => g.art === 'kante' && g.ziele.some(z => z.r === r && z.key === key);
+      for (const r of modell.rechtecke) {
+        if (wandert.has(r)) continue;
+        if (istKreis(r)) { x.push(r.x - r.d / 2, r.x, r.x + r.d / 2); y.push(r.y - r.d / 2, r.y, r.y + r.d / 2); continue; }
+        for (const key of ['x0', 'x1']) if (!gezogen(r, key)) x.push(r[key]);
+        for (const key of ['y0', 'y1']) if (!gezogen(r, key)) y.push(r[key]);
+      }
+      return { x, y };
+    }
+    // Gezogene Koordinate: auf die nächste Linie in Reichweite (merkt sie als Hilfslinie), sonst ins Raster; frei (Strg): nur fein gerundet
+    function fangen(v, linien, grob, frei, hilfe) {
+      if (frei) return runden(v, grob);
+      let t = null, bd = FANGEN / ansicht.s;
+      for (const w of linien) { const d = Math.abs(w - v); if (d <= bd) { bd = d; t = w; } }
+      if (t === null) return runden(v, grob, opt.raster);
+      hilfe.push(t);
+      return t;
+    }
+    // Anfang eines Pfads mit Umschalt: rastet ein wie beim Ziehen
+    function fangPunkt(px, py, frei) {
+      const f = fanglinien({ art: '', ziele: [] }), h = { x: [], y: [] };
+      return [fangen(invX(px), f.x, false, frei, h.x), fangen(invY(py), f.y, false, frei, h.y)];
+    }
+    // Kreisrand: rastet ein, wo er eine Linie berührt (Durchmesser = zweimal ihr Abstand von der Mitte), sonst Durchmesser im Raster
+    function durchmesser(k, x, y, grob, frei, hilfe) {
+      const r = Math.hypot(x - k.x, y - k.y);
+      if (!frei) {
+        let best = null, bd = FANGEN / ansicht.s;
+        for (const [achse, m] of [['x', k.x], ['y', k.y]]) for (const t of griff.fang[achse]) {
+          const a = Math.abs(t - m), d = Math.abs(a - r);
+          if (a > 0.25 && d <= bd) { bd = d; best = [achse, t, a]; }
+        }
+        if (best) { hilfe[best[0]].push(best[1]); return ganz(2 * best[2]); }
+      }
+      return Math.max(0.5, runden(2 * r, grob, frei ? 1 : opt.raster));
+    }
+    function griffBewegen(x, y, grob, frei) {
       const erst = !!griff.neu;
       if (erst) {                                     // Pfad mit Umschalt: A liegt, wo gedrückt wurde, B folgt dem Zeiger
         druck.geaendert = true; merken();
         modell.pfad = { x0: griff.neu[0], y0: griff.neu[1], x1: griff.neu[0], y1: griff.neu[1] };
         griff = { art: 'pfad', ziele: [modell.pfad], key: 'b', cursor: 'move', nurAnzeige: true };
       }
-      const neu = [];                                 // [Objekt, Eigenschaft, Wert]
-      if (griff.art === 'pfad') { const [kx, ky] = griff.key === 'a' ? ['x0', 'y0'] : ['x1', 'y1']; neu.push([griff.ziele[0], kx, runden(x, grob)], [griff.ziele[0], ky, runden(y, grob)]); }
-      else if (griff.art === 'punkt') for (const z of griff.ziele) neu.push([z, 'x', runden(x, grob)], [z, 'y', runden(y, grob)]);
-      else if (griff.art === 'durchmesser') neu.push([griff.ziele[0], 'd', Math.max(0.5, runden(2 * Math.hypot(x - griff.ziele[0].x, y - griff.ziele[0].y), grob))]);
-      else for (const z of griff.ziele) neu.push([z.r, z.key, Math.min(griff.hi, Math.max(griff.lo, runden(griff.achse === 'x' ? x : y, grob)))]);
-      if (!erst && neu.every(([o, k, v]) => o[k] === v)) return;
+      if (!griff.fang) griff.fang = fanglinien(griff);
+      const f = griff.fang, hilfe = { x: [], y: [] }, neu = [];   // neu: [Objekt, Eigenschaft, Wert]
+      if (griff.art === 'pfad') { const [kx, ky] = griff.key === 'a' ? ['x0', 'y0'] : ['x1', 'y1']; neu.push([griff.ziele[0], kx, fangen(x, f.x, grob, frei, hilfe.x)], [griff.ziele[0], ky, fangen(y, f.y, grob, frei, hilfe.y)]); }
+      else if (griff.art === 'punkt') { const px = fangen(x, f.x, grob, frei, hilfe.x), py = fangen(y, f.y, grob, frei, hilfe.y); for (const z of griff.ziele) neu.push([z, 'x', px], [z, 'y', py]); }
+      else if (griff.art === 'durchmesser') neu.push([griff.ziele[0], 'd', durchmesser(griff.ziele[0], x, y, grob, frei, hilfe)]);
+      else {
+        const a = griff.achse, v0 = fangen(a === 'x' ? x : y, f[a], grob, frei, hilfe[a]), v = Math.min(griff.hi, Math.max(griff.lo, v0));
+        if (v !== v0) hilfe[a].length = 0;           // an der Grenze angekommen: die Linie liegt woanders
+        for (const z of griff.ziele) neu.push([z.r, z.key, v]);
+      }
+      const hilfeNeu = JSON.stringify(hilfe) !== JSON.stringify(griff.hilfe || { x: [], y: [] });
+      griff.hilfe = hilfe;
+      if (!erst && neu.every(([o, k, v]) => o[k] === v)) { if (hilfeNeu) zeichnen(); return; }
       if (!druck.geaendert) { druck.geaendert = true; merken(); }
       for (const [o, k, v] of neu) o[k] = v;
       nachAenderung(false, griff.nurAnzeige);
@@ -1038,7 +1104,7 @@
       if (!modell || ev.button) return;
       const [px, py] = zeiger(ev);
       griff = griffBei(px, py, ev.altKey);
-      if (!griff && ev.shiftKey && erg && erg.ok) griff = { art: 'pfad', neu: [runden(invX(px)), runden(invY(py))], ziele: [], cursor: 'crosshair', nurAnzeige: true };
+      if (!griff && ev.shiftKey && erg && erg.ok) griff = { art: 'pfad', neu: fangPunkt(px, py, ev.ctrlKey || ev.metaKey), ziele: [], cursor: 'crosshair', nurAnzeige: true };
       druck = { px, py, ox: ansicht.ox, oy: ansicht.oy, bewegt: false };
       ui.bild.setPointerCapture(ev.pointerId);
       ev.preventDefault();
@@ -1048,7 +1114,7 @@
       const [px, py] = zeiger(ev);
       if (druck && Math.hypot(px - druck.px, py - druck.py) > 4) druck.bewegt = true;
       if (druck && !druck.bewegt) return;
-      if (griff) { griffBewegen(invX(px), invY(py), ev.shiftKey); zeigerStatus(invX(px), invY(py)); return; }
+      if (griff) { griffBewegen(invX(px), invY(py), ev.shiftKey, ev.ctrlKey || ev.metaKey); zeigerStatus(invX(px), invY(py)); return; }
       if (druck) {
         ansicht.ox = druck.ox + px - druck.px; ansicht.oy = druck.oy + py - druck.py;
         ansicht.folgen = false;
