@@ -502,8 +502,8 @@ async def lauf():
         pruefe('Vorgegebene Wärmestromdichte lässt sich wegnehmen', not any(b.get('q') for b in (await modell())['bereiche'])
                and 'Wärmestromdichte 420,0 W/m' not in await s.locator('.ws-ergebnisse').text_content())
 
-        # Grenze zwischen zwei Materialien als kräftige dunkle Linie, damit sie sich vom Farbbild und den feinen Isothermen abhebt (Wunsch Felix 17.12.2026).
-        # Doppelte Pixeldichte, abgelesen an der Fuge EPS/Kalksandstein bei y 150 mm, fern der Sonde: die Linie ist 2,6 Pixel breit, also mindestens 4 Bildpunkte ganz dunkel
+        # Grenze zwischen zwei Materialien als weiße Fuge, damit sie sich vom Farbbild und den dunklen Isothermen abhebt (Wunsch Felix 17.12.2026).
+        # Doppelte Pixeldichte, abgelesen an der Fuge EPS/Kalksandstein bei y 150 mm, fern der Sonde: die Fuge ist 3 Pixel breit, also mindestens 4 Bildpunkte ganz weiß
         k2 = await browser.new_context(viewport={'width': 1440, 'height': 810}, device_scale_factor=2)
         s2 = await k2.new_page()
         s2.on('pageerror', lambda e: seitenfehler.append(str(e)))
@@ -519,8 +519,8 @@ async def lauf():
             const x = Math.round((px - k.left) * f), y = Math.round((py - k.top) * f);
             return Array.from({ length: 25 }, (_, i) => Array.from(g.getImageData(x - 12 + i, y, 1, 1).data.slice(0, 3)));
         }''', [px, py])
-        dunkel = [i - 12 for i, p in enumerate(reihe) if max(p) <= 60]
-        pruefe('Materialgrenze als kräftige dunkle Linie', len(dunkel) >= 4 and max(dunkel) - min(dunkel) <= 6, reihe)
+        weiss = [i - 12 for i, p in enumerate(reihe) if min(p) >= 250]
+        pruefe('Materialgrenze als weiße Fuge', len(weiss) >= 4 and max(weiss) - min(weiss) <= 7, reihe)
         await k2.close()
 
         # Lässt sich eine Anordnung nicht rechnen, steht eine Meldung da und keine alten Zahlen

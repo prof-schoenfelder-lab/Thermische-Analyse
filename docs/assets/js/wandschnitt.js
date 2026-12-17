@@ -604,11 +604,11 @@
         if (!feld) feld = feldBild();
         g.imageSmoothingEnabled = false;
         g.drawImage(feld, 0, 0, w, h);
-        // Kanten des Modells dünn; Grenzen zwischen zwei Materialien kräftig, die Isothermen darunter fein, damit sich beides klar unterscheidet
+        // Kanten des Modells dünn; Grenzen zwischen zwei Materialien als weiße Fuge, damit sie sich vom Farbbild und den dunklen Isothermen abheben
         const kanten = [], zwischen = [];
         for (const [p, q, art] of erg.grenzen) (art === -2 ? zwischen : kanten).push([erg.X[p], erg.Y[p], erg.X[q], erg.Y[q]]);
         g.lineCap = 'round';
-        g.lineWidth = 2.6; g.strokeStyle = '#1b2327';
+        g.lineWidth = 3; g.strokeStyle = '#ffffff';
         strecken(g, zwischen);
         g.lineCap = 'butt';
         g.lineWidth = 1.2; g.strokeStyle = 'rgba(20, 28, 32, .8)';
@@ -616,7 +616,7 @@
         if (opt.netz) netzZeichnen(g);
         const I = opt.isolinien && opt.baender ? isolinienHolen() : [];
         for (const st of I) {
-          g.lineWidth = st.grenze ? 2.4 : 0.8; g.strokeStyle = st.grenze ? warn : 'rgba(0, 0, 0, .35)';
+          g.lineWidth = st.grenze ? 2.4 : 1; g.strokeStyle = st.grenze ? warn : 'rgba(0, 0, 0, .55)';
           if (st.grenze) g.setLineDash([7, 4]);
           strecken(g, st.seg);
           g.setLineDash([]);
