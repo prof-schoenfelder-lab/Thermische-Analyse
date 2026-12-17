@@ -12,6 +12,7 @@
   const NETZWEITEN = [2, 5, 10, 20, 50, 100, 200];
   const EIGENE_FARBEN = ['#eadff0', '#dfe8d2', '#f3dfc8', '#d6e3ee', '#ead2d2', '#dcd7c4'];
   const SCHRIFT = '"Source Sans Pro", Arial, sans-serif';
+  const NUMMER_R = 9;                 // Halbmesser der Materialnummern im Bild, in Pixeln
   const de = (v, n) => (Number.isFinite(v) ? v.toFixed(n).replace(/^-(0(\.0*)?)$/, '$1').replace('.', ',').replace('-', '−') : '');
   const dz = v => de(v, Math.abs(v) >= 100 ? 1 : Math.abs(v) >= 10 ? 2 : 3);
   const zahl = s => parseFloat(String(s).replace(',', '.'));
@@ -37,8 +38,8 @@
 
   function starten(wurzel) {
     const L = window.WandschnittLoeser, D = window.WandschnittDaten;
-    let modell = null, erg = null, iso = null, feld = null, vorlageId = '', geaendert = false;
-    const opt = { baender: true, isolinien: true, netz: false, mass: 'aussen', pfad: 'T', raster: 1 };
+    let modell = null, erg = null, iso = null, feld = null, nummerJe = null, vorlageId = '', geaendert = false;
+    const opt = { baender: true, isolinien: true, nummern: true, netz: false, mass: 'aussen', pfad: 'T', raster: 1 };
     try { const r = +localStorage.getItem(RASTER); if ([1, 10, 100].includes(r)) opt.raster = r; } catch (e) { /* ohne Speicher gilt 1 mm */ }
     // folgen: nach jeder Änderung wieder das ganze Modell zeigen; aus, sobald jemand zoomt, verschiebt oder „Detail“ wählt
     const ansicht = { s: 1, ox: 0, oy: 0, w: 0, h: 0, folgen: true };
@@ -78,6 +79,7 @@
     ui.skizze = el('details', { class: 'ws-skizze', open: true }, el('summary', { text: 'Aufgabenskizze aus der Kursseite' }), ui.skizzeLink);
     ui.vorlagetext = el('div', { class: 'ws-vorlagetext' }, ui.text, ' ', ui.seite, ui.skizze);
     ui.legende = el('div', { class: 'ws-legende', 'aria-label': 'Farblegende Temperatur' });
+    ui.nummern = el('div', { class: 'ws-nummern', 'aria-label': 'Materialnummern im Bild', hidden: true });
     ui.bild = el('canvas', { class: 'ws-bild', role: 'img', 'aria-label': 'Wandschnitt mit Temperaturfeld' });
     ui.detail = knopf('Detail', () => { ansicht.folgen = false; zeigen(detailKasten()); }, { title: 'Auf die wichtigste Stelle zoomen, zum Beispiel das Rohr' });
     ui.fehler = el('div', { class: 'ws-fehler', 'aria-live': 'polite', hidden: true });
@@ -130,12 +132,12 @@
           el('div', { class: 'ws-bildrahmen' }, ui.legende,
             el('div', { class: 'ws-leinwand' }, ui.bild, ui.hilfe, ui.meldung,
               el('div', { class: 'ws-zoom' }, ui.detail, knopf('Alles', () => { ansicht.folgen = true; einpassen(); }, { title: 'Ganzes Modell zeigen, auch nach jeder Änderung' }),
-                klein('−', 'Verkleinern', () => zoomen(1 / 1.5)), klein('+', 'Vergrößern', () => zoomen(1.5))))),
+                klein('−', 'Verkleinern', () => zoomen(1 / 1.5)), klein('+', 'Vergrößern', () => zoomen(1.5)))), ui.nummern),
           ui.fehler,
           el('div', { class: 'ws-statuszeile' }, ui.status,
             knopf('Bedienung', ev => { ui.hilfe.hidden = !ui.hilfe.hidden; ev.target.setAttribute('aria-expanded', String(!ui.hilfe.hidden)); }, { class: 'ws-klein', 'aria-expanded': 'false' })),
           el('div', { class: 'ws-anzeige' },
-            schalter('baender', 'Temperaturbänder'), schalter('isolinien', 'Isothermen'), schalter('netz', 'Netz'),
+            schalter('baender', 'Temperaturbänder'), schalter('isolinien', 'Isothermen'), schalter('nummern', 'Materialnummern'), schalter('netz', 'Netz'),
             el('label', {}, 'Grenzlinie', ui.grenze, '°C'), el('label', {}, 'Netzweite', ui.netz), el('label', {}, 'Raster', ui.raster))),
         el('div', { class: 'ws-tafel' }, ui.vorlagetext, ui.reiter, ui.ergebnisse, ui.aufbau)));
     function reiterWaehlen(id) {
@@ -182,7 +184,7 @@
         neuRechnen = false;
         try { erg = L.rechnen(modell, D.BIBLIOTHEK); }
         catch (e) { erg = { ok: false, fehler: ['Diese Anordnung lässt sich nicht rechnen. Verschieben Sie die letzte Fläche ein wenig oder nehmen Sie die Änderung zurück.'] }; }
-        iso = null; feld = null;
+        iso = null; feld = null; nummerJe = null;
       }
       pfadZeiger = null;
       if (listenFaellig) { listenFaellig = false; listen(); } else werteNachfuehren();
@@ -504,7 +506,7 @@
       const w = Math.round(ansicht.w), h = Math.round(ansicht.h);
       const c = document.createElement('canvas');
       c.width = w; c.height = h;
-      const g = c.getContext('2d'), img = g.createImageData(w, h), px = img.data;
+      const g = c.getContext('2d'), img = g.createImageData(w, h), px = img.data, welche = new Int16Array(w * h);      // welche: Material je Pixel, Nummer in stoffListe + 1
       const { xs, ys, NX, EX, art, T, stoffDer, bereichDer } = erg;
       const ci = new Int32Array(w), cf = new Float64Array(w);
       for (let p = 0; p < w; p++) {
@@ -526,6 +528,7 @@
           const i = ci[p], z = i < 0 ? 0 : art[i + j * EX];
           if (z === 1) {
             const k = i + j * NX, fx = cf[p];
+            welche[q * w + p] = stoffDer[i + j * EX] + 1;
             setzen(4 * (q * w + p), opt.baender ? BAENDER[bandVon((1 - fy) * ((1 - fx) * T[k] + fx * T[k + 1]) + fy * ((1 - fx) * T[k + NX] + fx * T[k + NX + 1]))] : farben[stoffDer[i + j * EX]]);
           } else if (z === 2) setzen(4 * (q * w + p), toene[bereichDer[i + j * EX]]);
         }
@@ -540,9 +543,11 @@
           const x = p + 0.5 - ax, y = q + 0.5 - ay, u = (x * dy - dx * y) / D, v = (bx * y - x * by) / D;
           if (u < -1e-6 || v < -1e-6 || u + v > 1 + 1e-6) continue;
           setzen(4 * (q * w + p), st.art === 2 ? toene[st.nr] : opt.baender ? BAENDER[bandVon(T[a] + u * (T[b] - T[a]) + v * (T[d] - T[a]))] : farben[st.nr]);
+          welche[q * w + p] = st.art === 1 ? st.nr + 1 : 0;
         }
       }
       g.putImageData(img, 0, 0);
+      c.welche = welche;
       return c;
     }
 
@@ -603,8 +608,10 @@
         if (modell.pfad) pfadZeichnen(g, belegt, akzent);
         markenZeichnen(g, belegt);
         umgebungsnamen(g, text2, belegt);
+        ui.bild.dataset.nummern = opt.nummern ? nummernZeichnen(g, belegt) : '[]';
         isothermenBeschriften(g, I, warn, belegt);
       } else {
+        ui.bild.dataset.nummern = '[]';
         // Ohne Rechnung (Fehler im Modell) wenigstens die Flächen zeigen
         const st = stoffe();
         for (const r of modell.rechtecke) {
@@ -625,6 +632,7 @@
         schreiben(g, schild.t, x0 + 6, (y0 + y1) / 2 + 0.5, '#1b2327', true);
       }
       legende();
+      nummernListe();
     }
     // Ränder außerhalb des Materials: farbiges Band, wo eine Umgebung wirkt, Schraffur an adiabaten Kanten (nicht an der Drehachse)
     function raender(g, farbe) {
@@ -786,6 +794,156 @@
         belegt.push(kastenUm(p));
         schreiben(g, t, p[0], p[1], st.grenze ? warn : '#1b2327');
       }
+    }
+    // ---------- Materialnummern ----------
+    // Nummer je Material in der Reihenfolge der Flächenliste, nur für Materialien, die nach dem Überdecken noch im Modell liegen
+    function stoffNummern() {
+      if (nummerJe) return nummerJe;
+      const da = new Uint8Array(erg.stoffListe.length);
+      erg.art.forEach((z, c) => { if (z === 1) da[erg.stoffDer[c]] = 1; });
+      for (const teile of erg.stuecke.values()) for (const st of teile) if (st.art === 1) da[st.nr] = 1;
+      let n = 0;
+      nummerJe = Array.from(da, v => (v ? ++n : 0));
+      return nummerJe;
+    }
+    // Zusammenhängende Materialflecken im Feldbild. Je Pixel der Abstand zum Rand seines Flecks (3 je Pixel quer, 4 schräg; der Bildrand
+    // zählt mit). Je Fleck die Plätze im Inneren, an denen eine Nummer ganz hineinpasst: erst die mit viel Luft rundherum (nicht direkt
+    // an einem Rohr mitten im Erdreich), dann die knappen, jeweils nach Nähe zum Schwerpunkt. Passt sie nirgends, ist der Fleck schmal;
+    // sein Anker ist die Mitte der schmalen Stelle nahe dem Schwerpunkt.
+    function stoffFlecken(welche, w, h) {
+      const n = w * h, d = new Uint16Array(n), fleck = new Int32Array(n).fill(-1), reihe = new Int32Array(n), liste = [];
+      for (let q = 0; q < h; q++) for (let p = 0, o = q * w; p < w; p++, o++) {          // vorwärts: links, oben, schräg oben
+        const m = welche[o];
+        if (!m) continue;
+        if (!p || !q || welche[o - 1] !== m || welche[o - w] !== m) { d[o] = 3; continue; }
+        d[o] = Math.min(d[o - 1] + 3, d[o - w] + 3, welche[o - w - 1] === m ? d[o - w - 1] + 4 : 4, p < w - 1 && welche[o - w + 1] === m ? d[o - w + 1] + 4 : 4);
+      }
+      for (let q = h - 1; q >= 0; q--) for (let p = w - 1, o = q * w + w - 1; p >= 0; p--, o--) {      // rückwärts: rechts, unten, schräg unten
+        const m = welche[o];
+        if (!m || d[o] === 3) continue;
+        if (p === w - 1 || q === h - 1 || welche[o + 1] !== m || welche[o + w] !== m) { d[o] = 3; continue; }
+        d[o] = Math.min(d[o], d[o + 1] + 3, d[o + w] + 3, welche[o + w + 1] === m ? d[o + w + 1] + 4 : 4, p > 0 && welche[o + w - 1] === m ? d[o + w - 1] + 4 : 4);
+      }
+      const frei = 3 * (NUMMER_R + 2);
+      let ende = 0;
+      for (let s = 0; s < n; s++) {
+        const m = welche[s];
+        if (!m || fleck[s] >= 0) continue;
+        const id = liste.length, anfang = ende;                // Breitensuche; die Pixel des Flecks stehen danach in reihe[anfang, ende)
+        let kopf = ende, sx = 0, sy = 0, x0 = w, y0 = h, x1 = 0, y1 = 0, dmax = 0;
+        fleck[s] = id; reihe[ende++] = s;
+        while (kopf < ende) {
+          const o = reihe[kopf++], p = o % w, q = (o - p) / w;
+          sx += p; sy += q;
+          if (p < x0) x0 = p;
+          if (p > x1) x1 = p;
+          if (q < y0) y0 = q;
+          if (q > y1) y1 = q;
+          if (d[o] > dmax) dmax = d[o];
+          if (p > 0 && fleck[o - 1] < 0 && welche[o - 1] === m) { fleck[o - 1] = id; reihe[ende++] = o - 1; }
+          if (p < w - 1 && fleck[o + 1] < 0 && welche[o + 1] === m) { fleck[o + 1] = id; reihe[ende++] = o + 1; }
+          if (q > 0 && fleck[o - w] < 0 && welche[o - w] === m) { fleck[o - w] = id; reihe[ende++] = o - w; }
+          if (q < h - 1 && fleck[o + w] < 0 && welche[o + w] === m) { fleck[o + w] = id; reihe[ende++] = o + w; }
+        }
+        const zahl = ende - anfang, cx = sx / zahl + 0.5, cy = sy / zahl + 0.5, innen = [], luftig = Math.max(frei, 0.6 * dmax);      // viel Luft: 60 % des größten Randabstands
+        let anker = null, bestA = Infinity, mitte = null;
+        for (let i = anfang; i < ende; i++) {
+          const o = reihe[i], v = d[o];
+          if (v + 1 < dmax && v < frei) continue;
+          const p = o % w, q = (o - p) / w, x = p + 0.5, y = q + 0.5, a = (x - cx) ** 2 + (y - cy) ** 2;
+          if (v + 1 >= dmax && a < bestA) { bestA = a; anker = [x, y]; }
+          if (v < frei) continue;
+          const platz = [x, y, a + (v >= luftig ? 0 : 1e9)];
+          if (!mitte || platz[2] < mitte[2]) mitte = platz;
+          if (!(p & 7) && !(q & 7)) innen.push(platz);        // Raster 8 px reicht als Auswahl
+        }
+        if (mitte) innen.push(mitte);
+        innen.sort((u, v) => u[2] - v[2]);
+        innen.length = Math.min(innen.length, 200);
+        liste.push({ nr: m - 1, n: zahl, cx, cy, x0, y0, x1, y1, innen, anker, schmal: !mitte });
+      }
+      return { liste, fleck, w, h };
+    }
+    // Nummern ins Bild: in breite Flecken nahe der Mitte, an schmale mit Hinweislinie daneben. Die Nummer einer schmalen Schicht steht lieber
+    // über Luft als über anderem Material, nie auf einer anderen schmalen Schicht und nicht an einer Linie, die durch eine andere Beschriftung führt.
+    // Gibt die gesetzten Nummern zurück (Nummer, Lage, mit Hinweislinie), für Tests.
+    function nummernZeichnen(g, belegt) {
+      const nr = stoffNummern(), F = feld.flecken || (feld.flecken = stoffFlecken(feld.welche, feld.width, feld.height)), R = NUMMER_R;
+      const kastenUm = (x, y) => [x - R - 2, y - R - 2, x + R + 2, y + R + 2], gesetzt = [];
+      const aufSchmal = (x, y) => {
+        for (let q = Math.max(0, Math.round(y - R)); q <= Math.min(F.h - 1, y + R); q += 2) for (let p = Math.max(0, Math.round(x - R)); p <= Math.min(F.w - 1, x + R); p += 2) {
+          const k = F.fleck[q * F.w + p];
+          if (k >= 0 && F.liste[k].schmal) return true;
+        }
+        return false;
+      };
+      const imWeg = (ax, ay, x, y) => {          // erst ab 8 px vom Anker, denn dort darf eine Sonde sitzen
+        const l = Math.hypot(x - ax, y - ay), n = Math.ceil(l / 5);
+        for (let i = Math.ceil(8 / l * n); i < n; i++) { const px = ax + (x - ax) * i / n, py = ay + (y - ay) * i / n; if (belegt.some(b => px > b[0] && px < b[2] && py > b[1] && py < b[3])) return true; }
+        return false;
+      };
+      const flecken = F.liste.filter(f => f.n >= 2 && nr[f.nr]).sort((a, b) => a.schmal - b.schmal || b.n - a.n).slice(0, 60);
+      for (const f of flecken) {
+        const t = String(nr[f.nr]);
+        if (!f.schmal) {
+          const p = f.innen.find(([x, y]) => passt(kastenUm(x, y), belegt));
+          if (p) { gesetzt.push({ f, t, x: p[0], y: p[1] }); belegt.push(kastenUm(p[0], p[1])); }
+          continue;
+        }
+        const [ax, ay] = f.anker;
+        // dasselbe Material in der Nähe schon beschriftet: neben einer schmalen Schicht (etwa drei gleiche Kabel) keine zweite Nummer,
+        // bei Krümeln von wenigen Pixeln auch nicht neben einer breiten Fläche
+        const nahe = e => e.f.nr === f.nr && (e.linie || f.n < 6) && Math.hypot((e.linie ? e.ax : e.x) - ax, (e.linie ? e.ay : e.y) - ay) < 120;
+        if (gesetzt.some(nahe)) continue;
+        // bevorzugt vom Schwerpunkt weg (Ring um ein Rohr), sonst quer zur Schicht
+        const bw = f.x1 - f.x0 + 1, bh = f.y1 - f.y0 + 1, weg = Math.hypot(ax - f.cx, ay - f.cy) > 3 ? Math.atan2(ay - f.cy, ax - f.cx) : null;
+        const schief = a => (weg !== null ? (1 - Math.cos(a - weg)) / 2 : bh > 1.5 * bw ? Math.abs(Math.sin(a)) : bw > 1.5 * bh ? Math.abs(Math.cos(a)) : 0);
+        const lagen = [];
+        for (const l of [26, 38, 52, 70, 92]) for (let k = 0; k < 16; k++) {
+          const a = k * Math.PI / 8, x = ax + l * Math.cos(a), y = ay + l * Math.sin(a);
+          const imMaterial = x >= 0 && y >= 0 && x < F.w && y < F.h && feld.welche[Math.floor(y) * F.w + Math.floor(x)] > 0;
+          lagen.push([l + 30 * schief(a) + (imMaterial ? 35 : 0), x, y]);
+        }
+        lagen.sort((u, v) => u[0] - v[0]);
+        const p = lagen.find(([, x, y]) => passt(kastenUm(x, y), belegt) && !aufSchmal(x, y) && !imWeg(ax, ay, x, y));
+        if (!p) continue;
+        const [, x, y] = p, n = Math.max(1, Math.ceil(Math.hypot(x - ax, y - ay) / 12));
+        gesetzt.push({ f, t, x, y, ax, ay, linie: true });
+        belegt.push(kastenUm(x, y), [ax - 4, ay - 4, ax + 4, ay + 4]);
+        for (let i = 0; i < n; i++) {
+          const xa = ax + (x - ax) * i / n, ya = ay + (y - ay) * i / n, xb = ax + (x - ax) * (i + 1) / n, yb = ay + (y - ay) * (i + 1) / n;
+          belegt.push([Math.min(xa, xb) - 3, Math.min(ya, yb) - 3, Math.max(xa, xb) + 3, Math.max(ya, yb) + 3]);
+        }
+      }
+      g.save();
+      g.lineCap = 'round';
+      for (const e of gesetzt) if (e.linie) {
+        const l = Math.hypot(e.x - e.ax, e.y - e.ay), ex = e.x - (e.x - e.ax) * R / l, ey = e.y - (e.y - e.ay) * R / l;
+        g.beginPath(); g.moveTo(e.ax, e.ay); g.lineTo(ex, ey);
+        g.lineWidth = 3.5; g.strokeStyle = 'rgba(255, 255, 255, .9)'; g.stroke();
+        g.lineWidth = 1.3; g.strokeStyle = '#1b2327'; g.stroke();
+        g.beginPath(); g.arc(e.ax, e.ay, 2.4, 0, 2 * Math.PI);
+        g.fillStyle = '#1b2327'; g.fill(); g.lineWidth = 1.2; g.strokeStyle = '#ffffff'; g.stroke();
+      }
+      g.font = `700 11px ${SCHRIFT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      for (const e of gesetzt) {
+        g.beginPath(); g.arc(e.x, e.y, R, 0, 2 * Math.PI);
+        g.fillStyle = '#ffffff'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#1b2327'; g.stroke();
+        g.fillStyle = '#1b2327'; g.fillText(e.t, e.x, e.y + 0.5);
+      }
+      g.restore();
+      return JSON.stringify(gesetzt.map(e => [+e.t, Math.round(e.x), Math.round(e.y), e.linie ? 1 : 0]));
+    }
+    // Liste unter dem Bild: Nummer und Name; neu aufgebaut nur, wenn sich etwas ändert
+    function nummernListe() {
+      const st = stoffe(), nr = opt.nummern && erg && erg.ok ? stoffNummern() : [];
+      const eintraege = nr.map((n, k) => [n, (st.get(erg.stoffListe[k].id) || erg.stoffListe[k]).name]).filter(e => e[0]);
+      const stand = JSON.stringify(eintraege);
+      if (ui.nummern.dataset.stand === stand) return;
+      ui.nummern.dataset.stand = stand;
+      ui.nummern.hidden = !eintraege.length;
+      ui.nummern.textContent = '';
+      ui.nummern.append(...eintraege.map(([n, name]) => el('span', {}, el('b', { text: String(n) }), name)));
     }
     const pfadEnde = (p, key) => (key === 'a' ? { x: p.x0, y: p.y0 } : { x: p.x1, y: p.y1 });
     // Hilfslinien beim Einrasten: gestrichelt über das ganze Bild, auf hellem Grund, damit sie auf jedem Temperaturband zu sehen sind
