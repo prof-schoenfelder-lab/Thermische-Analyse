@@ -320,6 +320,23 @@ async def lauf():
         k = await s.locator('.ws-bild').bounding_box()
         pruefe('Gezoomt: Ausschnitt wächst mit der neuen Fläche', im_bild(k, await punkt(3000, (neu['y0'] + neu['y1']) / 2)))
 
+        # Neue Flächen bleiben sichtbar: nie genau auf einer gleich großen, Material anders als darunter und daneben
+        await laden('#vorlage=aussenwand')
+        await s.get_by_role('tab', name='Aufbau ändern').click()
+        for _ in range(2):
+            await knopf('+ Rechteck').click()
+            await ruhe()
+        f5, f6 = (await modell())['rechtecke'][4:6]
+        pruefe('Neues Rechteck hebt sich vom Material darunter ab', f5['stoff'] not in ('ks1800', 'eps035'), f5['stoff'])
+        pruefe('Zweites neues Rechteck liegt daneben, nicht darauf', f6['x0'] == f5['x1'] and (f6['y0'], f6['y1'], f6['x1'] - f6['x0']) == (f5['y0'], f5['y1'], f5['x1'] - f5['x0']), [f5, f6])
+        pruefe('Zweites neues Rechteck mit anderem Material als das erste', f6['stoff'] != f5['stoff'], f6['stoff'])
+        for _ in range(2):
+            await knopf('+ Kreis').click()
+            await ruhe()
+        k1, k2 = (await modell())['rechtecke'][6:8]
+        pruefe('Zweiter neuer Kreis liegt daneben, nicht darauf', (k2['x'], k2['y'], k2['d']) == (k1['x'] + k1['d'], k1['y'], k1['d']), [k1, k2])
+        pruefe('Zweiter neuer Kreis mit anderem Material als der erste', k2['stoff'] != k1['stoff'], [k1['stoff'], k2['stoff']])
+
         # Pfad der Vorlage mit Diagramm; Ende B ziehen rechnet nicht neu
         await laden('#vorlage=fussbodenheizung')
         pkarte = s.locator('.ws-karte', has=s.locator('.ws-kartentitel', has_text='Pfad'))

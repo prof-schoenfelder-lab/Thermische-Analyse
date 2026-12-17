@@ -111,7 +111,7 @@
     ui.aufbau = el('div', { class: 'ws-aufbau', role: 'tabpanel' },
       karte('Flächen', el('label', { class: 'ws-feld' }, 'Schnitt', ui.schnitt), ui.flaechen,
         el('div', { class: 'ws-knoepfe' }, knopf('+ Rechteck', () => flaecheNeu()), knopf('+ Kreis', () => flaecheNeu('kreis'))),
-        text('Maße in mm. Spätere Flächen überdecken frühere. Kreise wirken nur dort, wo schon ein Rechteck liegt. Kanten ins Leere sind adiabat. Die Materialwerte sind vorläufig und werden noch gegen die Normen geprüft.')),
+        text('Maße in mm. Spätere Flächen überdecken frühere. Neue Flächen erscheinen in der Bildmitte, mit einem anderen Material als die Flächen darunter und daneben. Kreise wirken nur dort, wo schon ein Rechteck liegt. Kanten ins Leere sind adiabat. Die Materialwerte sind vorläufig und werden noch gegen die Normen geprüft.')),
       karte('Umgebungen (Randbedingungen)', ui.umgebungen,
         el('div', { class: 'ws-knoepfe' }, knopf('+ Umgebung', umgebungNeu)),
         text('Eine Umgebung wirkt an allen Materialkanten, die ihre Fläche berühren. Die Rolle innen oder außen brauchen nur f_Rsi und ψ.')),
@@ -247,10 +247,21 @@
     document.addEventListener('keydown', ev => {
       if ((ev.ctrlKey || ev.metaKey) && !ev.shiftKey && ev.key.toLowerCase() === 'z' && !/^(text|number)$/.test(ev.target.type || '')) { ev.preventDefault(); rueckgaengig(); }
     });
+    // Neue Fläche in der Bildmitte. Liegt dort schon eine gleich große, rückt die neue rechts daneben. Ihr Material unterscheidet
+    // sich von allen Materialflächen, die sie überdeckt oder berührt, denn das Bild zeigt nur Grenzen zwischen verschiedenen Materialien.
+    const NEUE_STOFFE = { rechteck: ['ks1800', 'eps035', 'stb1', 'stahl'], kreis: ['stahl', 'pehd', 'eps035', 'ks1800'] };
     function flaecheNeu(form) {
-      const b = sichtbar(), g = Math.max(1, Math.round(Math.min(b.x1 - b.x0, b.y1 - b.y0) / 5)), x = Math.round((b.x0 + b.x1) / 2), y = Math.round((b.y0 + b.y1) / 2);
-      const inhalt = { art: 'material', stoff: form ? 'stahl' : 'ks1800' };
-      aendern(() => modell.rechtecke.push(form ? Object.assign({ form }, inhalt, { x, y, d: g }) : Object.assign(inhalt, { x0: x - g, x1: x + g, y0: y - g, y1: y + g })), true);
+      const b = sichtbar(), g = Math.max(1, Math.round(Math.min(b.x1 - b.x0, b.y1 - b.y0) / 5)), r = form ? g / 2 : g, y = Math.round((b.y0 + b.y1) / 2);
+      const bei = x => ({ x0: x - r, x1: x + r, y0: y - r, y1: y + r }), gleich = (p, q) => ['x0', 'x1', 'y0', 'y1'].every(a => Math.abs(p[a] - q[a]) < 1e-6);
+      let x = Math.round((b.x0 + b.x1) / 2);
+      for (let n = 0; n < 100 && modell.rechtecke.some(q => gleich(kasten(q), bei(x))); n++) x += 2 * r;
+      const k = bei(x), daneben = new Set(modell.rechtecke.filter(q => {
+        const p = kasten(q), ix = Math.min(p.x1, k.x1) - Math.max(p.x0, k.x0), iy = Math.min(p.y1, k.y1) - Math.max(p.y0, k.y0);
+        return q.art !== 'luft' && ix >= 0 && iy >= 0 && ix + iy > 0;     // überdeckt oder hat eine Kante gemeinsam, nicht nur eine Ecke
+      }).map(q => q.stoff));
+      const st = stoffe(), liste = NEUE_STOFFE[form ? 'kreis' : 'rechteck'];
+      const inhalt = { art: 'material', stoff: liste.concat(Array.from(st.keys())).find(id => st.has(id) && !daneben.has(id)) || liste[0] };
+      aendern(() => modell.rechtecke.push(form ? Object.assign({ form }, inhalt, { x, y, d: g }) : Object.assign(inhalt, k)), true);
     }
     const freieId = (liste, vorsilbe) => { let n = liste.length + 1; while (liste.some(q => q.id === vorsilbe + n)) n++; return n; };
     function umgebungNeu() {
