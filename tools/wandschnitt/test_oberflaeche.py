@@ -39,7 +39,7 @@ async def lauf():
 
         async def antworten(route):
             pfad = re.sub(r'^http://localhost:1/|[?#].*$', '', route.request.url)
-            if pfad.startswith('assets/'):
+            if pfad.startswith('assets/') or pfad.endswith('.png'):         # .png: Aufgabenskizzen der Kursseiten
                 return await route.fulfill(path=WURZEL / pfad)
             await route.fulfill(content_type='text/html', body=SEITE % sperre['attribut'])
         await s.route('**/*', antworten)
@@ -189,6 +189,40 @@ async def lauf():
         m = await modell()
         pruefe('Rückgängig mitten im Ziehen', m['rechtecke'][3]['x1'] == 315 and len(m['sonden']) == 2, m['rechtecke'][3]['x1'])
 
+        # Einrasten: an anderen Kanten mit Hilfslinie, sonst im Raster; mit Strg (Mac: cmd) frei; das Raster merkt sich der Browser
+        await laden('#vorlage=aussenwand')
+        await ziehen((140, 800), (100, 800), 'Alt')                          # nur die Kante der Dämmung, die Wand bleibt bei 140
+        x1 = (await modell())['rechtecke'][2]['x1']
+        pruefe('Vorbereitung: Dämmung endet bei 100 mm', x1 == 100, x1)
+        a, b, c, oben = await punkt(100, 800), await punkt(137, 800), await punkt(140, 800), await punkt(140, 1000)
+        k = await s.locator('.ws-bild').bounding_box()
+        await s.mouse.move(*a)
+        await s.mouse.down()
+        await s.mouse.move(*b, steps=4)
+        await ruhe()
+        # Hilfslinie: Akzentfarbe in der Spalte x = 140 oberhalb der Wand, wo sonst nichts in dieser Farbe liegt
+        linie = await s.evaluate('''([x, h]) => { const c = document.querySelector('.ws-bild'), f = c.width / c.clientWidth;
+            const d = c.getContext('2d').getImageData(Math.round(x * f) - 2, 0, 5, Math.max(1, Math.round(h * f))).data;
+            for (let i = 0; i < d.length; i += 4) if (d[i] < 60 && Math.abs(d[i + 1] - 158) < 40 && Math.abs(d[i + 2] - 227) < 40) return true;
+            return false; }''', [c[0] - k['x'], oben[1] - k['y'] - 3])
+        await s.mouse.up()
+        m = await modell()
+        pruefe('Kante rastet an der Nachbarkante ein', m['rechtecke'][2]['x1'] == 140, m['rechtecke'][2]['x1'])
+        pruefe('Beim Einrasten zeigt eine Hilfslinie die Linie', linie and oben[1] - k['y'] > 8, oben[1] - k['y'])
+        await s.get_by_label('Raster beim Ziehen').select_option('100')
+        await ziehen((315, 800), (436, 800))
+        x1 = (await modell())['rechtecke'][3]['x1']
+        pruefe('Raster 100 mm', x1 == 400, x1)
+        await ziehen((400, 800), (437, 800), 'ControlOrMeta')
+        x1 = (await modell())['rechtecke'][3]['x1']
+        pruefe('Mit Strg frei, ohne Raster', x1 % 100 != 0 and abs(x1 - 437) <= 1, x1)
+        await laden('#vorlage=aussenwand', leeren=False)
+        pruefe('Das Raster bleibt nach dem Neuladen', await s.get_by_label('Raster beim Ziehen').input_value() == '100')
+        await laden('#vorlage=aussenwand')
+        await ziehen((140, 500), (312, 300))                                 # Sonde an der Trennfuge nahe an die Oberfläche innen
+        sn = (await modell())['sonden'][1]
+        pruefe('Sonde rastet an der Oberfläche ein', sn['x'] == 315 and abs(sn['y'] - 300) <= 1, sn)
+
         # Sonden: Klick, Ziehen, Eingabe, Löschen
         await laden('#vorlage=aussenwand')
         await s.mouse.click(*await punkt(230, 300))
@@ -213,6 +247,10 @@ async def lauf():
         await ziehen((33.45 * .8, -33.45 * .6), (40 * .8, -40 * .6))
         k = [r for r in (await modell())['rechtecke'] if r.get('form') == 'kreis']
         pruefe('Rand ziehen ändert den Durchmesser', abs(k[0]['d'] - 80) < 1 and k[1]['d'] == 26.9, [r['d'] for r in k])
+        w = k[0]['d'] / 2 * 0.7071
+        await ziehen((w, w), (49.3 * 0.7071, 49.3 * 0.7071))               # bis kurz vor die Kante des Kastens bei 50 mm
+        k = [r for r in (await modell())['rechtecke'] if r.get('form') == 'kreis']
+        pruefe('Kreisrand rastet an der Kante ein', k[0]['d'] == 100, [r['d'] for r in k])
 
         # Zoom und Verschieben
         await laden('#vorlage=erdkabel')
@@ -232,6 +270,95 @@ async def lauf():
         pruefe('Freie Stelle ziehen verschiebt den Ausschnitt', d[0] - b[0] > 30 and len((await modell())['sonden']) == 2, round(d[0] - b[0]))
         await knopf('Alles').click()
         pruefe('Alles zeigt wieder das ganze Modell', abs((await punkt(2000, 0))[0] - (await punkt(-2000, 0))[0]) < 800)
+
+        # Aufgabenskizze der Vorlage unter dem Text, beim leeren Modell keine
+        await laden('#vorlage=fussbodenheizung')
+        await s.wait_for_function("document.querySelector('.ws-skizze img').complete", timeout=5000)
+        sk = await s.evaluate("(() => { const i = document.querySelector('.ws-skizze img'); return [i.getAttribute('src'), i.naturalWidth, i.alt]; })()")
+        pruefe('Aufgabenskizze der Vorlage', sk[0] == '../../P1_Einfuehrung/images/p1_uebung3.excalidraw.png' and sk[1] == 2000 and 'Fußbodenheizung' in sk[2], sk)
+        await knopf('Leeres Modell').click()
+        await ruhe()
+        pruefe('Leeres Modell ohne Skizze', await s.locator('.ws-skizze').is_hidden())
+
+        # Ansicht folgt dem Modell: nach einer Änderung wieder alles im Bild
+        im_bild = lambda k, p: k['x'] <= p[0] <= k['x'] + k['width'] and k['y'] <= p[1] <= k['y'] + k['height']
+        await laden('#vorlage=aussenwand')
+        await s.get_by_role('tab', name='Aufbau ändern').click()
+        await feld('f1-x1').fill('1500')                                   # Raumluft bis x = 1500 mm
+        await s.keyboard.press('Tab')
+        await ruhe()
+        k = await s.locator('.ws-bild').bounding_box()
+        pruefe('Nach einer Eingabe ist wieder alles im Bild', im_bild(k, await punkt(1500, 500)) and im_bild(k, await punkt(-200, 500)))
+        await laden('#vorlage=aussenwand')
+        k = await s.locator('.ws-bild').bounding_box()
+        a = await punkt(515, 500)
+        await s.mouse.move(*a)
+        await s.mouse.down()
+        await s.mouse.move(k['x'] + k['width'] + 150, a[1], steps=6)
+        await s.mouse.up()
+        await ruhe()
+        x1 = (await modell())['rechtecke'][1]['x1']
+        k = await s.locator('.ws-bild').bounding_box()
+        pruefe('Kante über den Bildrand gezogen: danach alles im Bild', x1 > 600 and im_bild(k, await punkt(x1, 500)), x1)
+        # Nach dem Zoomen bleibt der Ausschnitt, er wächst nur, wenn eine Fläche sonst aus dem Bild liefe
+        await laden('#vorlage=aussenwand')
+        await knopf('Vergrößern').click()
+        im_rahmen = lambda p, k: (p[0] - k['x'], p[1] - k['y'])             # die Seite darf dabei scrollen
+        vorher = im_rahmen(await punkt(0, 500), await s.locator('.ws-bild').bounding_box())
+        await s.get_by_role('tab', name='Aufbau ändern').click()
+        await feld('f2-x1').fill('150')
+        await s.keyboard.press('Tab')
+        await ruhe()
+        nachher = im_rahmen(await punkt(0, 500), await s.locator('.ws-bild').bounding_box())
+        pruefe('Gezoomt: Ausschnitt bleibt nach einer Änderung', abs(vorher[0] - nachher[0]) < 1.5 and abs(vorher[1] - nachher[1]) < 1.5, [vorher, nachher])
+        await knopf('+ Rechteck').click()
+        await ruhe()
+        neu = (await modell())['rechtecke'][4]
+        await feld('f4-x1').fill('3000')
+        await s.keyboard.press('Tab')
+        await ruhe()
+        k = await s.locator('.ws-bild').bounding_box()
+        pruefe('Gezoomt: Ausschnitt wächst mit der neuen Fläche', im_bild(k, await punkt(3000, (neu['y0'] + neu['y1']) / 2)))
+
+        # Pfad der Vorlage mit Diagramm; Ende B ziehen rechnet nicht neu
+        await laden('#vorlage=fussbodenheizung')
+        pkarte = s.locator('.ws-karte', has=s.locator('.ws-kartentitel', has_text='Pfad'))
+        pruefe('Pfad der Vorlage mit Diagramm', await pkarte.locator('svg.ws-diagramm path.kurve').count() == 1 and '29,87' in await pkarte.inner_text())
+        await s.evaluate("(() => { const L = window.WandschnittLoeser, r = L.rechnen; window.rechnungen = 0; L.rechnen = (...a) => { window.rechnungen++; return r(...a); }; })()")
+        await ziehen((0, 65), (-75, 65))
+        p = (await modell())['pfad']
+        pruefe('Pfadende B rastet an der Ecke ein', p['x1'] == -75 and p['y1'] == 65 and p['x0'] == 0, p)
+        pruefe('Pfad ziehen rechnet nicht neu', await s.evaluate('window.rechnungen') == 0, await s.evaluate('window.rechnungen'))
+        for f, v in (('x1', '-75'), ('y1', '65')):
+            await feld('pf-' + f).fill(v)
+            await s.keyboard.press('Tab')
+        await ruhe()
+        pruefe('B zwischen den Rohren: 28,78 °C wie auf der Kursseite', '28,78' in await pkarte.locator('.ws-t').inner_text())
+        await s.locator('.ws-diagramm').hover()
+        pruefe('Zeiger über dem Diagramm zeigt den Wert', 's ' in await s.locator('.ws-diagramm .zeiger text').text_content() and await s.locator('.ws-diagramm .zeiger').get_attribute('visibility') == 'visible')
+        await pkarte.get_by_role('button', name='Betrag der Wärmestromdichte').click()
+        pruefe('Umschalter q: Diagramm der Wärmestromdichte', 'q in W/m²' in await s.locator('.ws-diagramm').text_content())
+        async with s.expect_download() as laden_csv:
+            await knopf('CSV speichern').click()
+        zeilen = Path(await (await laden_csv.value).path()).read_text(encoding='utf-8-sig').splitlines()
+        pruefe('CSV: Kopf und 401 Zeilen', zeilen[0] == 's in mm;x in mm;y in mm;T in °C;q in W/m²' and len(zeilen) == 402, zeilen[:2])
+
+        # Pfad mit Umschalt ziehen, löschen, anlegen, Rückgängig, im Link
+        await laden('#vorlage=aussenwand')
+        await ziehen((70, 300), (250, 300), 'Shift')
+        p = (await modell()).get('pfad')
+        pruefe('Umschalt und Ziehen legt einen Pfad an', bool(p) and [p['x0'], p['y0'], p['x1'], p['y1']] == [70, 300, 250, 300], p)
+        await knopf('Pfad löschen').click()
+        pruefe('Pfad löschen', 'pfad' not in await modell())
+        await knopf('Pfad anlegen').click()
+        p = (await modell()).get('pfad')
+        pruefe('Pfad anlegen: waagerecht quer durch die Wand', bool(p) and [p['x0'], p['x1']] == [0, 315] and p['y0'] == p['y1'] == 500, p)
+        url = await link_kopieren()
+        await laden(url[url.index('#'):])
+        pruefe('Pfad kommt mit dem Link', (await modell()).get('pfad') == p)
+        await knopf('Pfad löschen').click()
+        await knopf('Rückgängig').click()
+        pruefe('Rückgängig holt den Pfad zurück', (await modell()).get('pfad') == p)
 
         # Vorlagen wechseln, zurücksetzen, Rückgängig über den Wechsel
         await laden('#vorlage=aussenwand')

@@ -29,6 +29,15 @@ html:root .ws .ws-link { font-weight: 600; white-space: nowrap; color: var(--kur
 html:root .ws-meldung { position: absolute; top: .4rem; left: .4rem; padding: .05em .6em; font-weight: 600; color: var(--kurs-head, #022541); background: var(--kurs-surface, #fff); border: 1px solid var(--kurs-accent, #009ee3); border-radius: var(--kurs-btn-radius, .5rem); }
 html:root .ws-meldung:empty { padding: 0; border: 0; }
 html:root .ws-vorlagetext, html:root .ws-text { color: var(--kurs-text-2, #566166); }
+/* Aufgabenskizze der Kursseite unter dem Vorlagentext: schlichtes Aufklappen statt des Kastens für details aus der Kursseite
+   (dort :is(.admonition, details), deshalb hier .md-typeset .ws davor), das Bild auf weißem Grund auch im dunklen Modus */
+html:root .md-typeset .ws .ws-skizze, html:root .ws .ws-skizze { margin: .35rem 0 0; padding: 0; font-size: inherit; background: none; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
+html:root .md-typeset .ws .ws-skizze > summary, html:root .ws .ws-skizze > summary { display: inline-block; min-height: 0; margin: 0; padding: 0; font-weight: 600; color: var(--kurs-accent-ink, #0070a6); background: none; border: 0; cursor: pointer; }
+html:root .md-typeset .ws .ws-skizze > summary::before, html:root .ws .ws-skizze > summary::before { content: "▸"; position: static; display: inline-block; width: 1em; height: auto; margin: 0; background: none; -webkit-mask: none; mask: none; transition: transform .15s; }
+html:root .md-typeset .ws .ws-skizze[open] > summary::before, html:root .ws .ws-skizze[open] > summary::before { transform: rotate(90deg); }
+html:root .md-typeset .ws .ws-skizze > summary::after { display: none; }
+html:root .ws .ws-skizze > summary::-webkit-details-marker { display: none; }
+html:root .ws-skizze img { display: block; width: auto; max-width: 100%; height: auto; max-height: 18rem; margin-top: .3rem; background: #fff; border: 1px solid var(--kurs-line, #e2e8ec); border-radius: var(--kurs-radius-md, .6rem); }
 
 /* Bild links (bleibt beim Scrollen stehen), rechts Ergebnisse oder Aufbau, auf sehr breiten Bildschirmen beides nebeneinander */
 html:root .ws-haupt { display: grid; grid-template-columns: minmax(0, 1fr) 26rem; gap: 1rem; align-items: start; }
@@ -88,6 +97,18 @@ html:root .ws-warn { color: var(--kurs-c-warn, #e53009); background: color-mix(i
 html:root .ws .ws-achtung { color: var(--kurs-c-warn, #e53009); }
 html:root .ws-fehler { margin-top: .4rem; padding: .5rem .75rem; border: 1px solid var(--kurs-c-warn, #e53009); border-radius: var(--kurs-radius-md, .6rem); }
 html:root .ws .ws-fehler .ws-text { color: var(--kurs-c-warn, #e53009); }
+/* Pfad: Diagramm über dem Weg s (SVG, Schriftgröße in Einheiten des Diagramms) */
+html:root .ws-diagramm { display: block; width: 100%; max-width: 30rem; height: auto; margin: .4rem 0 .1rem; font-size: 11px; font-variant-numeric: tabular-nums; }
+/* Die Schrift skaliert mit dem Diagramm (viewBox 400 breit): einspaltig sonst doppelt so groß wie der Text, auf dem Handy unter 9 px */
+@media (max-width: 30em) { html:root .ws-diagramm { font-size: 14px; } }
+html:root .ws-diagramm text { fill: var(--kurs-text-2, #566166); }
+html:root .ws-diagramm .gitter { stroke: var(--kurs-line, #e2e8ec); }
+html:root .ws-diagramm .achse { stroke: var(--kurs-text-3, #87939a); }
+html:root .ws-diagramm .ende { font-weight: 700; fill: var(--kurs-head, #022541); }
+html:root .ws-diagramm .kurve { fill: none; stroke: var(--kurs-accent, #009ee3); stroke-width: 2; stroke-linejoin: round; }
+html:root .ws-diagramm .zeiger line { stroke: var(--kurs-text-2, #566166); stroke-dasharray: 3 3; }
+html:root .ws-diagramm .zeiger circle { fill: var(--kurs-accent, #009ee3); stroke: var(--kurs-surface, #fff); stroke-width: 1.5; }
+html:root .ws-diagramm .zeiger text { font-weight: 700; fill: var(--kurs-head, #022541); paint-order: stroke; stroke: var(--kurs-panel, #f2f6f9); stroke-width: 4px; stroke-linejoin: round; }
 html:root .ws-umschalter { display: inline-flex; gap: .2rem; }
 html:root .ws-umschalter button[aria-pressed="true"] { color: var(--kurs-btn-fg, #fff); background: var(--kurs-btn-bg, #009ee3); border-color: var(--kurs-btn-bg, #009ee3); }
 

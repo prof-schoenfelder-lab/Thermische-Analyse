@@ -107,25 +107,32 @@
     sonden: [sonde('Flanschrand', kappe ? 132.5 : 82.5, 0)],
   });
 
+  // Aufgabenskizze der Kursseite: Bild unter docs/<Teil>/images/, Bildtext wie dort (gekürzt)
+  const P1_ = 'P1_Einfuehrung', P2_ = 'P2_Randbedingungen', P3_ = 'P3_Abstraktionen_Vernetzung', P4_ = 'P4_Instationaer';
+  const skizze = (teil, name, text) => ({ bild: `${teil}/images/${name}.excalidraw.png`, text });
   const P1 = 'P1 Einführung', P2 = 'P2 Randbedingungen', P3 = 'P3 Abstraktion und Vernetzung', P4 = 'P4 Instationär (nur stationäre Zustände)';
   const VORLAGEN = [
     {
       id: 'aussenwand-a', gruppe: P1, titel: 'Außenwand a) Oberflächentemperaturen', seite: 'P1_Einfuehrung/02_Vorzeigebeispiel/Aussenwand/',
+      skizze: skizze(P1_, 'p1_aussenwand_a', 'Fall a: Oberflächentemperaturen'),
       text: 'Kalksandstein 175 mm mit 140 mm EPS, Oberflächen fest auf 20 °C und −10 °C. Das Feld ist eindimensional.',
       modell: () => wand([['eps035', 140], ['ks1800', 175]], [umg('aussen', 'Oberfläche außen', 'aussen', -10, 0), umg('raum', 'Oberfläche innen', 'innen', 20, 0)], [['Trennfuge', 140]]),
     },
     {
       id: 'aussenwand', gruppe: P1, titel: 'Außenwand b) Konvektion', seite: 'P1_Einfuehrung/02_Vorzeigebeispiel/Aussenwand/b-konvektion/',
+      skizze: skizze(P1_, 'p1_aussenwand_b', 'Fall b: Konvektion'),
       text: 'Dieselbe Wand mit Konvektion: innen α 7,7 W/(m²·K) bei 20 °C, außen α 25 W/(m²·K) bei −10 °C.',
       modell: () => wand([['eps035', 140], ['ks1800', 175]], [umg('aussen', 'Außenluft', 'aussen', -10, 25), umg('raum', 'Raum', 'innen', 20, 7.7)], [['Oberfläche innen', 315], ['Trennfuge', 140]]),
     },
     {
       id: 'altbau', gruppe: P1, titel: 'Übung 1: Altbau sanieren', seite: 'P1_Einfuehrung/03_Selbsttests/Uebung-1/',
+      skizze: skizze(P1_, 'p1_uebung1', 'Vollziegelwand mit 140 mm Dämmung'),
       text: 'Vollziegel 365 mm, außen mit 140 mm EPS gedämmt. Der U-Wert steht rechts mit den Widerständen der Schichten.',
       modell: () => wand([['eps035', 140], ['vz1600', 365]], [umg('aussen', 'Außenluft', 'aussen', -10, 25), umg('raum', 'Raum', 'innen', 20, 7.7)], [['Oberfläche innen', 505]]),
     },
     {
       id: 'aussenecke', gruppe: P1, titel: 'Übung 2: Außenecke', seite: 'P1_Einfuehrung/03_Selbsttests/Uebung-2/',
+      skizze: skizze(P1_, 'p1_uebung2', 'Außenecke in der Draufsicht'),
       text: 'Geometrische Wärmebrücke: dieselbe Wand über Eck, Schenkel 1 m. Mindestwärmeschutz nach DIN 4108-2: innen R_si 0,25 bei 20 °C, außen R_se 0,04 bei −5 °C.',
       modell: () => ({
         netz: 20, grenze: 12.6,
@@ -139,46 +146,55 @@
     },
     {
       id: 'fussbodenheizung', gruppe: P1, titel: 'Übung 3: Fußbodenheizung', seite: 'P1_Einfuehrung/03_Selbsttests/Uebung-3/',
+      skizze: skizze(P1_, 'p1_uebung3', 'Schnitt durch die Fußbodenheizung'),
       text: 'Estrich 65 mm, ein Rohrabstand (150 mm) breit, Rohr Ø 16 mm mit Wasser 35 °C. Unten (Dämmung) und an den Seiten adiabat.',
       modell: () => ({
         netz: 5, grenze: 29,
         bereiche: [umg('raum', 'Raum', 'innen', 20, 10.8), umg('wasser', 'Wasser', 'sonstige', 35, 1000)],
         rechtecke: [luft('raum', -75, 75, 65, 85), mat('zementestrich', -75, 75, 0, 65), luftKreis('wasser', 0, 20, 16)],
         sonden: [sonde('über dem Rohr', 0, 65), sonde('zwischen den Rohren', -75, 65)],
+        pfad: { x0: 0, y0: 0, x1: 0, y1: 65 },              // wie auf der Kursseite: senkrecht durch die Rohrmitte
       }),
     },
     {
       id: 'heizungsrohr', gruppe: P2, titel: 'Übung 1: Heizungsrohr im Keller', seite: 'P2_Randbedingungen/03_Selbsttests/Uebung-1/',
+      skizze: skizze(P2_, 'p2_heizungsrohr', 'Heizungsrohr im Keller'),
       text: 'Stahlrohr DN 20 im Querschnitt, außen Konvektion (α 7) und Strahlung (ε 0,9) zum Keller mit 15 °C. Für Teil a) ε auf 0 setzen.',
       modell: () => heizungsrohr(false),
     },
     {
       id: 'heizungsrohr-daemmung', gruppe: P2, titel: 'Übung 1 d): Heizungsrohr gedämmt', seite: 'P2_Randbedingungen/03_Selbsttests/Uebung-1/',
+      skizze: skizze(P2_, 'p2_heizungsrohr', 'Heizungsrohr im Keller'),
       text: 'Dasselbe Rohr mit 20 mm Dämmung (λ 0,035).',
       modell: () => heizungsrohr(true),
     },
     {
       id: 'erdkabel', gruppe: P2, titel: 'Übung 3 a): Erdkabel, feuchter Boden', seite: 'P2_Randbedingungen/03_Selbsttests/Uebung-3/',
+      skizze: skizze(P2_, 'p2_erdkabel', 'Erdkabel im Boden'),
       text: 'Kabel 1 m tief im Boden, der Strom erwärmt den Leiter mit 148 100 W/m³. Oben Luft 20 °C (α 10), in 3 m Tiefe fest 10 °C. „Detail“ im Bild zoomt auf das Kabel.',
       modell: () => erdkabel('Boden, feucht', 1),
     },
     {
       id: 'erdkabel-sand', gruppe: P2, titel: 'Übung 3 b): Erdkabel, trockener Sand', seite: 'P2_Randbedingungen/03_Selbsttests/Uebung-3/',
+      skizze: skizze(P2_, 'p2_erdkabel', 'Erdkabel im Boden'),
       text: 'Wie a), aber der trockene Sand leitet schlechter (λ 0,4). Die Grenzlinie zeigt 90 °C, die Grenze der Isolierung.',
       modell: () => erdkabel('Sand, trocken', 0.4),
     },
     {
       id: 'fernwaermerohr', ausschnitt: [-900, 900, -1500, 250], gruppe: P3, titel: 'Beispiel: Fernwärmerohr', seite: 'P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr/',
+      skizze: skizze(P3_, 'p3_fernwaermerohr', 'Bodenblock 6000 mm mal 3000 mm mit dem Fernwärmerohr 900 mm unter der Oberfläche'),
       text: 'Rohr DN 100 mit PUR-Dämmung 900 mm tief im Erdreich: 80 °C an der Innenseite der Dämmung, Erdoberfläche fest 10 °C. Entspricht dem 3D-Stück, je Meter Rohr. „Alles“ im Bild zeigt das ganze Modell, 6 m breit und 3 m tief.',
       modell: () => fernwaerme(-3000, [['vorlauf', 'Vorlauf', 0, 80]]),
     },
     {
       id: 'fernwaermerohr-halb', ausschnitt: [-100, 900, -1500, 250], gruppe: P3, titel: 'Beispiel: Fernwärmerohr, rechte Hälfte', seite: 'P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Fernwaermerohr_2D/',
+      skizze: skizze(P3_, 'p3_halbmodell', 'Rechte Hälfte des Bodenblocks mit halbem Rohr, die Symmetrielinie ist adiabat'),
       text: 'Nur die rechte Hälfte, die Symmetrielinie links ist adiabat. Der Wärmestrom gilt für das halbe Rohr.',
       modell: () => fernwaerme(0, [['vorlauf', 'Vorlauf', 0, 80]]),
     },
     {
       id: 'pufferspeicher', gruppe: P3, titel: 'Beispiel: Pufferspeicher (Rotation)', seite: 'P3_Abstraktionen_Vernetzung/02_Vorzeigebeispiel/Pufferspeicher/',
+      skizze: skizze(P3_, 'p3_pufferspeicher', 'Halbschnitt eines Pufferspeichers rechts der Drehachse'),
       text: 'Halbschnitt durch die Dämmung eines Speichers mit 800 l, Drehachse links. Wasser 65 °C, oben und rechts Raumluft (α 8), unten adiabat. Wärmeströme für den ganzen Umfang.',
       modell: () => ({
         form: 'rotation', netz: 20, grenze: null, eigeneStoffe: [eigen('vlies', 'Vlies', 0.038)],
@@ -189,36 +205,43 @@
     },
     {
       id: 'vor-ruecklauf', ausschnitt: [-900, 900, -1500, 250], gruppe: P3, titel: 'Übung 1: Vor- und Rücklauf', seite: 'P3_Abstraktionen_Vernetzung/03_Selbsttests/Uebung-1/',
+      skizze: skizze(P3_, 'p3_vor_ruecklauf', 'Vorlauf und Rücklauf nebeneinander im Erdreich'),
       text: 'Zwei Fernwärmerohre mit 300 mm Achsabstand, 900 mm tief, Vorlauf 80 °C und Rücklauf 50 °C. „Alles“ im Bild zeigt das ganze Modell.',
       modell: () => fernwaerme(-3000, [['vorlauf', 'Vorlauf', -150, 80], ['ruecklauf', 'Rücklauf', 150, 50]]),
     },
     {
       id: 'balkonplatte', gruppe: P3, titel: 'Übung 2: Balkonplatte ohne Trennung', seite: 'P3_Abstraktionen_Vernetzung/03_Selbsttests/Uebung-2/',
+      skizze: skizze(P3_, 'p3_balkonplatte', 'Schnitt durch Außenwand und Balkonplatte'),
       text: 'Stahlbetondecke 200 mm läuft durch die Außenwand (Kalksandstein 175 mm, EPS 140 mm) und kragt 1,50 m aus. Schnitte 1 m über und unter der Decke und 1 m im Raum. Innen R_si 0,13 bei 20 °C, außen R_se 0,04 bei −5 °C. Für d) und e) innen R_si 0,25 wählen.',
       modell: () => balkon(false),
     },
     {
       id: 'balkonplatte-trennung', gruppe: P3, titel: 'Übung 2 c): Balkonplatte mit Trennung', seite: 'P3_Abstraktionen_Vernetzung/03_Selbsttests/Uebung-2/',
+      skizze: skizze(P3_, 'p3_balkonplatte', 'Schnitt durch Außenwand und Balkonplatte'),
       text: 'Wie die Balkonplatte, aber mit Kragplattenanschluss: Dämmkörper 80 mm in der Dämmebene mit äquivalentem λ_eq 0,15 W/(m·K), einem mittleren Wert für 200 mm Plattendicke (Schöck Isokorb T Typ KL: 0,077 bis 0,261 je nach Tragstufe).',
       modell: () => balkon(true),
     },
     {
       id: 'flansch', ausschnitt: [0, 200, -5, 145], gruppe: P3, titel: 'Übung 3 a): Flansch ohne Dämmkappe', seite: 'P3_Abstraktionen_Vernetzung/03_Selbsttests/Uebung-3/',
+      skizze: skizze(P3_, 'p3_flansch', 'Längsschnitt durch ein Flanschpaar an einem gedämmten Heizungsrohr'),
       text: 'Halbschnitt eines Heizungsrohrs DN 50 mit einem Flansch, Drehachse links, unten die Symmetrieebene zwischen den Flanschen. Wasser 80 °C, Raumluft 20 °C (α 10). Wärmeströme für den ganzen Umfang und einen Flansch.',
       modell: () => flansch(false),
     },
     {
       id: 'flansch-kappe', ausschnitt: [0, 200, -5, 145], gruppe: P3, titel: 'Übung 3 b): Flansch mit Dämmkappe', seite: 'P3_Abstraktionen_Vernetzung/03_Selbsttests/Uebung-3/',
+      skizze: skizze(P3_, 'p3_flansch', 'Längsschnitt durch ein Flanschpaar an einem gedämmten Heizungsrohr'),
       text: 'Wie a), aber mit 50 mm Mineralwolle um den Flansch und das blanke Rohrstück.',
       modell: () => flansch(true),
     },
     {
       id: 'betonwand-nacht', gruppe: P4, titel: 'Betonwand: Nacht (Anfangszustand)', seite: 'P4_Instationaer/02_Vorzeigebeispiel/Betonwand_Anfangszustand/',
+      skizze: skizze(P4_, 'p4_betonwand_nacht', 'Betonwand 300 mm am Ende der Nacht, keine Sonne'),
       text: 'Betonwand 300 mm, innen 20 °C (α 8), außen 12 °C (α 30), keine Sonne. Das ist der Anfangszustand für den Tag. Den Zeitverlauf rechnet dieses Werkzeug nicht.',
       modell: () => betonwand(umg('aussen', 'Außenluft', 'aussen', 12, 30)),
     },
     {
       id: 'betonwand-sonne', gruppe: P4, titel: 'Betonwand: Sonne, stationärer Endzustand', seite: 'P4_Instationaer/02_Vorzeigebeispiel/Betonwand/',
+      skizze: skizze(P4_, 'p4_betonwand', 'Betonwand 300 mm, außen Sonne'),
       text: 'Dieselbe Wand mit 700 W/m² Sonne außen und 20 °C auf beiden Seiten. So warm würde sie, wenn die Sonne dauernd schiene. Nach den 4 Stunden des Beispiels ist sie noch nicht so weit.',
       modell: () => betonwand(umg('aussen', 'Außenluft und Sonne', 'aussen', 20, 30, { q: 700 })),
     },
@@ -254,7 +277,13 @@
       }),
       sonden: (Array.isArray(m.sonden) ? m.sonden : []).map((s, i) => ({ name: text(s.name, 'S' + (i + 1)), x: zahl(s.x, 0), y: zahl(s.y, 0) })),
       eigeneStoffe: einmal((Array.isArray(m.eigeneStoffe) ? m.eigeneStoffe : []).map((s, i) => ({ id: text(s.id, 'eigen' + i), name: text(s.name, 'Eigenes Material'), lambda: zahl(s.lambda, 1) }))),
-    }, { form: m.form === 'rotation' ? 'rotation' : '' });
+    }, { form: m.form === 'rotation' ? 'rotation' : '', pfad: pfadVon(m.pfad, zahl) });
+  }
+  // Pfad: eine Strecke von A (x0, y0) nach B (x1, y1); fehlt er oder ist er unbrauchbar, hat das Modell keinen
+  function pfadVon(p, zahl) {
+    if (!p || typeof p !== 'object') return null;
+    const q = { x0: zahl(p.x0, NaN), y0: zahl(p.y0, NaN), x1: zahl(p.x1, NaN), y1: zahl(p.y1, NaN) };
+    return Object.values(q).every(Number.isFinite) ? q : null;
   }
 
   // Modell im Link: JSON, mit deflate komprimiert (wo der Browser das kann), als base64url

@@ -5,7 +5,7 @@
 
   // ANSYS-Legende: neun Bänder von Blau nach Rot (wie hero-anim.js)
   const BAENDER = [[0, 0, 255], [0, 178, 255], [0, 255, 255], [0, 255, 178], [0, 255, 0], [178, 255, 0], [255, 255, 0], [255, 178, 0], [255, 0, 0]];
-  const SPEICHER = 'wandschnitt-modell';
+  const SPEICHER = 'wandschnitt-modell', RASTER = 'wandschnitt-raster';
   const ROLLEN = [['innen', 'innen'], ['aussen', 'außen'], ['sonstige', 'sonstige']];
   // Umgebungen: Tönung der Fläche [r, g, b, a] und Farbe der Kanten, nach der Richtung des Wärmestroms
   const TON = { hinein: [[229, 48, 9, 26], '#e53009'], hinaus: [[0, 158, 227, 33], '#009ee3'], ohne: [[135, 147, 154, 41], '#87939a'] };
@@ -21,8 +21,9 @@
   const istKreis = r => r.form === 'kreis';
   const kasten = r => (istKreis(r) ? { x0: r.x - r.d / 2, x1: r.x + r.d / 2, y0: r.y - r.d / 2, y1: r.y + r.d / 2 } : r);
 
-  function el(tag, attrs, ...kinder) {
-    const e = document.createElement(tag);
+  const el = (tag, attrs, ...kinder) => fuellen(document.createElement(tag), attrs, kinder);
+  const svg = (tag, attrs, ...kinder) => fuellen(document.createElementNS('http://www.w3.org/2000/svg', tag), attrs, kinder);      // fürs Diagramm
+  function fuellen(e, attrs, kinder) {
     for (const k in attrs || {}) {
       const v = attrs[k];
       if (v === null || v === undefined || v === false) continue;
@@ -37,11 +38,13 @@
   function starten(wurzel) {
     const L = window.WandschnittLoeser, D = window.WandschnittDaten;
     let modell = null, erg = null, iso = null, feld = null, vorlageId = '', geaendert = false;
-    const opt = { baender: true, isolinien: true, netz: false, mass: 'aussen' };
-    const ansicht = { s: 1, ox: 0, oy: 0, w: 0, h: 0 };
+    const opt = { baender: true, isolinien: true, netz: false, mass: 'aussen', pfad: 'T', raster: 1 };
+    try { const r = +localStorage.getItem(RASTER); if ([1, 10, 100].includes(r)) opt.raster = r; } catch (e) { /* ohne Speicher gilt 1 mm */ }
+    // folgen: nach jeder Änderung wieder das ganze Modell zeigen; aus, sobald jemand zoomt, verschiebt oder „Detail“ wählt
+    const ansicht = { s: 1, ox: 0, oy: 0, w: 0, h: 0, folgen: true };
     const verlauf = [], aufgeklappt = new Set();
     let schonen = false;      // ein Link hat das eigene Modell abgelöst: im Speicher bleibt es, bis jemand etwas ändert
-    let markiert = null, griff = null, griffUnter = null, druck = null;
+    let markiert = null, griff = null, griffUnter = null, druck = null, pfadZeiger = null;
 
     const stoffe = () => {
       const m = new Map(D.BIBLIOTHEK.map(s => [s.id, s]));
@@ -69,19 +72,30 @@
     ui.meldung = el('span', { class: 'ws-meldung', 'aria-live': 'polite' });
     ui.datei = el('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: jsonLaden });
     ui.text = el('span');
-    ui.vorlagetext = el('div', { class: 'ws-vorlagetext' }, ui.text, ' ', ui.seite);
+    // Aufgabenskizze der Kursseite unter dem Text; zugeklappt lädt das Bild gar nicht erst
+    ui.skizzeBild = el('img', { alt: '', loading: 'lazy', decoding: 'async' });
+    ui.skizzeLink = el('a', { target: '_blank', rel: 'noopener', title: 'Skizze groß in einem neuen Tab' }, ui.skizzeBild);
+    ui.skizze = el('details', { class: 'ws-skizze', open: true }, el('summary', { text: 'Aufgabenskizze aus der Kursseite' }), ui.skizzeLink);
+    ui.vorlagetext = el('div', { class: 'ws-vorlagetext' }, ui.text, ' ', ui.seite, ui.skizze);
     ui.legende = el('div', { class: 'ws-legende', 'aria-label': 'Farblegende Temperatur' });
     ui.bild = el('canvas', { class: 'ws-bild', role: 'img', 'aria-label': 'Wandschnitt mit Temperaturfeld' });
-    ui.detail = knopf('Detail', () => zeigen(detailKasten()), { title: 'Auf die wichtigste Stelle zoomen, zum Beispiel das Rohr' });
+    ui.detail = knopf('Detail', () => { ansicht.folgen = false; zeigen(detailKasten()); }, { title: 'Auf die wichtigste Stelle zoomen, zum Beispiel das Rohr' });
     ui.fehler = el('div', { class: 'ws-fehler', 'aria-live': 'polite', hidden: true });
     ui.status = el('div', { class: 'ws-status', 'aria-live': 'off' });
     ui.netz = el('select', { 'aria-label': 'Netzweite', onchange: () => aendern(() => { modell.netz = +ui.netz.value; }) });
+    ui.raster = el('select', { 'aria-label': 'Raster beim Ziehen', title: 'Schrittweite beim Ziehen im Bild, wenn keine Kante in Reichweite ist',
+      onchange: () => { opt.raster = +ui.raster.value; try { localStorage.setItem(RASTER, ui.raster.value); } catch (e) { /* dann gilt die Wahl bis zum Neuladen */ } } },
+    [1, 10, 100].map(v => el('option', { value: v, text: `${v} mm` })));
+    ui.raster.value = String(opt.raster);
     ui.grenze = el('input', { type: 'number', step: 'any', 'aria-label': 'Grenzlinie in °C', onchange: () => aendern(() => { const v = zahl(ui.grenze.value); modell.grenze = Number.isFinite(v) ? v : null; }) });
     const schalter = (key, text) => el('label', {}, el('input', { type: 'checkbox', checked: opt[key], onchange: e => { opt[key] = e.target.checked; feld = null; zeichnen(); } }), text);
     ui.hilfe = el('ul', { class: 'ws-hilfe', hidden: true }, [
-      'Kante ziehen: Alle Kanten auf derselben Linie wandern mit. Mit Alt bewegt sich nur die Kante dieser Fläche, mit Umschalt geht es in groben Schritten.',
+      'Kante ziehen: Alle Kanten auf derselben Linie wandern mit. Mit Alt bewegt sich nur die Kante dieser Fläche.',
+      'Einrasten beim Ziehen: Kanten, Kreise, Sonden und Pfadenden rasten an anderen Kanten, an Kreisen und an den Achsen ein, eine gestrichelte Hilfslinie zeigt die Linie. Sonst gilt das Raster unter dem Bild, mit Umschalt das zehnfache. Mit Strg (Mac: cmd) geht es frei.',
       'Kreis: an der Mitte ziehen verschiebt ihn, am Rand ziehen ändert den Durchmesser.',
       'Klick ins Material setzt eine Sonde. Sonden lassen sich ziehen.',
+      'Pfad: in den Ergebnissen anlegen oder mit Umschalt von einer freien Stelle aus ziehen. Die Enden A und B lassen sich ziehen.',
+      'Nach jeder Änderung zeigt das Bild wieder das ganze Modell. Nach Zoomen, Verschieben oder „Detail“ bleibt der Ausschnitt, bis Sie „Alles“ wählen.',
       'Freie Stelle ziehen verschiebt den Ausschnitt. Strg und Mausrad zoomt, auf dem Trackpad das Spreizen von zwei Fingern.',
       'Ränder: Rot heißt, dort strömt in Summe Wärme in das Bauteil, Blau heißt hinaus. Schraffiert heißt adiabat, also Schnitt oder Symmetrie.',
     ].map(t => el('li', { text: t })));
@@ -115,14 +129,14 @@
         el('div', { class: 'ws-bildspalte' },
           el('div', { class: 'ws-bildrahmen' }, ui.legende,
             el('div', { class: 'ws-leinwand' }, ui.bild, ui.hilfe, ui.meldung,
-              el('div', { class: 'ws-zoom' }, ui.detail, knopf('Alles', () => einpassen(), { title: 'Ganzes Modell zeigen' }),
+              el('div', { class: 'ws-zoom' }, ui.detail, knopf('Alles', () => { ansicht.folgen = true; einpassen(); }, { title: 'Ganzes Modell zeigen, auch nach jeder Änderung' }),
                 klein('−', 'Verkleinern', () => zoomen(1 / 1.5)), klein('+', 'Vergrößern', () => zoomen(1.5))))),
           ui.fehler,
           el('div', { class: 'ws-statuszeile' }, ui.status,
             knopf('Bedienung', ev => { ui.hilfe.hidden = !ui.hilfe.hidden; ev.target.setAttribute('aria-expanded', String(!ui.hilfe.hidden)); }, { class: 'ws-klein', 'aria-expanded': 'false' })),
           el('div', { class: 'ws-anzeige' },
             schalter('baender', 'Temperaturbänder'), schalter('isolinien', 'Isothermen'), schalter('netz', 'Netz'),
-            el('label', {}, 'Grenzlinie', ui.grenze, '°C'), el('label', {}, 'Netzweite', ui.netz))),
+            el('label', {}, 'Grenzlinie', ui.grenze, '°C'), el('label', {}, 'Netzweite', ui.netz), el('label', {}, 'Raster', ui.raster))),
         el('div', { class: 'ws-tafel' }, ui.vorlagetext, ui.reiter, ui.ergebnisse, ui.aufbau)));
     function reiterWaehlen(id) {
       for (const b of ui.reiter.children) b.setAttribute('aria-selected', String(b.dataset.tafel === id));
@@ -142,16 +156,21 @@
       verlauf.push(JSON.stringify({ modell, vorlageId, geaendert, ansicht }));
       if (verlauf.length > 100) verlauf.shift();
     }
-    function aendern(fn, listenNeu) {
+    // nurAnzeige: Sonden und Pfad ändern die Lösung nicht, dann wird nicht neu gerechnet (wichtig beim Ziehen)
+    function aendern(fn, listenNeu, nurAnzeige) {
       merken();
       fn();
-      nachAenderung(listenNeu);
+      nachAenderung(listenNeu, nurAnzeige);
     }
-    function nachAenderung(listenNeu) {
+    function nachAenderung(listenNeu, nurAnzeige) {
       geaendert = true;
+      if (!nurAnzeige) {
+        neuRechnen = true;
+        if (!griff) ansichtNachfuehren();             // beim Ziehen erst nach dem Loslassen, sonst liefe die Kante dem Zeiger davon
+      }
       rechnenSpaeter(listenNeu);
     }
-    let geplant = false, listenFaellig = false;
+    let geplant = false, listenFaellig = false, neuRechnen = true;
     function rechnenSpaeter(listenNeu) {
       listenFaellig = listenFaellig || !!listenNeu;
       if (geplant) return;
@@ -159,9 +178,13 @@
       requestAnimationFrame(() => { geplant = false; rechnenJetzt(); });
     }
     function rechnenJetzt() {
-      try { erg = L.rechnen(modell, D.BIBLIOTHEK); }
-      catch (e) { erg = { ok: false, fehler: ['Diese Anordnung lässt sich nicht rechnen. Verschieben Sie die letzte Fläche ein wenig oder nehmen Sie die Änderung zurück.'] }; }
-      iso = null; feld = null;
+      if (neuRechnen) {
+        neuRechnen = false;
+        try { erg = L.rechnen(modell, D.BIBLIOTHEK); }
+        catch (e) { erg = { ok: false, fehler: ['Diese Anordnung lässt sich nicht rechnen. Verschieben Sie die letzte Fläche ein wenig oder nehmen Sie die Änderung zurück.'] }; }
+        iso = null; feld = null;
+      }
+      pfadZeiger = null;
       if (listenFaellig) { listenFaellig = false; listen(); } else werteNachfuehren();
       kopfzeile();
       zeichnen();
@@ -175,6 +198,13 @@
       ui.zurueck.disabled = !verlauf.length;
       ui.vorlagetext.hidden = !v;
       if (v) { ui.text.textContent = v.text; ui.seite.href = '../../' + v.seite; }
+      const sk = v && v.skizze;
+      ui.skizze.hidden = !sk;
+      if (sk && ui.skizzeLink.dataset.bild !== sk.bild) {        // nur bei neuem Bild setzen, kopfzeile läuft bei jeder Änderung
+        ui.skizzeLink.dataset.bild = sk.bild;
+        ui.skizzeLink.href = ui.skizzeBild.src = '../../' + sk.bild;
+        ui.skizzeBild.alt = sk.text;
+      }
       ui.detail.hidden = !detailKasten();
       ui.netz.textContent = '';
       for (const n of Array.from(new Set(NETZWEITEN.concat(modell.netz))).sort((a, b) => a - b)) ui.netz.append(el('option', { value: n, text: `${ganz(n)} mm`.replace('.', ',') }));
@@ -186,7 +216,8 @@
       modell = D.normalisieren(m);
       vorlageId = id || '';
       geaendert = false;
-      listenFaellig = true;
+      listenFaellig = true; neuRechnen = true;
+      ansicht.folgen = !ausschnitt();                 // Vorlagen mit festem Ausschnitt (großer Boden) zeigen erst den Ausschnitt
       einpassen(ausschnitt(), true);
       rechnenJetzt();
     }
@@ -209,8 +240,8 @@
       griff = griffUnter = druck = markiert = null;
       linkVorbei();
       modell = s.modell; vorlageId = s.vorlageId; geaendert = s.geaendert;
-      if (s.ansicht.w === breite) { Object.assign(ansicht, s.ansicht); ui.bild.style.height = ansicht.h + 'px'; } else einpassen(null, true);
-      listenFaellig = true;
+      if (s.ansicht.w === breite) { Object.assign(ansicht, s.ansicht); ui.bild.style.height = ansicht.h + 'px'; } else { ansicht.folgen = true; einpassen(null, true); }
+      listenFaellig = true; neuRechnen = true;
       rechnenJetzt();
     }
     document.addEventListener('keydown', ev => {
@@ -256,12 +287,12 @@
       return inp;
     }
     // Zahlenfeld: lesen liefert den Wert aus dem Modell, schreiben setzt ihn (leer: auch null); die Liste wird dabei nicht neu aufgebaut
-    function zahlenfeld(key, lesen, schreiben, { leer, listenNeu, ...attrs }) {
+    function zahlenfeld(key, lesen, schreiben, { leer, listenNeu, nurAnzeige, ...attrs }) {
       const inp = eingabefeld(key, Object.assign({ type: 'number', step: 'any' }, attrs), () => {
         const v = zahl(inp.value);
         const erlaubt = Number.isFinite(v) ? !(inp.min !== '' && v < +inp.min) && !(inp.max !== '' && v > +inp.max) : leer;
         if (!erlaubt || v === lesen()) inp.nachfuehren();
-        else aendern(() => schreiben(Number.isFinite(v) ? v : null), listenNeu);
+        else aendern(() => schreiben(Number.isFinite(v) ? v : null), listenNeu, nurAnzeige);
       });
       inp.nachfuehren = () => {
         if (inp.offen) return;
@@ -420,7 +451,26 @@
       ansicht.w = w; ansicht.h = h;
       zeigen(b, still);
     }
+    // Nach einer Änderung der Flächen: mit „folgen“ wieder das ganze Modell zeigen. Sonst bleibt der Ausschnitt und wächst nur,
+    // wenn eine geänderte oder neue Fläche vorher ganz zu sehen war und es jetzt nicht mehr ist.
+    function ansichtNachfuehren() {
+      if (!ansicht.w) return;
+      if (ansicht.folgen) { einpassen(null, true); return; }
+      const v = sichtbar(), vorher = verlauf.length ? JSON.parse(verlauf[verlauf.length - 1]).modell.rechtecke : [];
+      const drin = k => k.x0 >= v.x0 - 1e-6 && k.x1 <= v.x1 + 1e-6 && k.y0 >= v.y0 - 1e-6 && k.y1 <= v.y1 + 1e-6;
+      const gleich = new Set(vorher.map(r => JSON.stringify(r)));
+      const b = Object.assign({}, v);
+      let wachsen = false;
+      modell.rechtecke.forEach((r, i) => {
+        const k = kasten(r);
+        if (gleich.has(JSON.stringify(r)) || drin(k) || (vorher[i] && !drin(kasten(vorher[i])))) return;
+        b.x0 = Math.min(b.x0, k.x0); b.x1 = Math.max(b.x1, k.x1); b.y0 = Math.min(b.y0, k.y0); b.y1 = Math.max(b.y1, k.y1);
+        wachsen = true;
+      });
+      if (wachsen) zeigen(b, true);
+    }
     function zoomen(f, px = ansicht.w / 2, py = ansicht.h / 2) {
+      ansicht.folgen = false;
       const x = invX(px), y = invY(py);
       ansicht.s = Math.min(400, Math.max(0.01, ansicht.s * f));
       ansicht.ox = px - x * ansicht.s; ansicht.oy = py + y * ansicht.s;
@@ -539,6 +589,7 @@
           g.setLineDash([]);
         }
         if (erg.rotation) drehachse(g, text2, belegt);
+        if (modell.pfad) pfadZeichnen(g, belegt, akzent);
         markenZeichnen(g, belegt);
         umgebungsnamen(g, text2, belegt);
         isothermenBeschriften(g, I, warn, belegt);
@@ -554,6 +605,7 @@
       }
       if (markiert) { umriss(g, markiert); g.lineWidth = 2; g.strokeStyle = akzent; g.setLineDash([5, 3]); g.stroke(); g.setLineDash([]); }
       if (griff || griffUnter) griffZeichnen(g, griff || griffUnter, akzent);
+      if (griff && griff.hilfe) hilfslinien(g, griff.hilfe, akzent);
       if (schild) {
         const [x0, y0, x1, y1] = schild.k;
         g.fillStyle = '#ffffff'; g.fillRect(x0, y0, x1 - x0, y1 - y0);
@@ -613,6 +665,28 @@
       const k = lagen.find(l => passt(l, belegt)) || lagen[0];
       belegt.push(k, [px - 6, py - 6, px + 6, py + 6]);
       schreiben(g, t, k[0] + 2, k[1] + 8, '#1b2327');
+    }
+    // Pfad: Strecke mit hellem Rand, die Enden A und B wie Sonden; dazu die Stelle, auf die im Diagramm der Zeiger zeigt
+    function pfadZeichnen(g, belegt, akzent) {
+      const p = modell.pfad;
+      g.save();
+      g.beginPath(); g.moveTo(X(p.x0), Y(p.y0)); g.lineTo(X(p.x1), Y(p.y1));
+      g.lineCap = 'round'; g.lineWidth = 5; g.strokeStyle = 'rgba(255, 255, 255, .9)'; g.stroke();
+      g.lineWidth = 2; g.strokeStyle = '#1b2327'; g.stroke();
+      g.restore();
+      // Die Strecke in Stücken als belegt melden: Namen und Isothermenwerte stehen dann neben dem Pfad statt darauf
+      const ax = X(p.x0), ay = Y(p.y0), bx = X(p.x1), by = Y(p.y1), n = Math.min(5000, Math.ceil(Math.hypot(bx - ax, by - ay) / 40) || 1);
+      for (let i = 0; i < n; i++) {
+        const xa = ax + (bx - ax) * i / n, ya = ay + (by - ay) * i / n, xb = ax + (bx - ax) * (i + 1) / n, yb = ay + (by - ay) * (i + 1) / n;
+        const k = [Math.min(xa, xb) - 4, Math.min(ya, yb) - 4, Math.max(xa, xb) + 4, Math.max(ya, yb) + 4];
+        if (k[2] > 0 && k[0] < ansicht.w && k[3] > 0 && k[1] < ansicht.h) belegt.push(k);
+      }
+      marke(g, p.x0, p.y0, 'A', '#1b2327', belegt);
+      marke(g, p.x1, p.y1, 'B', '#1b2327', belegt);
+      if (pfadZeiger) {
+        g.beginPath(); g.arc(X(pfadZeiger.x), Y(pfadZeiger.y), 6.5, 0, 2 * Math.PI);
+        g.lineWidth = 3; g.strokeStyle = akzent; g.stroke();
+      }
     }
     function markenZeichnen(g, belegt) {
       for (const s of modell.sonden) {
@@ -702,22 +776,41 @@
         schreiben(g, t, p[0], p[1], st.grenze ? warn : '#1b2327');
       }
     }
+    const pfadEnde = (p, key) => (key === 'a' ? { x: p.x0, y: p.y0 } : { x: p.x1, y: p.y1 });
+    // Hilfslinien beim Einrasten: gestrichelt über das ganze Bild, auf hellem Grund, damit sie auf jedem Temperaturband zu sehen sind
+    function hilfslinien(g, h, farbe) {
+      if (!h.x.length && !h.y.length) return;
+      g.save();
+      g.beginPath();
+      for (const x of h.x) { g.moveTo(X(x), 0); g.lineTo(X(x), ansicht.h); }
+      for (const y of h.y) { g.moveTo(0, Y(y)); g.lineTo(ansicht.w, Y(y)); }
+      g.lineWidth = 4; g.strokeStyle = 'rgba(255, 255, 255, .85)'; g.stroke();
+      g.setLineDash([7, 5]); g.lineWidth = 2; g.strokeStyle = farbe; g.stroke();
+      g.restore();
+    }
     function griffZeichnen(g, k, farbe) {
       const z = k.ziele[0];
+      if (!z) return;                                 // Pfad mit Umschalt, noch nicht gezogen
       g.beginPath();
       if (k.art === 'kante') for (const { r, key } of k.ziele) {
         if (k.achse === 'x') { g.moveTo(X(r[key]), Y(r.y0)); g.lineTo(X(r[key]), Y(r.y1)); } else { g.moveTo(X(r.x0), Y(r[key])); g.lineTo(X(r.x1), Y(r[key])); }
-      } else if (z.d > 0) umriss(g, z); else g.arc(X(z.x), Y(z.y), 7, 0, 2 * Math.PI);
+      } else if (k.art === 'pfad') { const e = pfadEnde(z, k.key); g.arc(X(e.x), Y(e.y), 7, 0, 2 * Math.PI); }
+      else if (z.d > 0) umriss(g, z); else g.arc(X(z.x), Y(z.y), 7, 0, 2 * Math.PI);
       g.lineWidth = 3; g.strokeStyle = farbe; g.stroke();
     }
     // Maß am gezogenen Griff: Text und Kasten [x0, y0, x1, y1]
     function griffSchild(g) {
       const n = ansicht.s > 4 ? 1 : 0, z = griff.ziele[0], x = griff.achse === 'x';
+      if (!z) return null;
       let px, py, t;
       if (griff.art === 'kante') {
         const r = z.r, wert = r[z.key];
         px = x ? X(wert) + 8 : X((r.x0 + r.x1) / 2); py = x ? Y((r.y0 + r.y1) / 2) : Y(wert) - 16;
         t = `${griff.achse} = ${de(wert, n)} mm`;
+      } else if (griff.art === 'pfad') {
+        const e = pfadEnde(z, griff.key);
+        px = X(e.x) + 12; py = Y(e.y);
+        t = `${griff.key.toUpperCase()}: ${erg && erg.rotation ? 'r' : 'x'} ${de(e.x, n)}, y ${de(e.y, n)} mm`;
       } else {
         px = X(z.x) + (z.d > 0 ? z.d / 2 * ansicht.s : 0) + 12; py = Y(z.y);
         t = griff.art === 'durchmesser' ? `Ø ${de(z.d, n)} mm` : `x ${de(z.x, n)}, y ${de(z.y, n)} mm`;
@@ -780,10 +873,11 @@
 
       E.append(karte('Sonden',
         modell.sonden.length ? tabelle(['Name', erg.rotation ? 'r mm' : 'x mm', 'y mm', 'T °C', 'q W/m²', ''], modell.sonden.map((s, k) => {
-          const w = L.sonde(erg, s.x, s.y), ort = f => zahlenfeld(`p${k}-${f}`, () => s[f], v => { s[f] = v; }, { 'aria-label': `${s.name}: ${f} in mm` });
-          return reihe({}, textfeld(`p${k}-name`, s, 'Name der Sonde'), ort('x'), ort('y'), w ? de(w.T, 3) : 'kein Material', w ? dz(w.q) : '', klein('✕', `Sonde ${s.name} löschen`, () => aendern(() => modell.sonden.splice(k, 1))));
+          const w = L.sonde(erg, s.x, s.y), ort = f => zahlenfeld(`p${k}-${f}`, () => s[f], v => { s[f] = v; }, { 'aria-label': `${s.name}: ${f} in mm`, nurAnzeige: true });
+          return reihe({}, textfeld(`p${k}-name`, s, 'Name der Sonde'), ort('x'), ort('y'), w ? de(w.T, 3) : 'kein Material', w ? dz(w.q) : '', klein('✕', `Sonde ${s.name} löschen`, () => aendern(() => modell.sonden.splice(k, 1), false, true)));
         })) : null,
         text(modell.sonden.length ? 'q ist der Betrag der Wärmestromdichte.' : 'Ein Klick ins Material setzt eine Sonde.')));
+      E.append(pfadKarte(tabelle, reihe));
       const grob = erg.netzweite > modell.netz * 1.01 ? `, Zellen bis ${de(erg.netzweite, 0)} mm` : '';
       ui.status.dataset.rechnung = `${erg.knoten.toLocaleString('de-DE')} Knoten${grob}, ${de(erg.ms.gesamt, 0)} ms`;
       if (!ui.status.dataset.zeiger) ui.status.textContent = ui.status.dataset.rechnung;
@@ -811,12 +905,106 @@
         modell.bereiche.some(b => b.rolle === 'innen' && Math.abs(1 / b.h - 0.13) > 0.001) ? text('ψ nach Norm gilt mit R_si 0,13. Eingestellt ist innen ein anderer Wert.') : null)];
     }
 
+    // ---------- Pfad ----------
+    const PFAD_PUNKTE = 400;
+    // Neuer Pfad waagerecht durch das sichtbare Material, bei Rohren und Kabeln durch die Mitte des ersten Kreises darin
+    function pfadNeu() {
+      const st = modell.rechtecke.filter(r => r.art === 'material' && !istKreis(r));
+      const m = st.length ? { x0: Math.min(...st.map(r => r.x0)), x1: Math.max(...st.map(r => r.x1)), y0: Math.min(...st.map(r => r.y0)), y1: Math.max(...st.map(r => r.y1)) } : huelle();
+      const v = sichtbar(), b = { x0: Math.max(m.x0, v.x0), x1: Math.min(m.x1, v.x1), y0: Math.max(m.y0, v.y0), y1: Math.min(m.y1, v.y1) };
+      const k = b.x1 > b.x0 && b.y1 > b.y0 ? b : m;
+      const kreis = modell.rechtecke.find(r => istKreis(r) && r.x > k.x0 && r.x < k.x1 && r.y > k.y0 && r.y < k.y1);
+      const y = runden(kreis ? kreis.y : (k.y0 + k.y1) / 2);
+      aendern(() => { modell.pfad = { x0: runden(k.x0), y0: y, x1: runden(k.x1), y1: y }; }, false, true);
+    }
+    function pfadKarte(tabelle, reihe) {
+      const p = modell.pfad;
+      if (!p) return karte('Pfad', text('Eine Strecke durch das Modell. Die Temperatur längs der Strecke erscheint als Diagramm, wie beim Pfad (Path) in Mechanical.'),
+        el('div', { class: 'ws-knoepfe' }, knopf('Pfad anlegen', pfadNeu)),
+        text('Oder im Bild mit gedrückter Umschalttaste von einer freien Stelle aus ziehen.'));
+      const w = opt.pfad, xr = erg.rotation ? 'r' : 'x', laenge = Math.hypot(p.x1 - p.x0, p.y1 - p.y0);
+      const punkte = laenge > 1e-9 ? L.pfad(erg, p.x0, p.y0, p.x1, p.y1, PFAD_PUNKTE) : [], werte = punkte.filter(q => q[w] !== null).map(q => q[w]);
+      const einheit = w === 'T' ? '°C' : 'W/m²', zahlText = w === 'T' ? v => de(v, 2) : dz;
+      const ende = key => { const e = pfadEnde(p, key), s = L.sonde(erg, e.x, e.y); return s ? zahlText(s[w]) : 'kein Material'; };
+      const ort = (f, t) => zahlenfeld('pf-' + f, () => p[f], v => { p[f] = v; }, { 'aria-label': `Pfad ${t} in mm`, nurAnzeige: true });
+      const umschalter = el('div', { class: 'ws-umschalter', role: 'group', 'aria-label': 'Größe im Diagramm' },
+        [['T', 'Temperatur'], ['q', 'Betrag der Wärmestromdichte']].map(([v, titel]) => klein(v, titel, () => { opt.pfad = v; ergebnisse(); }, { 'aria-pressed': String(w === v) })));
+      return karte(['Pfad', umschalter],
+        tabelle(['Ende', xr + ' mm', 'y mm', w + ' ' + einheit],
+          reihe({}, 'A', ort('x0', 'A ' + xr), ort('y0', 'A y'), ende('a')),
+          reihe({}, 'B', ort('x1', 'B ' + xr), ort('y1', 'B y'), ende('b'))),
+        werte.length ? pfadDiagramm(punkte, w, einheit, zahlText) : achtung(laenge > 1e-9 ? 'Der Pfad läuft nirgends durch Material.' : 'A und B liegen aufeinander.'),
+        werte.length ? text(`Länge ${de(laenge, laenge < 100 ? 1 : 0)} mm, ${w} von ${zahlText(Math.min(...werte))} bis ${zahlText(Math.max(...werte))} ${einheit}.` +
+          (werte.length < punkte.length ? ' Lücken: dort liegt kein Material.' : '') + (w === 'q' ? ' q ist der Betrag der Wärmestromdichte.' : '') + ' Zeiger über dem Diagramm: Wert und Stelle im Bild.') : null,
+        el('div', { class: 'ws-knoepfe' },
+          werte.length ? knopf('CSV speichern', () => pfadCsv(punkte), { title: 'Werte längs des Pfads als Tabelle, Semikolon und Dezimalkomma' }) : null,
+          knopf('Pfad löschen', () => aendern(() => { delete modell.pfad; }, false, true))));
+    }
+    // Runde Teilung einer Achse: Schritt 1, 2 oder 5 mal eine Zehnerpotenz; aussen: die Enden auf die Teilung erweitern
+    function teilung(lo, hi, n, aussen) {
+      const roh = (hi - lo) / n, p = Math.pow(10, Math.floor(Math.log10(roh))), f = roh / p;
+      const schritt = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
+      const a = aussen ? Math.floor(lo / schritt + 1e-9) : Math.ceil(lo / schritt - 1e-9), b = aussen ? Math.ceil(hi / schritt - 1e-9) : Math.floor(hi / schritt + 1e-9);
+      const werte = [];
+      for (let k = a; k <= b; k++) werte.push(k * schritt);
+      return { werte, stellen: Math.max(0, -Math.floor(Math.log10(schritt) + 1e-9)) };
+    }
+    // Diagramm über dem Weg s von A nach B, Lücken ohne Material; der Zeiger zeigt den Wert und die Stelle im Bild
+    function pfadDiagramm(punkte, w, einheit, zahlText) {
+      const B = 400, H = 210, li = 48, re = 14, ob = 22, un = 40, n = punkte.length - 1;
+      const laenge = punkte[n].s, werte = punkte.filter(q => q[w] !== null).map(q => q[w]);
+      let lo = Math.min(...werte), hi = Math.max(...werte);
+      if (hi - lo < 1e-6 * Math.max(1, Math.abs(hi))) { lo -= 0.5; hi += 0.5; }
+      const ty = teilung(lo, hi, 4, true), tx = teilung(0, laenge, 5, false);
+      lo = ty.werte[0]; hi = ty.werte[ty.werte.length - 1];
+      const sx = s => li + (B - li - re) * s / laenge, sy = v => ob + (H - ob - un) * (hi - v) / (hi - lo);
+      let d = '', offen = false;
+      for (const q of punkte) {
+        if (q[w] === null) { offen = false; continue; }
+        d += `${offen ? 'L' : 'M'}${sx(q.s).toFixed(1)} ${sy(q[w]).toFixed(1)} `;
+        offen = true;
+      }
+      const sn = laenge < 100 ? 1 : 0;
+      const zLinie = svg('line', { y1: ob, y2: H - un }), zPunkt = svg('circle', { r: 3.5 }), zText = svg('text', { y: ob + 12 });
+      const zeiger = svg('g', { class: 'zeiger', visibility: 'hidden' }, zLinie, zPunkt, zText);
+      const bild = svg('svg', { class: 'ws-diagramm', viewBox: `0 0 ${B} ${H}`, role: 'img', 'aria-label': `Diagramm: ${w} längs des Pfads von A nach B` },
+        ty.werte.map(v => [svg('line', { class: 'gitter', x1: li, x2: B - re, y1: sy(v), y2: sy(v) }), svg('text', { x: li - 6, y: sy(v) + 3.5, 'text-anchor': 'end', text: de(v, ty.stellen) })]),
+        tx.werte.map(s => [svg('line', { class: 'achse', x1: sx(s), x2: sx(s), y1: H - un, y2: H - un + 4 }), svg('text', { x: sx(s), y: H - un + 16, 'text-anchor': 'middle', text: de(s, tx.stellen) })]),
+        svg('line', { class: 'achse', x1: li, x2: li, y1: ob, y2: H - un }), svg('line', { class: 'achse', x1: li, x2: B - re, y1: H - un, y2: H - un }),
+        svg('text', { x: 4, y: 11, text: `${w} in ${einheit}` }),
+        svg('text', { class: 'ende', x: li, y: H - 5, 'text-anchor': 'middle', text: 'A' }), svg('text', { class: 'ende', x: B - re, y: H - 5, 'text-anchor': 'middle', text: 'B' }),
+        svg('text', { x: (li + B - re) / 2, y: H - 5, 'text-anchor': 'middle', text: 'Weg s in mm' }),
+        svg('path', { class: 'kurve', d }), zeiger);
+      bild.addEventListener('pointermove', ev => {
+        const k = bild.getBoundingClientRect(), s = ((ev.clientX - k.left) / k.width * B - li) / (B - li - re) * laenge;
+        const q = punkte[Math.max(0, Math.min(n, Math.round(s / laenge * n)))], x = sx(q.s);
+        zLinie.setAttribute('x1', x); zLinie.setAttribute('x2', x);
+        zPunkt.setAttribute('visibility', q[w] === null ? 'hidden' : 'visible');
+        if (q[w] !== null) { zPunkt.setAttribute('cx', x); zPunkt.setAttribute('cy', sy(q[w])); }
+        zText.textContent = `s ${de(q.s, sn)} mm: ${q[w] === null ? 'kein Material' : zahlText(q[w]) + ' ' + einheit}`;
+        zText.setAttribute('x', x); zText.setAttribute('text-anchor', x > B * 0.62 ? 'end' : x < B * 0.38 ? 'start' : 'middle');
+        zeiger.setAttribute('visibility', 'visible');
+        pfadZeiger = { x: q.x, y: q.y };
+        zeichnen();
+      });
+      bild.addEventListener('pointerleave', () => { zeiger.setAttribute('visibility', 'hidden'); pfadZeiger = null; zeichnen(); });
+      return bild;
+    }
+    function pfadCsv(punkte) {
+      const z = v => (v === null ? '' : String(+v.toFixed(6)).replace('.', ','));
+      const kopf = `s in mm;${erg.rotation ? 'r' : 'x'} in mm;y in mm;T in °C;q in W/m²`;
+      herunterladen('﻿' + [kopf].concat(punkte.map(p => [p.s, p.x, p.y, p.T, p.q].map(z).join(';'))).join('\r\n') + '\r\n', 'text/csv;charset=utf-8', 'wandschnitt_pfad.csv');
+    }
+
     // ---------- Ziehen, Sonden, Zoom ----------
-    // Was unter dem Zeiger liegt: Sonde, Kreismitte, Kreisrand oder Rechteckkante. einzeln (Alt): ohne Mitläufer
+    // Was unter dem Zeiger liegt: Pfadende, Sonde, Kreismitte, Kreisrand oder Rechteckkante. einzeln (Alt): ohne Mitläufer.
+    // nurAnzeige: Pfad und Sonden, ihr Ziehen braucht keine neue Rechnung
     function griffBei(px, py, einzeln) {
-      const abstand = q => Math.hypot(px - X(q.x), py - Y(q.y)), R = r => r.d / 2 * ansicht.s;
+      const abstand = q => Math.hypot(px - X(q.x), py - Y(q.y)), R = r => r.d / 2 * ansicht.s, p = modell.pfad;
+      const ende = erg && erg.ok && p && ['b', 'a'].find(key => abstand(pfadEnde(p, key)) < 8);
+      if (ende) return { art: 'pfad', ziele: [p], key: ende, cursor: 'move', nurAnzeige: true };
       const sonde = erg && erg.ok && modell.sonden.filter(s => abstand(s) < 8).pop();
-      if (sonde) return { art: 'punkt', ziele: [sonde], cursor: 'move' };
+      if (sonde) return { art: 'punkt', ziele: [sonde], cursor: 'move', nurAnzeige: true };
       const kreise = modell.rechtecke.filter(istKreis), mitte = kreise.filter(r => abstand(r) < (R(r) < 12 ? R(r) + 4 : 9)).pop();
       if (mitte) return { art: 'punkt', ziele: einzeln ? [mitte] : kreise.filter(q => q.x === mitte.x && q.y === mitte.y), cursor: 'move' };
       let best = null, bd = 7;
@@ -842,25 +1030,81 @@
       for (const { r, key } of ziele) if (key === paar[0]) hi = Math.min(hi, r[paar[1]] - 0.5); else lo = Math.max(lo, r[paar[0]] + 0.5);
       return { art: 'kante', achse, ziele, lo, hi, cursor: achse === 'x' ? 'ew-resize' : 'ns-resize' };
     }
-    // Schrittweite beim Ziehen: 1 mm, stark vergrößert 0,1 mm, mit Umschalt das Zehnfache
-    const runden = (v, grob) => { const s = (ansicht.s > 4 ? 0.1 : 1) * (grob ? 10 : 1); return ganz(Math.round(v / s) * s); };
-    function griffBewegen(x, y, grob) {
-      const neu = [];                                 // [Objekt, Eigenschaft, Wert]
-      if (griff.art === 'punkt') for (const z of griff.ziele) neu.push([z, 'x', runden(x, grob)], [z, 'y', runden(y, grob)]);
-      else if (griff.art === 'durchmesser') neu.push([griff.ziele[0], 'd', Math.max(0.5, runden(2 * Math.hypot(x - griff.ziele[0].x, y - griff.ziele[0].y), grob))]);
-      else for (const z of griff.ziele) neu.push([z.r, z.key, Math.min(griff.hi, Math.max(griff.lo, runden(griff.achse === 'x' ? x : y, grob)))]);
-      if (neu.every(([o, k, v]) => o[k] === v)) return;
+    // Schrittweite: 1 mm, stark vergrößert 0,1 mm, oder das Raster beim Ziehen; mit Umschalt das Zehnfache
+    const runden = (v, grob, raster = 1) => { const s = (raster > 1 ? raster : ansicht.s > 4 ? 0.1 : 1) * (grob ? 10 : 1); return ganz(Math.round(v / s) * s); };
+    // Einrasten beim Ziehen: Linien je Achse aus Rechteckkanten, Kreismitten und Kreisrändern, dazu die Achsen x = 0 und y = 0.
+    // Was mit dem Griff wandert, zählt nicht (sonst bliebe es an seiner alten Stelle hängen).
+    const FANGEN = 8;                                 // Reichweite in Bildpunkten
+    function fanglinien(g) {
+      const x = [0], y = [0], wandert = new Set(g.art === 'punkt' || g.art === 'durchmesser' ? g.ziele : []);
+      const gezogen = (r, key) => g.art === 'kante' && g.ziele.some(z => z.r === r && z.key === key);
+      for (const r of modell.rechtecke) {
+        if (wandert.has(r)) continue;
+        if (istKreis(r)) { x.push(r.x - r.d / 2, r.x, r.x + r.d / 2); y.push(r.y - r.d / 2, r.y, r.y + r.d / 2); continue; }
+        for (const key of ['x0', 'x1']) if (!gezogen(r, key)) x.push(r[key]);
+        for (const key of ['y0', 'y1']) if (!gezogen(r, key)) y.push(r[key]);
+      }
+      return { x, y };
+    }
+    // Gezogene Koordinate: auf die nächste Linie in Reichweite (merkt sie als Hilfslinie), sonst ins Raster; frei (Strg): nur fein gerundet
+    function fangen(v, linien, grob, frei, hilfe) {
+      if (frei) return runden(v, grob);
+      let t = null, bd = FANGEN / ansicht.s;
+      for (const w of linien) { const d = Math.abs(w - v); if (d <= bd) { bd = d; t = w; } }
+      if (t === null) return runden(v, grob, opt.raster);
+      hilfe.push(t);
+      return t;
+    }
+    // Anfang eines Pfads mit Umschalt: rastet ein wie beim Ziehen
+    function fangPunkt(px, py, frei) {
+      const f = fanglinien({ art: '', ziele: [] }), h = { x: [], y: [] };
+      return [fangen(invX(px), f.x, false, frei, h.x), fangen(invY(py), f.y, false, frei, h.y)];
+    }
+    // Kreisrand: rastet ein, wo er eine Linie berührt (Durchmesser = zweimal ihr Abstand von der Mitte), sonst Durchmesser im Raster
+    function durchmesser(k, x, y, grob, frei, hilfe) {
+      const r = Math.hypot(x - k.x, y - k.y);
+      if (!frei) {
+        let best = null, bd = FANGEN / ansicht.s;
+        for (const [achse, m] of [['x', k.x], ['y', k.y]]) for (const t of griff.fang[achse]) {
+          const a = Math.abs(t - m), d = Math.abs(a - r);
+          if (a > 0.25 && d <= bd) { bd = d; best = [achse, t, a]; }
+        }
+        if (best) { hilfe[best[0]].push(best[1]); return ganz(2 * best[2]); }
+      }
+      return Math.max(0.5, runden(2 * r, grob, frei ? 1 : opt.raster));
+    }
+    function griffBewegen(x, y, grob, frei) {
+      const erst = !!griff.neu;
+      if (erst) {                                     // Pfad mit Umschalt: A liegt, wo gedrückt wurde, B folgt dem Zeiger
+        druck.geaendert = true; merken();
+        modell.pfad = { x0: griff.neu[0], y0: griff.neu[1], x1: griff.neu[0], y1: griff.neu[1] };
+        griff = { art: 'pfad', ziele: [modell.pfad], key: 'b', cursor: 'move', nurAnzeige: true };
+      }
+      if (!griff.fang) griff.fang = fanglinien(griff);
+      const f = griff.fang, hilfe = { x: [], y: [] }, neu = [];   // neu: [Objekt, Eigenschaft, Wert]
+      if (griff.art === 'pfad') { const [kx, ky] = griff.key === 'a' ? ['x0', 'y0'] : ['x1', 'y1']; neu.push([griff.ziele[0], kx, fangen(x, f.x, grob, frei, hilfe.x)], [griff.ziele[0], ky, fangen(y, f.y, grob, frei, hilfe.y)]); }
+      else if (griff.art === 'punkt') { const px = fangen(x, f.x, grob, frei, hilfe.x), py = fangen(y, f.y, grob, frei, hilfe.y); for (const z of griff.ziele) neu.push([z, 'x', px], [z, 'y', py]); }
+      else if (griff.art === 'durchmesser') neu.push([griff.ziele[0], 'd', durchmesser(griff.ziele[0], x, y, grob, frei, hilfe)]);
+      else {
+        const a = griff.achse, v0 = fangen(a === 'x' ? x : y, f[a], grob, frei, hilfe[a]), v = Math.min(griff.hi, Math.max(griff.lo, v0));
+        if (v !== v0) hilfe[a].length = 0;           // an der Grenze angekommen: die Linie liegt woanders
+        for (const z of griff.ziele) neu.push([z.r, z.key, v]);
+      }
+      const hilfeNeu = JSON.stringify(hilfe) !== JSON.stringify(griff.hilfe || { x: [], y: [] });
+      griff.hilfe = hilfe;
+      if (!erst && neu.every(([o, k, v]) => o[k] === v)) { if (hilfeNeu) zeichnen(); return; }
       if (!druck.geaendert) { druck.geaendert = true; merken(); }
       for (const [o, k, v] of neu) o[k] = v;
-      nachAenderung();
+      nachAenderung(false, griff.nurAnzeige);
     }
     const zeiger = ev => { const r = ui.bild.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
-    const schluessel = g => (g ? g.art + JSON.stringify(g.ziele.map(z => [modell.rechtecke.indexOf(z.r || z), modell.sonden.indexOf(z), z.key])) : '');
+    const schluessel = g => (g ? g.art + (g.key || '') + JSON.stringify(g.ziele.map(z => [modell.rechtecke.indexOf(z.r || z), modell.sonden.indexOf(z), z.key])) : '');
 
     ui.bild.addEventListener('pointerdown', ev => {
       if (!modell || ev.button) return;
       const [px, py] = zeiger(ev);
       griff = griffBei(px, py, ev.altKey);
+      if (!griff && ev.shiftKey && erg && erg.ok) griff = { art: 'pfad', neu: fangPunkt(px, py, ev.ctrlKey || ev.metaKey), ziele: [], cursor: 'crosshair', nurAnzeige: true };
       druck = { px, py, ox: ansicht.ox, oy: ansicht.oy, bewegt: false };
       ui.bild.setPointerCapture(ev.pointerId);
       ev.preventDefault();
@@ -870,9 +1114,10 @@
       const [px, py] = zeiger(ev);
       if (druck && Math.hypot(px - druck.px, py - druck.py) > 4) druck.bewegt = true;
       if (druck && !druck.bewegt) return;
-      if (griff) { griffBewegen(invX(px), invY(py), ev.shiftKey); zeigerStatus(invX(px), invY(py)); return; }
+      if (griff) { griffBewegen(invX(px), invY(py), ev.shiftKey, ev.ctrlKey || ev.metaKey); zeigerStatus(invX(px), invY(py)); return; }
       if (druck) {
         ansicht.ox = druck.ox + px - druck.px; ansicht.oy = druck.oy + py - druck.py;
+        ansicht.folgen = false;
         feld = null;
         ui.bild.style.cursor = 'grabbing';
         zeichnen();
@@ -887,9 +1132,11 @@
       const klick = druck && !druck.bewegt && !griff && erg && erg.ok && ev.type === 'pointerup';
       if (klick) {
         const x = runden(invX(druck.px)), y = runden(invY(druck.py));
-        if (L.sonde(erg, x, y)) aendern(() => modell.sonden.push({ name: 'S' + (modell.sonden.length + 1), x, y }));
+        if (L.sonde(erg, x, y)) aendern(() => modell.sonden.push({ name: 'S' + (modell.sonden.length + 1), x, y }), false, true);
       }
+      const gezogen = griff && !griff.nurAnzeige && druck && druck.geaendert;
       griff = null; druck = null;
+      if (gezogen) ansichtNachfuehren();              // erst jetzt, damit die Kante beim Ziehen unter dem Zeiger blieb
       zeichnen();
     };
     ui.bild.addEventListener('pointerup', loslassen);
@@ -935,12 +1182,12 @@
       try { await navigator.clipboard.writeText(url); melden('Link kopiert'); }
       catch (e) { window.prompt('Link zum Modell (kopieren mit Strg+C bzw. Cmd+C):', url); }
     }
-    function jsonSpeichern() {
-      const blob = new Blob([JSON.stringify(modell, null, 2)], { type: 'application/json' });
-      const a = el('a', { href: URL.createObjectURL(blob), download: 'wandschnitt.json' });
+    function herunterladen(inhalt, typ, name) {
+      const a = el('a', { href: URL.createObjectURL(new Blob([inhalt], { type: typ })), download: name });
       document.body.append(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }
+    function jsonSpeichern() { herunterladen(JSON.stringify(modell, null, 2), 'application/json', 'wandschnitt.json'); }
     function jsonLaden() {
       const f = ui.datei.files && ui.datei.files[0];
       if (!f) return;
@@ -989,7 +1236,7 @@
       if (!modell || Math.abs(w - breite) < 2) return;
       const erstes = !breite;
       breite = w;
-      if (!erstes || Math.abs(w - ansicht.w) > 1) einpassen(ausschnitt());
+      if (!erstes || Math.abs(w - ansicht.w) > 1) einpassen(ansicht.folgen ? null : ausschnitt());
     }).observe(ui.bild);
   }
 
