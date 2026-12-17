@@ -248,6 +248,8 @@ nav:
               - ZUSAMMENFASSUNG:
                       - Zusammenfassung: P4_Instationaer/Zusammenfassung.md
       # <<< AUTO-NAV
+      - WERKZEUGE:
+              - Wandschnitt 2D: werkzeuge/wandschnitt.md
       - HILFE:
               - Anleitungen: tutorials.md
               - FAQ:
