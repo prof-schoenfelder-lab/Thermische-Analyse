@@ -2,9 +2,11 @@
 # requires-python = ">=3.11"
 # dependencies = ["playwright"]
 # ///
-"""Tests für die Oberfläche von Wandschnitt 2D (docs/assets/js/wandschnitt.js) mit dem installierten Chrome, ohne mkdocs.
+"""Tests für die Oberfläche von Wandschnitt 2D (docs/assets/js/wandschnitt.js), ohne mkdocs.
 
-Aufruf:  uv run tools/wandschnitt/test_oberflaeche.py
+Aufruf:  uv run tools/wandschnitt/test_oberflaeche.py [chrome|firefox|webkit]
+Ohne Angabe das installierte Chrome. Firefox und WebKit (Kern von Safari) einmalig laden mit
+         uv run --with playwright python -m playwright install firefox webkit
 """
 import asyncio
 import hashlib
@@ -15,8 +17,16 @@ from pathlib import Path
 
 from playwright.async_api import async_playwright
 
+BROWSER = sys.argv[1] if len(sys.argv) > 1 else 'chrome'
+assert BROWSER in ('chrome', 'firefox', 'webkit'), BROWSER
+
 WURZEL = Path(__file__).resolve().parents[2] / 'docs'
-ADRESSE = 'http://localhost:1/werkzeuge/wandschnitt/'          # wird unten aus Dateien beantwortet, kein Server nötig
+# Wird unten aus Dateien beantwortet, kein Server nötig. localhost, damit die Seite als sicher gilt (Zwischenablage, crypto.subtle);
+# nicht Port 1, den sperrt WebKit, bevor der Test die Anfrage abfangen kann
+URSPRUNG = 'http://localhost:8999/'
+ADRESSE = URSPRUNG + 'werkzeuge/wandschnitt/'
+# Firefox und WebKit melden den Zeiger nur auf ganze Bildpunkte, Chrome auch Bruchteile: frei gezogene Stellen dort auf 1 mm genau
+ZEIGER_MM = 0 if BROWSER == 'chrome' else 1
 SEITE = '''<!doctype html><html lang="de"><meta charset="utf-8"><link rel="stylesheet" href="/assets/styles/wandschnitt.css">
 <style>html { font-size: 21.6px } body { margin: 100px 17px 0; font: 20px Arial }</style><div id="wandschnitt" class="ws"%s></div>
 <script src="/assets/js/wandschnitt-loeser.js"></script><script src="/assets/js/wandschnitt-daten.js"></script><script src="/assets/js/wandschnitt.js"></script></html>'''
@@ -31,14 +41,19 @@ def pruefe(name, ok, info=''):
 
 async def lauf():
     async with async_playwright() as p:
-        browser = await p.chromium.launch(channel='chrome', headless=True)
-        kontext = await browser.new_context(viewport={'width': 1440, 'height': 810}, permissions=['clipboard-read', 'clipboard-write'])
+        if BROWSER == 'chrome':
+            browser = await p.chromium.launch(channel='chrome', headless=True)
+        else:
+            browser = await getattr(p, BROWSER).launch(headless=True)
+        # Die Zwischenablage lesen darf ein Test nur in Chrome; in Firefox und WebKit fängt link_kopieren den Text ab
+        rechte = ['clipboard-read', 'clipboard-write'] if BROWSER == 'chrome' else []
+        kontext = await browser.new_context(viewport={'width': 1440, 'height': 810}, permissions=rechte)
         s = await kontext.new_page()
         seitenfehler, sperre = [], {'attribut': ''}
         s.on('pageerror', lambda e: seitenfehler.append(str(e)))
 
         async def antworten(route):
-            pfad = re.sub(r'^http://localhost:1/|[?#].*$', '', route.request.url)
+            pfad = re.sub('^' + re.escape(URSPRUNG) + r'|[?#].*$', '', route.request.url)
             if pfad.startswith('assets/') or pfad.endswith('.png'):         # .png: Aufgabenskizzen der Kursseiten
                 return await route.fulfill(path=WURZEL / pfad)
             await route.fulfill(content_type='text/html', body=SEITE % sperre['attribut'])
@@ -61,17 +76,19 @@ async def lauf():
             return json.loads(await s.evaluate("localStorage.getItem('wandschnitt-modell')"))['modell']
 
         async def punkt(x, y, seite=None):
-            """Bildschirmkoordinaten zu einer Stelle im Modell (mm), gemessen an der Anzeige unter dem Zeiger"""
+            """Bildschirmkoordinaten zu einer Stelle im Modell (mm), gemessen an der Anzeige unter dem Zeiger.
+            Geeicht auf ganzen Bildpunkten, weil Firefox und WebKit Bruchteile abschneiden; dort auch das Ziel auf ganze Bildpunkte gerundet"""
             seite = seite or s
             k = await seite.locator('.ws-bild').bounding_box()
             werte = []
             for fx, fy in ((.3, .3), (.6, .7)):
-                px, py = k['x'] + fx * k['width'], k['y'] + fy * k['height']
+                px, py = round(k['x'] + fx * k['width']), round(k['y'] + fy * k['height'])
                 await seite.mouse.move(px, py)
                 a, b = re.match(r'[xr] (\S+) mm, y (\S+) mm', await seite.locator('.ws-status').inner_text()).groups()
                 werte.append((px, py, *(float(v.replace('.', '').replace(',', '.').replace('−', '-')) for v in (a, b))))
             (px0, py0, x0, y0), (px1, py1, x1, y1) = werte
-            return px0 + (x - x0) * (px1 - px0) / (x1 - x0), py0 + (y - y0) * (py1 - py0) / (y1 - y0)
+            zx, zy = px0 + (x - x0) * (px1 - px0) / (x1 - x0), py0 + (y - y0) * (py1 - py0) / (y1 - y0)
+            return (zx, zy) if BROWSER == 'chrome' else (round(zx), round(zy))
 
         async def ziehen(von, nach, taste=None):
             a, b = await punkt(*von), await punkt(*nach)
@@ -90,9 +107,11 @@ async def lauf():
 
         async def link_kopieren():
             await s.evaluate("document.querySelector('.ws-meldung').textContent = ''")
+            if BROWSER != 'chrome':
+                await s.evaluate("navigator.clipboard.writeText = t => { window.kopiert = t; return Promise.resolve(); }")
             await knopf('Link kopieren').click()
             await s.locator('.ws-meldung', has_text='Link kopiert').wait_for()
-            return await s.evaluate('navigator.clipboard.readText()')
+            return await s.evaluate('navigator.clipboard.readText()' if BROWSER == 'chrome' else 'window.kopiert')
 
         # Alle Vorlagen
         await laden()
@@ -194,7 +213,7 @@ async def lauf():
         await laden('#vorlage=aussenwand')
         await ziehen((140, 800), (100, 800), 'Alt')                          # nur die Kante der Dämmung, die Wand bleibt bei 140
         x1 = (await modell())['rechtecke'][2]['x1']
-        pruefe('Vorbereitung: Dämmung endet bei 100 mm', x1 == 100, x1)
+        pruefe('Vorbereitung: Dämmung endet bei 100 mm', abs(x1 - 100) <= ZEIGER_MM, x1)
         a, b, c, oben = await punkt(100, 800), await punkt(137, 800), await punkt(140, 800), await punkt(140, 1000)
         k = await s.locator('.ws-bild').bounding_box()
         await s.mouse.move(*a)
@@ -405,7 +424,7 @@ async def lauf():
         await laden('#vorlage=aussenwand')
         await ziehen((70, 300), (250, 300), 'Shift')
         p = (await modell()).get('pfad')
-        pruefe('Umschalt und Ziehen legt einen Pfad an', bool(p) and [p['x0'], p['y0'], p['x1'], p['y1']] == [70, 300, 250, 300], p)
+        pruefe('Umschalt und Ziehen legt einen Pfad an', bool(p) and all(abs(p[a] - soll) <= ZEIGER_MM for a, soll in (('x0', 70), ('y0', 300), ('x1', 250), ('y1', 300))), p)
         await knopf('Pfad löschen').click()
         pruefe('Pfad löschen', 'pfad' not in await modell())
         await knopf('Pfad anlegen').click()
@@ -445,7 +464,9 @@ async def lauf():
         await s.keyboard.press('Enter')
         await ruhe()
         pruefe('Wärmequelle zählt in der Bilanz', 'Wärmequellen im Material' in await s.locator('.ws-ergebnisse').text_content())
-        await knopf('Fläche 2: Wärmequelle entfernen').click()
+        # Der Fokus danach zählt für die Tastatur, darum ✕ mit Enter (Safari setzt beim Klicken keinen Fokus auf Knöpfe)
+        await knopf('Fläche 2: Wärmequelle entfernen').focus()
+        await s.keyboard.press('Enter')
         await ruhe()
         m = await modell()
         pruefe('✕ nimmt die Wärmequelle weg', 'quelle' not in m['rechtecke'][1] and 'Wärmequellen im Material' not in await s.locator('.ws-ergebnisse').text_content())
@@ -464,7 +485,8 @@ async def lauf():
         await knopf(f'{n}: Strahlung zur Umgebung dazunehmen').click()
         await ruhe()
         pruefe('„+ Strahlung“ bei R_se: Warnung erscheint', await s.locator('.ws-achtung').count() == 1)
-        await knopf(f'{n}: Strahlung entfernen').click()
+        await knopf(f'{n}: Strahlung entfernen').focus()
+        await s.keyboard.press('Enter')
         await ruhe()
         pruefe('✕ klappt die Strahlung wieder zu', await s.locator('.ws-achtung').count() == 0 and await feld(f'u{k}-eps').count() == 0
                and await knopf(f'{n}: Strahlung zur Umgebung dazunehmen').count() == 1)
@@ -598,6 +620,16 @@ async def lauf():
             await link_kopieren()
             pruefe(f'Bild springt nicht, Breite {breite}', vorher == await s.locator('.ws-bild').bounding_box(), await s.locator('.ws-meldung').text_content())
 
+        # Andere Fensterbreite ohne Neuladen: das Bild zeichnet sich in der neuen Breite (ResizeObserver, eingepasst im nächsten Bild).
+        # Bei 1100 px rutscht die Leiste unter das Bild, das Bild wird also breiter
+        await s.set_viewport_size({'width': 1440, 'height': 810})
+        await laden('#vorlage=aussenwand')
+        vorher = await s.evaluate("document.querySelector('.ws-bild').clientWidth")
+        await s.set_viewport_size({'width': 1100, 'height': 810})
+        await ruhe(100)
+        c = await s.evaluate("(() => { const c = document.querySelector('.ws-bild'); return [c.width, c.clientWidth]; })()")
+        pruefe('Andere Fensterbreite: Bild passt sich an', c[1] != vorher and c[0] == c[1], [vorher, *c])
+
         # Schmales Fenster: nichts ragt seitlich heraus
         await s.set_viewport_size({'width': 390, 'height': 844})
         for n in ('balkonplatte', 'heizungsrohr', 'betonwand-sonne'):
@@ -631,5 +663,5 @@ async def lauf():
 
 
 asyncio.run(lauf())
-print(f'\n{fehlgeschlagen} Test(s) fehlgeschlagen' if fehlgeschlagen else '\nAlle Tests bestanden')
+print(f'\n{BROWSER}: ' + (f'{fehlgeschlagen} Test(s) fehlgeschlagen' if fehlgeschlagen else 'Alle Tests bestanden'))
 sys.exit(1 if fehlgeschlagen else 0)

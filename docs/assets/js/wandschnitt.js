@@ -1417,13 +1417,14 @@
     // Das Bild nimmt Farben und Schrift der Seite: neu zeichnen nach dem Wechsel Hell/Dunkel und wenn die Schrift geladen ist
     new MutationObserver(zeichnen).observe(document.body, { attributes: true, attributeFilter: ['data-md-color-scheme'] });
     for (const dicke of [400, 600, 700]) document.fonts.load(`${dicke} 12px ${SCHRIFT}`).then(zeichnen, () => {});
-    new ResizeObserver(() => {
+    // Neue Breite: erst im nächsten Bild einpassen; die neue Höhe noch im Rückruf meldet Safari als Fehler „ResizeObserver loop“
+    new ResizeObserver(() => requestAnimationFrame(() => {
       const w = ui.bild.clientWidth;
       if (!modell || Math.abs(w - breite) < 2) return;
       const erstes = !breite;
       breite = w;
       if (!erstes || Math.abs(w - ansicht.w) > 1) einpassen(ansicht.folgen ? null : ausschnitt());
-    }).observe(ui.bild);
+    })).observe(ui.bild);
   }
 
   // Beta-Sperre: data-passwort="salz:sha256" am Container. Nur ein Sichtschutz, kein Zugriffsschutz (der Code ist öffentlich).
