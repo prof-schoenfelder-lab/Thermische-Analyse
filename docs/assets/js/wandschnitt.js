@@ -337,6 +337,13 @@
     const entfernen = (titel, benutzt, fn) => (benutzt ? el('small', { text: 'in Benutzung' }) : klein('✕', titel, () => aendern(fn, true)));
     const zeile = (kopf, ...rest) => el('div', { class: 'ws-zeile' }, el('div', { class: 'ws-zeilenkopf' }, kopf), rest);
 
+    // Nimmt Strahlung, Wärmestromdichte oder Wärmequelle wieder weg; steht noch kein Wert im Modell, klappt es nur zu
+    function wegnehmen(objekt, felder, schluessel) {
+      aufgeklappt.delete(schluessel);
+      if (felder.some(f => f in objekt)) aendern(() => felder.forEach(f => { delete objekt[f]; }), true);
+      else listen();
+    }
+
     function listeFlaechen() {
       ui.flaechen.textContent = '';
       const st = stoffe(), liste = modell.rechtecke;
@@ -368,8 +375,9 @@
           kreis ? [beschriftet('Mitte x', mass('x', 'x der Mitte')), beschriftet('y', mass('y', 'y der Mitte')), beschriftet('Ø', mass('d', 'Durchmesser'))]
             : [el('span', { class: 'ws-feld' }, 'x', mass('x0', 'x von'), 'bis', mass('x1', 'x bis')), el('span', { class: 'ws-feld' }, 'y', mass('y0', 'y von'), 'bis', mass('y1', 'y bis'))],
           luft ? null : quelleZeigen
-            ? beschriftet('Wärmequelle', zahlenfeld(quelleKey, () => r.quelle || null, v => { if (v) r.quelle = v; else delete r.quelle; }, { leer: true, 'aria-label': nr + ': Wärmequelle in W/m³', title: 'In Mechanical: Internal Heat Generation' }), 'W/m³')
-            : klein('+ Quelle', nr + ': Wärmequelle in W/m³ eingeben', () => { aufgeklappt.add(r); listen(); wurzel.querySelector(`[data-fokus="${quelleKey}"]`).focus(); })));
+            ? [beschriftet('Wärmequelle', zahlenfeld(quelleKey, () => r.quelle || null, v => { if (v) r.quelle = v; else delete r.quelle; }, { leer: true, 'aria-label': nr + ': Wärmequelle in W/m³', title: 'In Mechanical: Internal Heat Generation' }), 'W/m³'),
+              klein('✕', nr + ': Wärmequelle entfernen', () => wegnehmen(r, ['quelle'], r), { 'data-fokus': quelleKey + '-knopf' })]
+            : klein('+ Quelle', nr + ': Wärmequelle in W/m³ eingeben', () => { aufgeklappt.add(r); listen(); wurzel.querySelector(`[data-fokus="${quelleKey}"]`).focus(); }, { 'data-fokus': quelleKey + '-knopf' })));
         z.addEventListener('mouseenter', () => { markiert = r; zeichnen(); });
         z.addEventListener('mouseleave', () => { markiert = null; zeichnen(); });
         ui.flaechen.append(z);
@@ -393,7 +401,9 @@
           if (b.unendlich) { delete b.eps; delete b.Ts; delete b.q; }
         });
         const mehr = art => !b.unendlich && (b[art] || aufgeklappt.has(b.id + art));
-        const dazu = (art, t, titel) => klein(t, titel, () => { aufgeklappt.add(b.id + art); listen(); wurzel.querySelector(`[data-fokus="u${k}-${art}"]`).focus(); });
+        // „+“ und „✕“ teilen sich den Schlüssel data-fokus: nach dem Wegnehmen steht der Fokus wieder auf „+“
+        const dazu = (art, t, titel) => klein(t, titel, () => { aufgeklappt.add(b.id + art); listen(); wurzel.querySelector(`[data-fokus="u${k}-${art}"]`).focus(); }, { 'data-fokus': `u${k}-${art}-knopf` });
+        const weg = (art, felder, was) => klein('✕', `${b.name}: ${was} entfernen`, () => wegnehmen(b, felder, b.id + art), { 'data-fokus': `u${k}-${art}-knopf` });
         const setzenOderWeg = art => v => { if (v) b[art] = v; else delete b[art]; };
         ui.umgebungen.append(zeile([
           el('span', { class: 'ws-farbe', 'data-umgebung': b.id, style: `background: ${tonFarbe(b.id)}` }), textfeld(`u${k}-name`, b, 'Name der Umgebung'),
@@ -404,10 +414,10 @@
           b.unendlich ? null : beschriftet('α', zahlenfeld(`u${k}-h`, () => b.h, v => { b.h = v; }, { min: 0, disabled: !!norm, 'aria-label': `${b.name}: Wärmeübergangskoeffizient α`, title: 'In Mechanical: Film Coefficient' }), 'W/(m²·K)')),
         mehr('eps') ? el('div', { class: 'ws-felder' },
           beschriftet('Strahlung: ε', zahlenfeld(`u${k}-eps`, () => b.eps || null, setzenOderWeg('eps'), { min: 0, max: 1, leer: true, 'aria-label': `${b.name}: Emissionsgrad ε der Oberfläche`, title: 'In Mechanical: Radiation, Emissivity' })),
-          beschriftet('zu Flächen mit', zahlenfeld(`u${k}-Ts`, () => (Number.isFinite(b.Ts) ? b.Ts : b.T), v => { if (v === null || v === b.T) delete b.Ts; else b.Ts = v; }, { leer: true, 'aria-label': `${b.name}: Temperatur der umgebenden Flächen` }), '°C')) : null,
+          beschriftet('zu Flächen mit', zahlenfeld(`u${k}-Ts`, () => (Number.isFinite(b.Ts) ? b.Ts : b.T), v => { if (v === null || v === b.T) delete b.Ts; else b.Ts = v; }, { leer: true, 'aria-label': `${b.name}: Temperatur der umgebenden Flächen` }), '°C'), weg('eps', ['eps', 'Ts'], 'Strahlung')) : null,
         mehr('eps') && norm ? el('div', { class: 'ws-text ws-achtung', text: `${norm.name.replace(/^.*(R_s[ie]).*$/, '$1')} enthält die Strahlung schon. Mit ε zählt sie doppelt: lieber „α eingeben“ wählen.` }) : null,
         mehr('q') ? el('div', { class: 'ws-felder' },
-          beschriftet('Wärmestromdichte', zahlenfeld(`u${k}-q`, () => b.q || null, setzenOderWeg('q'), { leer: true, 'aria-label': `${b.name}: Wärmestromdichte in das Bauteil`, title: 'In Mechanical: Heat Flux' }), 'W/m² in das Bauteil')) : null,
+          beschriftet('Wärmestromdichte', zahlenfeld(`u${k}-q`, () => b.q || null, setzenOderWeg('q'), { leer: true, 'aria-label': `${b.name}: Wärmestromdichte in das Bauteil`, title: 'In Mechanical: Heat Flux' }), 'W/m² in das Bauteil'), weg('q', ['q'], 'Wärmestromdichte')) : null,
         b.unendlich || (mehr('eps') && mehr('q')) ? null : el('div', { class: 'ws-felder' },
           mehr('eps') ? null : dazu('eps', '+ Strahlung', `${b.name}: Strahlung zur Umgebung dazunehmen`),
           mehr('q') ? null : dazu('q', '+ Wärmestromdichte', `${b.name}: Wärmestromdichte dazunehmen, zum Beispiel Sonne`))));
@@ -594,8 +604,15 @@
         if (!feld) feld = feldBild();
         g.imageSmoothingEnabled = false;
         g.drawImage(feld, 0, 0, w, h);
+        // Kanten des Modells dünn; Grenzen zwischen zwei Materialien als weiße Fuge, damit sie sich vom Farbbild und den dunklen Isothermen abheben
+        const kanten = [], zwischen = [];
+        for (const [p, q, art] of erg.grenzen) (art === -2 ? zwischen : kanten).push([erg.X[p], erg.Y[p], erg.X[q], erg.Y[q]]);
+        g.lineCap = 'round';
+        g.lineWidth = 3; g.strokeStyle = '#ffffff';
+        strecken(g, zwischen);
+        g.lineCap = 'butt';
         g.lineWidth = 1.2; g.strokeStyle = 'rgba(20, 28, 32, .8)';
-        strecken(g, erg.grenzen.map(([p, q]) => [erg.X[p], erg.Y[p], erg.X[q], erg.Y[q]]));
+        strecken(g, kanten);
         if (opt.netz) netzZeichnen(g);
         const I = opt.isolinien && opt.baender ? isolinienHolen() : [];
         for (const st of I) {

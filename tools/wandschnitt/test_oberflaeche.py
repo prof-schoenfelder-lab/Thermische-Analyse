@@ -60,14 +60,15 @@ async def lauf():
             await ruhe(450)                                    # gespeichert wird 400 ms nach der letzten Änderung
             return json.loads(await s.evaluate("localStorage.getItem('wandschnitt-modell')"))['modell']
 
-        async def punkt(x, y):
+        async def punkt(x, y, seite=None):
             """Bildschirmkoordinaten zu einer Stelle im Modell (mm), gemessen an der Anzeige unter dem Zeiger"""
-            k = await s.locator('.ws-bild').bounding_box()
+            seite = seite or s
+            k = await seite.locator('.ws-bild').bounding_box()
             werte = []
             for fx, fy in ((.3, .3), (.6, .7)):
                 px, py = k['x'] + fx * k['width'], k['y'] + fy * k['height']
-                await s.mouse.move(px, py)
-                a, b = re.match(r'[xr] (\S+) mm, y (\S+) mm', await s.locator('.ws-status').inner_text()).groups()
+                await seite.mouse.move(px, py)
+                a, b = re.match(r'[xr] (\S+) mm, y (\S+) mm', await seite.locator('.ws-status').inner_text()).groups()
                 werte.append((px, py, *(float(v.replace('.', '').replace(',', '.').replace('−', '-')) for v in (a, b))))
             (px0, py0, x0, y0), (px1, py1, x1, y1) = werte
             return px0 + (x - x0) * (px1 - px0) / (x1 - x0), py0 + (y - y0) * (py1 - py0) / (y1 - y0)
@@ -444,11 +445,83 @@ async def lauf():
         await s.keyboard.press('Enter')
         await ruhe()
         pruefe('Wärmequelle zählt in der Bilanz', 'Wärmequellen im Material' in await s.locator('.ws-ergebnisse').text_content())
+        await knopf('Fläche 2: Wärmequelle entfernen').click()
+        await ruhe()
+        m = await modell()
+        pruefe('✕ nimmt die Wärmequelle weg', 'quelle' not in m['rechtecke'][1] and 'Wärmequellen im Material' not in await s.locator('.ws-ergebnisse').text_content())
+        pruefe('Nach ✕ steht der Fokus auf „+ Quelle“', await s.evaluate('document.activeElement.dataset.fokus') == 'f1-quelle-knopf')
+        await knopf('Rückgängig').click()
+        await ruhe()
+        pruefe('Rückgängig holt die Wärmequelle zurück', (await modell())['rechtecke'][1].get('quelle') == 50000)
+
+        # „+ Strahlung“ und „+ Wärmestromdichte“ lassen sich mit ✕ wieder wegnehmen (Befund Felix 17.12.2026: bei R_se ging es nicht)
+        await laden('#vorlage=aussenwand')
+        await s.get_by_role('tab', name='Aufbau ändern').click()
+        n = 'Außenluft'
+        k = [b['name'] for b in (await modell())['bereiche']].index(n)
+        await feld(f'u{k}-rand').select_option('rse004')
+        await ruhe()
+        await knopf(f'{n}: Strahlung zur Umgebung dazunehmen').click()
+        await ruhe()
+        pruefe('„+ Strahlung“ bei R_se: Warnung erscheint', await s.locator('.ws-achtung').count() == 1)
+        await knopf(f'{n}: Strahlung entfernen').click()
+        await ruhe()
+        pruefe('✕ klappt die Strahlung wieder zu', await s.locator('.ws-achtung').count() == 0 and await feld(f'u{k}-eps').count() == 0
+               and await knopf(f'{n}: Strahlung zur Umgebung dazunehmen').count() == 1)
+        pruefe('Nach ✕ steht der Fokus auf „+ Strahlung“', await s.evaluate('document.activeElement.dataset.fokus') == f'u{k}-eps-knopf')
+        await knopf(f'{n}: Strahlung zur Umgebung dazunehmen').click()
+        await s.keyboard.type('0.9')
+        await s.keyboard.press('Enter')
+        await ruhe()
+        pruefe('ε steht im Modell', (await modell())['bereiche'][k].get('eps') == 0.9)
+        await knopf(f'{n}: Strahlung entfernen').click()
+        await ruhe()
+        b = (await modell())['bereiche'][k]
+        pruefe('✕ nimmt ε aus dem Modell', 'eps' not in b and 'Ts' not in b, b)
+        await knopf('Rückgängig').click()
+        await ruhe()
+        pruefe('Rückgängig holt die Strahlung zurück', (await modell())['bereiche'][k].get('eps') == 0.9 and await feld(f'u{k}-eps').count() == 1)
+        await knopf(f'{n}: Wärmestromdichte dazunehmen, zum Beispiel Sonne').click()
+        await s.keyboard.type('100')
+        await s.keyboard.press('Enter')
+        await ruhe()
+        pruefe('Wärmestromdichte steht im Modell', (await modell())['bereiche'][k].get('q') == 100)
+        await knopf(f'{n}: Wärmestromdichte entfernen').click()
+        await ruhe()
+        pruefe('✕ nimmt die Wärmestromdichte weg', 'q' not in (await modell())['bereiche'][k]
+               and await knopf(f'{n}: Wärmestromdichte dazunehmen, zum Beispiel Sonne').count() == 1)
 
         # Sonne: Konvektion und eingetragene Wärmestromdichte getrennt, f_Rsi mit Begründung nicht angezeigt
         await laden('#vorlage=betonwand-sonne')
         t = await s.locator('.ws-ergebnisse').text_content()
         pruefe('Sonne: Anteile am Wärmestrom', 'Konvektion −395,7 W/m' in t and 'Wärmestromdichte 420,0 W/m' in t and 'f_Rsi gibt es nur' in t)
+        sonne = next(b['name'] for b in (await modell())['bereiche'] if b.get('q'))
+        await s.get_by_role('tab', name='Aufbau ändern').click()
+        await knopf(f'{sonne}: Wärmestromdichte entfernen').click()
+        await ruhe()
+        pruefe('Vorgegebene Wärmestromdichte lässt sich wegnehmen', not any(b.get('q') for b in (await modell())['bereiche'])
+               and 'Wärmestromdichte 420,0 W/m' not in await s.locator('.ws-ergebnisse').text_content())
+
+        # Grenze zwischen zwei Materialien als weiße Fuge, damit sie sich vom Farbbild und den dunklen Isothermen abhebt (Wunsch Felix 17.12.2026).
+        # Doppelte Pixeldichte, abgelesen an der Fuge EPS/Kalksandstein bei y 150 mm, fern der Sonde: die Fuge ist 3 Pixel breit, also mindestens 4 Bildpunkte ganz weiß
+        k2 = await browser.new_context(viewport={'width': 1440, 'height': 810}, device_scale_factor=2)
+        s2 = await k2.new_page()
+        s2.on('pageerror', lambda e: seitenfehler.append(str(e)))
+        await s2.route('**/*', antworten)
+        await s2.goto(ADRESSE + '#vorlage=aussenwand')
+        for t in ('Isothermen', 'Materialnummern'):
+            await s2.get_by_label(t, exact=True).uncheck()
+        px, py = await punkt(140, 150, s2)
+        await s2.mouse.move(2, 2)
+        await s2.evaluate('new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))')
+        reihe = await s2.evaluate('''([px, py]) => {
+            const c = document.querySelector('.ws-bild'), k = c.getBoundingClientRect(), f = c.width / k.width, g = c.getContext('2d');
+            const x = Math.round((px - k.left) * f), y = Math.round((py - k.top) * f);
+            return Array.from({ length: 25 }, (_, i) => Array.from(g.getImageData(x - 12 + i, y, 1, 1).data.slice(0, 3)));
+        }''', [px, py])
+        weiss = [i - 12 for i, p in enumerate(reihe) if min(p) >= 250]
+        pruefe('Materialgrenze als weiße Fuge', len(weiss) >= 4 and max(weiss) - min(weiss) <= 7, reihe)
+        await k2.close()
 
         # Lässt sich eine Anordnung nicht rechnen, steht eine Meldung da und keine alten Zahlen
         await laden('#vorlage=aussenwand')
