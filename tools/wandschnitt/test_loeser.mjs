@@ -7,6 +7,7 @@
 // 1D-Wand gegen die Handrechnung mit Widerständen in Reihe, Kreise und Rotationssymmetrie gegen die Formeln für Rohr
 // und Zylinder. Beispiele aus dem Praktikum: Sollwert und Toleranz wie auf der Kursseite. Dazu die 2D-Prüffälle der DIN EN ISO 10211.
 import { createRequire } from 'node:module';
+import { existsSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
 const L = require('../../docs/assets/js/wandschnitt-loeser.js');
@@ -103,6 +104,13 @@ const wand1d = (hi, he, unendlich) => ({
   pruefe('1D-Wand: Isotherme 10 °C senkrecht', iso.length > 0 && iso.every(s => nahe(s[0], s[2], 1e-9)), iso.length + ' Strecken');
   const tx = (20 - q * (0.25 + 0.175 / 0.99) - 10) / q * 0.035 * 1000;   // 10 °C liegt im EPS: Abstand von der Trennfuge nach außen
   pruefe('1D-Wand: Lage der Isotherme 10 °C', iso.every(s => nahe(s[0], 140 - tx, 1e-6)), `${iso[0][0].toFixed(3)} gegen ${(140 - tx).toFixed(3)} mm`);
+  // Pfad quer durch die Wand, von der Außenluft bis in die Raumluft, alle 0,5 mm (kein Punkt genau auf einer Kante)
+  const P = L.pfad(e, -50.25, 100, 365.25, 100, 831), tse = -5 + q * 0.04;
+  const hand = x => (x <= 140 ? tse + q * x / 35 : tse + q * (4 + (x - 140) / 990));    // EPS 1/35, Kalksandstein 1/990 m²K/W je mm
+  const imMaterial = P.filter(p => p.T !== null);
+  pruefe('Pfad: im Material wie die Handrechnung', imMaterial.length === 630 && imMaterial.every(p => nahe(p.T, hand(p.x), 1e-8)), `${imMaterial.length} Punkte`);
+  pruefe('Pfad: Lücken genau in den Umgebungen', P.every(p => (p.T === null) === (p.x < 0 || p.x > 315)));
+  pruefe('Pfad: s ist der Abstand von A', nahe(P[831].s, 415.5, 1e-9) && nahe(P[1].s, 0.5, 1e-12), P[831].s.toFixed(6) + ' mm');
 }
 {
   const e = rechne(wand1d(4, 25, true));
@@ -149,6 +157,14 @@ const wand1d = (hi, he, unendlich) => ({
   soll('P1 Übung 3, über dem Rohr', T(e, 0, 65), 29.87, 0.15);
   soll('P1 Übung 3, zwischen den Rohren', T(e, -75, 65), 28.78, 0.15);
   soll('P1 Übung 3, q in W/m²', -strom(e, 'raum') / 0.15, 100.2, 3);
+  {
+    // Pfad wie auf der Kursseite: senkrecht durch die Rohrmitte, von der Dämmung (y = 0) bis zur Oberfläche (y = 65 mm)
+    const pf = D.normalisieren(vorlage('fussbodenheizung')).pfad, P = L.pfad(e, pf.x0, pf.y0, pf.x1, pf.y1, 400);
+    pruefe('P1 Übung 3: Pfad wie auf der Kursseite', JSON.stringify(pf) === '{"x0":0,"y0":0,"x1":0,"y1":65}', JSON.stringify(pf));
+    pruefe('P1 Übung 3: Pfadende ist die Oberfläche über dem Rohr', nahe(P[400].T, T(e, 0, 65), 1e-12), P[400].T.toFixed(3) + ' °C');
+    const luecke = P.filter(p => p.T === null);
+    pruefe('P1 Übung 3: Lücke nur im Rohr (Wasser, y 12 bis 28 mm)', luecke.length > 0 && luecke.every(p => p.y >= 12 && p.y <= 28) && P.every(p => p.T !== null || (p.y > 11.5 && p.y < 28.5)), `${luecke.length} von 401 Punkten`);
+  }
   const ohneStrahlung = vorlage('heizungsrohr');
   ohneStrahlung.bereiche[0].eps = 0;
   soll('P2 Übung 1 a), nur Konvektion, W/m', strom(rechne(ohneStrahlung), 'wasser'), 26.38, 0.4);
@@ -374,7 +390,16 @@ pruefe('Alle Vorlagen: Energiebilanz und höchstens 10 000 Knoten', D.VORLAGEN.e
   pruefe('Links aller Vorlagen', true, `höchstens ${Math.max(...laengen)} Zeichen`);
   // Modell aus der ersten Fassung (Stand 30.11.2026) ohne die neuen Felder
   const alt = D.normalisieren({ version: 1, netz: 20, grenze: null, bereiche: [{ id: 'a', name: 'Luft', rolle: 'innen', T: 20, h: 4, vorlage: 'rsi025', unendlich: false }], rechtecke: [{ art: 'luft', bereich: 'a', x0: 0, x1: 10, y0: 0, y1: 10 }], sonden: [], eigeneStoffe: [] });
-  pruefe('Alte Links bleiben lesbar', !('form' in alt) && !('eps' in alt.bereiche[0]) && alt.rechtecke[0].x1 === 10);
+  pruefe('Alte Links bleiben lesbar', !('form' in alt) && !('eps' in alt.bereiche[0]) && !('pfad' in alt) && alt.rechtecke[0].x1 === 10);
+  const mitPfad = D.normalisieren(vorlage('fussbodenheizung'));
+  pruefe('Pfad bleibt im Link', JSON.stringify((await D.dekodieren(await D.kodieren(mitPfad))).pfad) === JSON.stringify(mitPfad.pfad));
+  pruefe('Unbrauchbarer Pfad fällt weg', !('pfad' in D.normalisieren(Object.assign(vorlage('aussenwand'), { pfad: { x0: 1, y0: 'a', x1: 2, y1: 3 } }))));
+}
+
+// Aufgabenskizze je Vorlage: Datei liegt auf der Kursseite, Bildtext vorhanden
+{
+  const fehlt = D.VORLAGEN.filter(v => !v.skizze || !v.skizze.text || !existsSync(new URL('../../docs/' + v.skizze.bild, import.meta.url)));
+  pruefe('Jede Vorlage hat eine Aufgabenskizze', !fehlt.length, fehlt.length ? fehlt.map(v => v.id).join(', ') : `${D.VORLAGEN.length} Vorlagen`);
 }
 
 console.log(fehlerZahl ? `\n${fehlerZahl} Test(s) fehlgeschlagen` : '\nAlle Tests bestanden');

@@ -730,7 +730,18 @@
     return seg;
   }
 
-  const api = { rechnen, sonde, isolinie, zelleBei, H_UNENDLICH };
+  // Werte längs der Strecke A (x0, y0) bis B (x1, y1) an n + 1 gleich verteilten Stellen; s ist der Abstand von A in mm.
+  // Wo kein Material liegt (Umgebung oder leer), sind T und q null: Das Diagramm hat dort eine Lücke.
+  function pfad(erg, x0, y0, x1, y1, n) {
+    const laenge = Math.hypot(x1 - x0, y1 - y0), punkte = [];
+    for (let k = 0; k <= n; k++) {
+      const t = k / n, x = x0 + t * (x1 - x0), y = y0 + t * (y1 - y0), w = sonde(erg, x, y);
+      punkte.push({ s: t * laenge, x, y, T: w ? w.T : null, q: w ? w.q : null });
+    }
+    return punkte;
+  }
+
+  const api = { rechnen, sonde, pfad, isolinie, zelleBei, H_UNENDLICH };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.WandschnittLoeser = api;
 })(typeof window !== 'undefined' ? window : this);
