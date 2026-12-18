@@ -755,6 +755,7 @@
       }
     }
     function markenZeichnen(g, belegt) {
+      for (const s of modell.sonden) belegt.push([X(s.x) - 6, Y(s.y) - 6, X(s.x) + 6, Y(s.y) + 6]);      // zuerst alle Punkte: kein Text liegt auf der Sonde daneben
       for (const s of modell.sonden) {
         const p = L.sonde(erg, s.x, s.y);
         marke(g, s.x, s.y, p ? `${s.name}: ${de(p.T, 2)} °C` : `${s.name}: kein Material`, '#1b2327', belegt);
@@ -1437,8 +1438,9 @@
         try {
           const g = JSON.parse(localStorage.getItem(SPEICHER) || 'null');
           if (!g || !g.modell || (nurEigenes && g.geaendert === false)) return false;
-          if (g.geaendert === false && vorlageVon(g.vorlageId) && !frei(vorlageVon(g.vorlageId))) return false;
-          setzen(g.modell, g.vorlageId); geaendert = g.geaendert !== false; kopfzeile();
+          const v = g.geaendert === false && vorlageVon(g.vorlageId);      // unverändert: neu aus der Liste, sie kann inzwischen korrigiert sein
+          if (v && !frei(v)) return false;
+          setzen(v ? v.modell() : g.modell, g.vorlageId); geaendert = g.geaendert !== false; kopfzeile();
           return true;
         } catch (e) { return false; }
       };

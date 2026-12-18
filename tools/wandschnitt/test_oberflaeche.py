@@ -222,23 +222,23 @@ async def lauf():
 
         # Einrasten: an anderen Kanten mit Hilfslinie, sonst im Raster; mit Strg (Mac: cmd) frei; das Raster merkt sich der Browser
         await laden('#vorlage=aussenwand')
-        await ziehen((140, 800), (100, 800), 'Alt')                          # nur die Kante der Dämmung, die Wand bleibt bei 140
+        await ziehen((175, 800), (100, 800), 'Alt')                          # nur die Kante der Wand, die Dämmung bleibt bei 175
         x1 = (await modell())['rechtecke'][2]['x1']
-        pruefe('Vorbereitung: Dämmung endet bei 100 mm', abs(x1 - 100) <= ZEIGER_MM, x1)
-        a, b, c, oben = await punkt(100, 800), await punkt(137, 800), await punkt(140, 800), await punkt(140, 1000)
+        pruefe('Vorbereitung: Wand endet bei 100 mm', abs(x1 - 100) <= ZEIGER_MM, x1)
+        a, b, c, oben = await punkt(100, 800), await punkt(172, 800), await punkt(175, 800), await punkt(175, 1000)
         k = await s.locator('.ws-bild').bounding_box()
         await s.mouse.move(*a)
         await s.mouse.down()
         await s.mouse.move(*b, steps=4)
         await ruhe()
-        # Hilfslinie: Akzentfarbe in der Spalte x = 140 oberhalb der Wand, wo sonst nichts in dieser Farbe liegt
+        # Hilfslinie: Akzentfarbe in der Spalte x = 175 oberhalb der Wand, wo sonst nichts in dieser Farbe liegt
         linie = await s.evaluate('''([x, h]) => { const c = document.querySelector('.ws-bild'), f = c.width / c.clientWidth;
             const d = c.getContext('2d').getImageData(Math.round(x * f) - 2, 0, 5, Math.max(1, Math.round(h * f))).data;
             for (let i = 0; i < d.length; i += 4) if (d[i] < 60 && Math.abs(d[i + 1] - 158) < 40 && Math.abs(d[i + 2] - 227) < 40) return true;
             return false; }''', [c[0] - k['x'], oben[1] - k['y'] - 3])
         await s.mouse.up()
         m = await modell()
-        pruefe('Kante rastet an der Nachbarkante ein', m['rechtecke'][2]['x1'] == 140, m['rechtecke'][2]['x1'])
+        pruefe('Kante rastet an der Nachbarkante ein', m['rechtecke'][2]['x1'] == 175, m['rechtecke'][2]['x1'])
         pruefe('Beim Einrasten zeigt eine Hilfslinie die Linie', linie and oben[1] - k['y'] > 8, oben[1] - k['y'])
         await s.get_by_label('Raster beim Ziehen').select_option('100')
         await ziehen((315, 800), (436, 800))
@@ -250,7 +250,7 @@ async def lauf():
         await laden('#vorlage=aussenwand', leeren=False)
         pruefe('Das Raster bleibt nach dem Neuladen', await s.get_by_label('Raster beim Ziehen').input_value() == '100')
         await laden('#vorlage=aussenwand')
-        await ziehen((140, 500), (312, 300))                                 # Sonde an der Trennfuge nahe an die Oberfläche innen
+        await ziehen((175, 500), (312, 300))                                 # Sonde an der Trennfuge nahe an die Oberfläche außen
         sn = (await modell())['sonden'][1]
         pruefe('Sonde rastet an der Oberfläche ein', sn['x'] == 315 and abs(sn['y'] - 300) <= 1, sn)
 
@@ -261,7 +261,7 @@ async def lauf():
         pruefe('Klick setzt eine Sonde', len(m['sonden']) == 3 and abs(m['sonden'][2]['x'] - 230) < 4, m['sonden'][-1])
         await ziehen((m['sonden'][2]['x'], m['sonden'][2]['y']), (200, 200))
         pruefe('Sonde ziehen', abs((await modell())['sonden'][2]['y'] - 200) < 5)
-        await feld('p2-x').fill('140')
+        await feld('p2-x').fill('175')
         await s.keyboard.press('Tab')
         await ruhe()
         pruefe('Tabulator in der Sondentabelle', await s.evaluate('document.activeElement.dataset.fokus') == 'p2-y')
@@ -536,7 +536,7 @@ async def lauf():
                and 'Wärmestromdichte 420,0 W/m' not in await s.locator('.ws-ergebnisse').text_content())
 
         # Grenze zwischen zwei Materialien als weiße Fuge, damit sie sich vom Farbbild und den dunklen Isothermen abhebt (Wunsch Felix 17.12.2026).
-        # Doppelte Pixeldichte, abgelesen an der Fuge EPS/Kalksandstein bei y 150 mm, fern der Sonde: die Fuge ist 3 Pixel breit, also mindestens 4 Bildpunkte ganz weiß
+        # Doppelte Pixeldichte, abgelesen an der Fuge Kalksandstein/EPS bei y 150 mm, fern der Sonde: die Fuge ist 3 Pixel breit, also mindestens 4 Bildpunkte ganz weiß
         k2 = await browser.new_context(viewport={'width': 1440, 'height': 810}, device_scale_factor=2)
         s2 = await k2.new_page()
         s2.on('pageerror', lambda e: seitenfehler.append(str(e)))
@@ -544,7 +544,7 @@ async def lauf():
         await s2.goto(ADRESSE + '#vorlage=aussenwand')
         for t in ('Isothermen', 'Materialnummern'):
             await s2.get_by_label(t, exact=True).uncheck()
-        px, py = await punkt(140, 150, s2)
+        px, py = await punkt(175, 150, s2)
         await s2.mouse.move(2, 2)
         await s2.evaluate('new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))')
         reihe = await s2.evaluate('''([px, py]) => {
@@ -628,6 +628,13 @@ async def lauf():
             pruefe(f'Gespeicherte Übung, {"umgebaut" if umgebaut else "unverändert"}', await gezeigt() == ('aussenecke' if umgebaut else 'aussenwand-a'))
         await knopf('Zurücksetzen').click()
         pruefe('Zurücksetzen gibt die Übung nicht frei', (await modell())['netz'] == 40 and 'frei nach dem Selbsttest' in await s.locator('.ws-meldung').text_content())
+
+        # Eine Vorlage wurde seit dem letzten Besuch korrigiert: unverändert gespeichert kommt sie in der neuen Fassung
+        await laden()
+        await s.evaluate('''() => { const m = WandschnittDaten.VORLAGEN.find(v => v.id === 'aussenwand').modell(); m.sonden = [];
+            localStorage.setItem('wandschnitt-modell', JSON.stringify({ modell: m, vorlageId: 'aussenwand', geaendert: false })); }''')
+        await laden(leeren=False)
+        pruefe('Unverändert gespeicherte Vorlage kommt in der aktuellen Fassung', await gezeigt() == 'aussenwand' and len((await modell())['sonden']) == 2)
 
         # Selbsttest in einem anderen Tab: gelöst, Versuche verbraucht und als Gast richtig beantwortet zählen wie auf der Kursseite
         fragen = [q for q in KATALOG if '/P1_Einfuehrung/03_Selbsttests/Uebung-2:' in q]
