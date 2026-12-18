@@ -5,7 +5,7 @@
 
   // ANSYS-Legende: neun Bänder von Blau nach Rot (wie hero-anim.js)
   const BAENDER = [[0, 0, 255], [0, 178, 255], [0, 255, 255], [0, 255, 178], [0, 255, 0], [178, 255, 0], [255, 255, 0], [255, 178, 0], [255, 0, 0]];
-  const SPEICHER = 'wandschnitt-modell', RASTER = 'wandschnitt-raster';
+  const SPEICHER = 'wandschnitt-modell', RASTER = 'wandschnitt-raster', ALLE = 'wandschnitt-alle';
   const ROLLEN = [['innen', 'innen'], ['aussen', 'außen'], ['sonstige', 'sonstige']];
   // Umgebungen: Tönung der Fläche [r, g, b, a] und Farbe der Kanten, nach der Richtung des Wärmestroms
   const TON = { hinein: [[229, 48, 9, 26], '#e53009'], hinaus: [[0, 158, 227, 33], '#009ee3'], ohne: [[135, 147, 154, 41], '#87939a'] };
@@ -54,6 +54,31 @@
     };
     const bereichVon = id => modell.bereiche.find(b => b.id === id);
     const vorlageVon = id => D.VORLAGEN.find(v => v.id === id);
+
+    // ---------- Vorlagen zu Übungen ----------
+    // Sie zeigen das Ergebnis der Übung und werden deshalb erst frei, wenn deren Selbsttest fertig ist: dieselbe Regel,
+    // nach der die Kursseite die Lösung zeigt (checkAllQuestionsFinished in answer-checker.js). Nur didaktisch, kein Schutz.
+    // Für Lehrende: ?alle=1 gibt in diesem Browser alles frei, ?alle=0 nimmt es zurück.
+    let fragen = {};                  // assets/qcatalog.json: { '/…/Uebung-2:q0': { attempts, points } }
+    const uebung = v => v.seite.includes('/03_Selbsttests/');
+    function fertig(frage) {
+      const lies = was => localStorage.getItem(`answer_${was}_${frage}`), best = JSON.parse(lies('best'));
+      return (best && best.points > 0) || +lies('attempts') >= fragen[frage].attempts || lies('done') === '1';
+    }
+    function frei(v) {
+      if (!uebung(v)) return true;
+      try {
+        const eigene = Object.keys(fragen).filter(q => q.includes(`/${v.seite.slice(0, -1)}:`));
+        return localStorage.getItem(ALLE) === '1' || (eigene.length > 0 && eigene.every(fertig));
+      } catch (e) { return false; }                             // Speicher gesperrt: dann kennt auch die Kursseite keinen Fortschritt
+    }
+    function freigeben() {
+      for (const o of ui.vorlage.options) {
+        const v = vorlageVon(o.value);
+        if (v) { o.disabled = !frei(v); o.text = v.titel + (o.disabled ? ' (frei nach dem Selbsttest)' : ''); }
+      }
+    }
+    const nochZu = v => melden(`${v.titel} (${v.gruppe.slice(0, 2)}): frei nach dem Selbsttest`, 10000);
     function tonVon(id) {
       const z = erg && erg.ok && erg.auswertung.find(q => q.id === id);
       return !z || Math.abs(z.strom) < 1e-6 ? TON.ohne : z.strom > 0 ? TON.hinein : TON.hinaus;
@@ -67,6 +92,10 @@
     const gruppiert = (liste, gruppe, eintrag) => Array.from(new Set(liste.map(gruppe)), g => el('optgroup', { label: g }, liste.filter(q => gruppe(q) === g).map(eintrag)));
     ui.vorlage = el('select', { 'aria-label': 'Vorlage', onchange: () => vorlageLaden(ui.vorlage.value) },
       el('option', { value: '', text: 'Vorlage wählen …' }), gruppiert(D.VORLAGEN, v => v.gruppe, v => el('option', { value: v.id, text: v.titel })));
+    try { const alle = new URLSearchParams(location.search).get('alle'); if (alle) localStorage.setItem(ALLE, alle); } catch (e) { /* Speicher gesperrt */ }
+    freigeben();
+    const katalog = fetch('../../assets/qcatalog.json').then(r => r.ok ? r.json() : {}).catch(() => ({})).then(k => { fragen = k; freigeben(); });
+    for (const e of ['storage', 'pageshow']) window.addEventListener(e, freigeben);
     ui.seite = el('a', { class: 'ws-link', target: '_blank', rel: 'noopener' }, 'Zur Kursseite');
     ui.ursprung = knopf('Zurücksetzen', () => vorlageLaden(vorlageId), { title: 'Vorlage im Ausgangszustand laden' });
     ui.zurueck = knopf('Rückgängig', rueckgaengig, { title: 'Letzte Änderung zurücknehmen (Strg+Z)', disabled: true });
@@ -226,6 +255,7 @@
     function vorlageLaden(id) {
       const v = vorlageVon(id);
       if (!v) return;
+      if (!frei(v)) { nochZu(v); return; }
       merken();
       setzen(v.modell(), id);
     }
@@ -1358,10 +1388,10 @@
         try { localStorage.setItem(SPEICHER, JSON.stringify({ modell, vorlageId, geaendert })); } catch (e) { /* Speicher gesperrt: dann eben nicht */ }
       }, 400);
     }
-    function melden(t) {
+    function melden(t, dauer = 4000) {
       ui.meldung.textContent = t;
       clearTimeout(melden.zeit);
-      melden.zeit = setTimeout(() => { ui.meldung.textContent = ''; }, 4000);
+      melden.zeit = setTimeout(() => { ui.meldung.textContent = ''; }, dauer);
     }
     async function linkKopieren() {
       const url = location.origin + location.pathname + (vorlageVon(vorlageId) && !geaendert ? '#vorlage=' + vorlageId : '#modell=' + await D.kodieren(modell));
@@ -1394,7 +1424,10 @@
         try { laden(await D.dekodieren(h.slice(8)), ''); geaendert = true; return true; } catch (e) { melden('Der Link enthält kein gültiges Modell.'); }
       }
       const v = h.startsWith('#vorlage=') && vorlageVon(h.slice(9));
-      return v ? laden(v.modell(), v.id) : false;
+      if (!v) return false;
+      if (uebung(v)) await katalog;
+      if (!frei(v)) { nochZu(v); return false; }
+      return laden(v.modell(), v.id);
     }
 
     // ---------- Start ----------
@@ -1404,13 +1437,15 @@
         try {
           const g = JSON.parse(localStorage.getItem(SPEICHER) || 'null');
           if (!g || !g.modell || (nurEigenes && g.geaendert === false)) return false;
+          if (g.geaendert === false && vorlageVon(g.vorlageId) && !frei(vorlageVon(g.vorlageId))) return false;
           setzen(g.modell, g.vorlageId); geaendert = g.geaendert !== false; kopfzeile();
           return true;
         } catch (e) { return false; }
       };
       const eigenes = gespeichert(true);
-      if (await ausAdresse() || eigenes || gespeichert()) return;
-      setzen(vorlageVon('aussenecke').modell(), 'aussenecke');
+      if (await ausAdresse() || eigenes) return;
+      await katalog;                                            // die zuletzt gezeigte Vorlage kann eine Übung sein
+      if (!gespeichert()) setzen(vorlageVon('aussenwand-a').modell(), 'aussenwand-a');
     })();
     window.addEventListener('hashchange', () => { ausAdresse(); });
     let breite = 0;

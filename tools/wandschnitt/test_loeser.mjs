@@ -7,7 +7,7 @@
 // 1D-Wand gegen die Handrechnung mit Widerständen in Reihe, Kreise und Rotationssymmetrie gegen die Formeln für Rohr
 // und Zylinder. Beispiele aus dem Praktikum: Sollwert und Toleranz wie auf der Kursseite. Dazu die 2D-Prüffälle der DIN EN ISO 10211.
 import { createRequire } from 'node:module';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
 const L = require('../../docs/assets/js/wandschnitt-loeser.js');
@@ -400,6 +400,15 @@ pruefe('Alle Vorlagen: Energiebilanz und höchstens 10 000 Knoten', D.VORLAGEN.e
 {
   const fehlt = D.VORLAGEN.filter(v => !v.skizze || !v.skizze.text || !existsSync(new URL('../../docs/' + v.skizze.bild, import.meta.url)));
   pruefe('Jede Vorlage hat eine Aufgabenskizze', !fehlt.length, fehlt.length ? fehlt.map(v => v.id).join(', ') : `${D.VORLAGEN.length} Vorlagen`);
+}
+
+// Übungsvorlagen: Die Kursseite hat Fragen und verlinkt die Vorlage nur im Block „Lösung“, sonst würde sie nie oder zu früh frei
+{
+  const falsch = D.VORLAGEN.filter(v => v.seite.includes('/03_Selbsttests/')).filter(v => {
+    const [vorher, loesung = ''] = readFileSync(new URL(`../../docs/${v.seite.slice(0, -1)}.md`, import.meta.url), 'utf8').split('class="solution-images"');
+    return !/class="(numeric|multiple-choice)-question"/.test(vorher) || vorher.includes('#vorlage=') || !loesung.includes(`wandschnitt.md#vorlage=${v.id})`);
+  });
+  pruefe('Jede Übungsvorlage ist in der Lösung ihrer Übung verlinkt', !falsch.length, falsch.map(v => v.id).join(', '));
 }
 
 console.log(fehlerZahl ? `\n${fehlerZahl} Test(s) fehlgeschlagen` : '\nAlle Tests bestanden');

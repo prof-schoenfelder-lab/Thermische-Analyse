@@ -150,4 +150,6 @@ wenig warme Fläche einer großen kalten Außenfläche gegenüber. Die Ecke ist 
 - $f_{Rsi} = (17{,}39 + 5)/25 = 0{,}896 \ge 0{,}70$: Mit 14 cm Dämmung ist die Ecke unkritisch. Bei einem ungedämmten Altbau sieht das anders aus
 - Die Störung durch die Ecke reicht weit: Am Ende der 1 m langen Schenkel liegt die Innenoberfläche noch 0,1 K unter dem Wert der ebenen Wand, weil der Kalksandstein die Wärme gut entlang der Wand leitet
 
+[In Wandschnitt 2D nachrechnen](../../werkzeuge/wandschnitt.md#vorlage=aussenecke){ target=_blank }
+
 </div>
