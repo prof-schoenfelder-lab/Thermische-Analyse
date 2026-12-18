@@ -136,6 +136,6 @@ Füßen unangenehm wird? Eine Handrechnung gibt es dafür nicht.
 - Die Rohrwand aus Kunststoff ist hier vernachlässigt. Sie leitet schlecht und würde die Oberfläche noch um gut 1 K kühler machen: Ob der Grenzwert eingehalten wird, hängt also auch an dieser Vereinfachung
 - Mit dem Modell lässt sich das schnell ausprobieren, z. B. mit einer niedrigeren Wassertemperatur
 
-[Mit FEM live nachrechnen](../../werkzeuge/wandschnitt.md#vorlage=fussbodenheizung){ target=_blank }
+[Mit Browser-FEM nachrechnen](../../werkzeuge/wandschnitt.md#vorlage=fussbodenheizung){ target=_blank }
 
 </div>

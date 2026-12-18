@@ -1,4 +1,4 @@
-// FEM live (früher Wandschnitt 2D), Rechenkern: stationäre Wärmeleitung in 2D, ohne DOM
+// Browser-FEM (früher Wandschnitt 2D), Rechenkern: stationäre Wärmeleitung in 2D, ohne DOM
 // (läuft im Browser und in Node für die Tests in tools/wandschnitt/).
 // Rechteckraster mit bilinearen Vierecken; Kreise (Rohre, Kabel) schneiden die Zellen in Dreiecke, die Schnittpunkte
 // werden Knoten. Eben je Meter Tiefe oder rotationssymmetrisch um x = 0 (Gewicht 2πr, Ergebnisse für 360°).

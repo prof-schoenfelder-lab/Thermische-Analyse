@@ -1,4 +1,4 @@
-// FEM live (früher Wandschnitt 2D), Daten: Materialauswahl mit Fundstelle, Normwerte der Wärmeübergänge, Vorlagen und
+// Browser-FEM (früher Wandschnitt 2D), Daten: Materialauswahl mit Fundstelle, Normwerte der Wärmeübergänge, Vorlagen und
 // Modell im Link (komprimiertes JSON). Ohne DOM, läuft im Browser und in Node.
 (function (root) {
   'use strict';

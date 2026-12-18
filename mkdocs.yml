@@ -248,7 +248,7 @@ nav:
               - ZUSAMMENFASSUNG:
                       - Zusammenfassung: P4_Instationaer/Zusammenfassung.md
       # <<< AUTO-NAV
-      - FEM LIVE: werkzeuge/wandschnitt.md
+      - BROWSER-FEM: werkzeuge/wandschnitt.md
       - HILFE:
               - Anleitungen: tutorials.md
               - FAQ:

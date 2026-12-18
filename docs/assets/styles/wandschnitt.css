@@ -1,4 +1,4 @@
-/* FEM live, früher Wandschnitt 2D (werkzeuge/wandschnitt): Farben aus den Kurs-Tokens, funktioniert hell und dunkel.
+/* Browser-FEM, früher Wandschnitt 2D (werkzeuge/wandschnitt): Farben aus den Kurs-Tokens, funktioniert hell und dunkel.
    html:root vor jeder Regel, damit die Typeset-Regeln aus modern.css nicht greifen (wie dort üblich). */
 html:root .md-content:has(#wandschnitt) { max-width: none; }
 html:root .md-main__inner.md-grid:has(#wandschnitt) { max-width: 96rem; margin-top: .4rem; }

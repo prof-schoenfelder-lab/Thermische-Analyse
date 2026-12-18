@@ -1,4 +1,4 @@
-// FEM live (früher Wandschnitt 2D): Oberfläche der Seite werkzeuge/wandschnitt (Editor, Bild, Ergebnisse, Speichern).
+// Browser-FEM (früher Wandschnitt 2D): Oberfläche der Seite werkzeuge/wandschnitt (Editor, Bild, Ergebnisse, Speichern).
 // Einbinden: <div id="wandschnitt"></div>. Rechenkern in wandschnitt-loeser.js, Materialien und Vorlagen in wandschnitt-daten.js.
 (function () {
   'use strict';
@@ -1209,7 +1209,7 @@
     function pfadCsv(punkte) {
       const z = v => (v === null ? '' : String(+v.toFixed(6)).replace('.', ','));
       const kopf = `s in mm;${erg.rotation ? 'r' : 'x'} in mm;y in mm;T in °C;q in W/m²`;
-      herunterladen('﻿' + [kopf].concat(punkte.map(p => [p.s, p.x, p.y, p.T, p.q].map(z).join(';'))).join('\r\n') + '\r\n', 'text/csv;charset=utf-8', 'fem_live_pfad.csv');
+      herunterladen('﻿' + [kopf].concat(punkte.map(p => [p.s, p.x, p.y, p.T, p.q].map(z).join(';'))).join('\r\n') + '\r\n', 'text/csv;charset=utf-8', 'browser_fem_pfad.csv');
     }
 
     // ---------- Ziehen, Sonden, Zoom ----------
@@ -1403,7 +1403,7 @@
       document.body.append(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }
-    function jsonSpeichern() { herunterladen(JSON.stringify(modell, null, 2), 'application/json', 'fem_live.json'); }
+    function jsonSpeichern() { herunterladen(JSON.stringify(modell, null, 2), 'application/json', 'browser_fem.json'); }
     function jsonLaden() {
       const f = ui.datei.files && ui.datei.files[0];
       if (!f) return;
@@ -1475,7 +1475,7 @@
     const eingabe = el('input', { type: 'password', autocomplete: 'current-password', 'aria-label': 'Passwort' });
     const meldung = el('span', { class: 'ws-sperre-meldung', 'aria-live': 'polite' });
     const form = el('form', { class: 'ws-sperre' },
-      el('div', { text: 'FEM live ist noch in der Erprobung und nur mit Passwort zugänglich.' }),
+      el('div', { text: 'Browser-FEM ist noch in der Erprobung und nur mit Passwort zugänglich.' }),
       eingabe, el('button', { type: 'submit' }, 'Öffnen'), meldung);
     form.addEventListener('submit', async ev => {
       ev.preventDefault();

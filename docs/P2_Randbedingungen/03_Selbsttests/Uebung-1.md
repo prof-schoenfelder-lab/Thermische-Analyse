@@ -87,6 +87,6 @@ Strahlung bei 60 °C als unwichtig ein. Stimmt das?
 - d) mit Dämmung: **rund 9,8 W/m**, ein Fünftel. Deshalb verlangt das Gebäudeenergiegesetz Dämmung an Heizungsrohren in unbeheizten Räumen
 - Die Rohrwand selbst spielt kaum eine Rolle: Stahl leitet gut, die Oberfläche ist weniger als 1 K kälter als das Wasser
 
-Mit FEM live nachrechnen: [a) bis c) blankes Rohr](../../werkzeuge/wandschnitt.md#vorlage=heizungsrohr){ target=_blank }, [d) mit Dämmung](../../werkzeuge/wandschnitt.md#vorlage=heizungsrohr-daemmung){ target=_blank }
+Mit Browser-FEM nachrechnen: [a) bis c) blankes Rohr](../../werkzeuge/wandschnitt.md#vorlage=heizungsrohr){ target=_blank }, [d) mit Dämmung](../../werkzeuge/wandschnitt.md#vorlage=heizungsrohr-daemmung){ target=_blank }
 
 </div>
