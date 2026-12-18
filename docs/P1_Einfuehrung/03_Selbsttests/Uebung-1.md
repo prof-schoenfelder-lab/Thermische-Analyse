@@ -114,4 +114,6 @@ Ergebnis lässt sich von Hand prüfen.
 - Oberflächentemperatur innen $T_{si} = 20 - 6{,}37 \cdot 0{,}130 = 19{,}17\ \mathrm{°C}$
 - Zum Vergleich der Altbau ohne Dämmung: $U = 1{,}415\ \mathrm{W/(m^2\,K)}$, $\dot q = 42{,}5\ \mathrm{W/m^2}$, innen nur 14,5 °C an der Wand. Die Dämmung spart **85 %** des Wärmeverlusts
 
+[Mit Browser-FEM nachrechnen](../../werkzeuge/wandschnitt.md#vorlage=altbau){ target=_blank }
+
 </div>

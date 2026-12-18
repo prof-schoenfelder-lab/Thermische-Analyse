@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["playwright"]
 # ///
-"""Tests für die Oberfläche von Wandschnitt 2D (docs/assets/js/wandschnitt.js), ohne mkdocs.
+"""Tests für die Oberfläche von Browser-FEM (früher Wandschnitt 2D, docs/assets/js/wandschnitt.js), ohne mkdocs.
 
 Aufruf:  uv run tools/wandschnitt/test_oberflaeche.py [chrome|firefox|webkit]
 Ohne Angabe das installierte Chrome. Firefox und WebKit (Kern von Safari) einmalig laden mit
@@ -14,6 +14,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 from playwright.async_api import async_playwright
 
@@ -30,6 +31,13 @@ ZEIGER_MM = 0 if BROWSER == 'chrome' else 1
 SEITE = '''<!doctype html><html lang="de"><meta charset="utf-8"><link rel="stylesheet" href="/assets/styles/wandschnitt.css">
 <style>html { font-size: 21.6px } body { margin: 100px 17px 0; font: 20px Arial }</style><div id="wandschnitt" class="ws"%s></div>
 <script src="/assets/js/wandschnitt-loeser.js"></script><script src="/assets/js/wandschnitt-daten.js"></script><script src="/assets/js/wandschnitt.js"></script></html>'''
+# Fragenkatalog wie in assets/qcatalog.json, mit dem Baustein der Kursseite aus den Übungen gelesen
+sys.path.insert(0, str(WURZEL.parent / 'scripts'))
+import answers_hook  # noqa: E402
+for datei in sorted(WURZEL.glob('P*/03_Selbsttests/Uebung-*.md')):
+    answers_hook.on_page_content(datei.read_text(), SimpleNamespace(url=str(datei.relative_to(WURZEL).with_suffix('')) + '/'),
+                                 {'site_url': URSPRUNG + 'Thermische-Analyse', 'config_file_path': str(WURZEL.parent / 'mkdocs.yml')}, None)
+KATALOG = {q: {'attempts': e['attempts'], 'points': e['points']} for q, e in answers_hook._answers.items()}
 fehlgeschlagen = 0
 
 
@@ -49,11 +57,13 @@ async def lauf():
         rechte = ['clipboard-read', 'clipboard-write'] if BROWSER == 'chrome' else []
         kontext = await browser.new_context(viewport={'width': 1440, 'height': 810}, permissions=rechte)
         s = await kontext.new_page()
-        seitenfehler, sperre = [], {'attribut': ''}
+        seitenfehler, sperre, katalog = [], {'attribut': ''}, {'status': 200}
         s.on('pageerror', lambda e: seitenfehler.append(str(e)))
 
         async def antworten(route):
             pfad = re.sub('^' + re.escape(URSPRUNG) + r'|[?#].*$', '', route.request.url)
+            if pfad == 'assets/qcatalog.json':
+                return await route.fulfill(status=katalog['status'], json=KATALOG)
             if pfad.startswith('assets/') or pfad.endswith('.png'):         # .png: Aufgabenskizzen der Kursseiten
                 return await route.fulfill(path=WURZEL / pfad)
             await route.fulfill(content_type='text/html', body=SEITE % sperre['attribut'])
@@ -62,11 +72,12 @@ async def lauf():
         # Wartet in der Seite statt nach der Uhr: zwei Bildwechsel (dort rechnet das Werkzeug), danach ms Millisekunden
         ruhe = lambda ms=0: s.evaluate('ms => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, ms))))', ms)
 
-        async def laden(anker='', leeren=True):
+        async def laden(anker='', leeren=True, alle=True):
+            """alle: auch die Vorlagen zu Übungen sind frei, wie für Lehrende"""
             await s.goto('about:blank')
             await s.goto(ADRESSE)
             if leeren:
-                await s.evaluate('localStorage.clear()')
+                await s.evaluate("alle => { localStorage.clear(); if (alle) localStorage.setItem('wandschnitt-alle', '1'); }", alle)
             await s.goto('about:blank')
             await s.goto(ADRESSE + anker)
             await ruhe(100)
@@ -597,7 +608,67 @@ async def lauf():
         await laden(leeren=False)
         pruefe('Nach dem Link kommt wieder das eigene Modell', (await modell())['rechtecke'][3]['x1'] == geaendert and await gezeigt() == '')
 
+        # Vorlagen zu Übungen werden erst frei, wenn der Selbsttest der Übung fertig ist (Wunsch Felix 18.12.2026)
+        uebungen = await s.evaluate("WandschnittDaten.VORLAGEN.filter(v => v.titel.startsWith('Übung')).map(v => v.id)")
+        zu = lambda: s.evaluate("Array.from(document.querySelector('.ws select').options).filter(o => o.disabled).map(o => o.value)")
+        seitentext = lambda: s.locator('#wandschnitt').text_content()
+        await laden(alle=False)
+        pruefe('Frischer Browser: alle Übungen zu, die Beispiele frei', await zu() == uebungen and 0 < len(uebungen) < len(ids), f'{len(uebungen)} von {len(ids)} zu')
+        pruefe('Start mit einem Beispiel', await gezeigt() == 'aussenwand-a')
+        await laden('#vorlage=aussenecke', alle=False)
+        pruefe('Link auf eine Übung, die noch zu ist: Hinweis statt Ergebnis', await gezeigt() == 'aussenwand-a'
+               and await s.locator('.ws-meldung').text_content() == 'Übung 2: Außenecke (P1): frei nach dem Selbsttest')
+
+        # Stand aus der Zeit, als das Werkzeug noch mit der Außenecke startete: unverändert kommt er nicht wieder, ein eigener Umbau bleibt
+        for umgebaut in (False, True):
+            await laden(alle=False)
+            await s.evaluate('''umgebaut => { const m = WandschnittDaten.VORLAGEN.find(v => v.id === 'aussenecke').modell(); if (umgebaut) m.netz = 40;
+                localStorage.setItem('wandschnitt-modell', JSON.stringify({ modell: m, vorlageId: 'aussenecke', geaendert: umgebaut })); }''', umgebaut)
+            await laden(leeren=False)
+            pruefe(f'Gespeicherte Übung, {"umgebaut" if umgebaut else "unverändert"}', await gezeigt() == ('aussenecke' if umgebaut else 'aussenwand-a'))
+        await knopf('Zurücksetzen').click()
+        pruefe('Zurücksetzen gibt die Übung nicht frei', (await modell())['netz'] == 40 and 'frei nach dem Selbsttest' in await s.locator('.ws-meldung').text_content())
+
+        # Selbsttest in einem anderen Tab: gelöst, Versuche verbraucht und als Gast richtig beantwortet zählen wie auf der Kursseite
+        fragen = [q for q in KATALOG if '/P1_Einfuehrung/03_Selbsttests/Uebung-2:' in q]
+        tab = await kontext.new_page()
+        await tab.route('**/*', antworten)
+        await tab.goto(URSPRUNG + 'assets/qcatalog.json')
+        merke = lambda was, frage, wert: tab.evaluate('([k, w]) => localStorage.setItem(k, w)', [f'answer_{was}_{frage}', wert])
+        await laden(alle=False)
+        await merke('best', fragen[0], '{"points":5}')
+        await merke('attempts', fragen[1], str(KATALOG[fragen[1]]['attempts']))
+        await merke('attempts', fragen[2], str(KATALOG[fragen[2]]['attempts'] - 1))
+        await ruhe(150)
+        pruefe('Eine Frage offen: Übung bleibt zu', len(fragen) == 3 and await zu() == uebungen)
+        await merke('done', fragen[2], '1')
+        await ruhe(150)
+        pruefe('Selbsttest fertig: genau diese Übung wird ohne Neuladen frei', await zu() == [n for n in uebungen if n != 'aussenecke'])
+        await tab.close()
+        await s.get_by_label('Vorlage', exact=True).first.select_option('aussenecke')
+        await ruhe(450)
+        pruefe('Freie Übung zeigt das Ergebnis', '17,39' in await seitentext())
+        await laden(leeren=False)
+        pruefe('Freie Übung kommt beim Neuladen wieder', await gezeigt() == 'aussenecke')
+        await laden('#vorlage=aussenecke', leeren=False)
+        pruefe('Link auf eine freie Übung', await gezeigt() == 'aussenecke')
+
+        # Für Lehrende: ?alle=1 öffnet alles und gilt im Browser weiter, ?alle=0 nimmt es zurück
+        await laden(alle=False)
+        zustaende = []
+        for anker in ('?alle=1', '', '?alle=0', ''):
+            await laden(anker, leeren=False)
+            zustaende.append(len(await zu()))
+        pruefe('Alles frei für Lehrende und zurück', zustaende == [0, 0, len(uebungen), len(uebungen)], zustaende)
+
+        # Ohne Fragenkatalog startet das Werkzeug trotzdem
+        katalog['status'] = 404
+        await laden(alle=False)
+        pruefe('Fragenkatalog fehlt: Beispiele gehen, Übungen bleiben zu', await gezeigt() == 'aussenwand-a' and await zu() == uebungen)
+        katalog['status'] = 200
+
         # Datei speichern und laden
+        await laden(link[link.index('#'):])
         async with s.expect_download() as warten:
             await knopf('Datei speichern').click()
         datei = await (await warten.value).path()

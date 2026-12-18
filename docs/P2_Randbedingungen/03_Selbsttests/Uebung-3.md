@@ -114,4 +114,6 @@ dauerhaft höchstens **90 °C**. Ob das Kabel heiß wird, hängt stark vom Boden
 - Die Isolierung allein verursacht rund 16 K: Kunststoff leitet schlecht, aber ohne sie geht es nicht. Im trockenen Sand hat das Erdreich direkt am Kabel rund 80 °C, der Leiter 95,7 °C
 - Die feste Temperatur in 3 m Tiefe ist hier berechtigt: Dort ändert sich die Bodentemperatur über das Jahr kaum
 
+Mit Browser-FEM nachrechnen: [a) feuchter Boden](../../werkzeuge/wandschnitt.md#vorlage=erdkabel){ target=_blank }, [b) trockener Sand](../../werkzeuge/wandschnitt.md#vorlage=erdkabel-sand){ target=_blank }
+
 </div>

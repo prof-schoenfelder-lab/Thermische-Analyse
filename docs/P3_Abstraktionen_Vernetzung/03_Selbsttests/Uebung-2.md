@@ -148,6 +148,6 @@ mit
 - e) $f_{Rsi}$ = (13,66 + 5)/25 = **0,75**. Ohne Trennung ist der Mindestwärmeschutz damit nur **knapp** erfüllt, mit Trennung deutlich (17,6 °C, $f_{Rsi}$ = 0,90)
 - Mit $R_{si}$ = 0,13 an allen Innenflächen ist das Modell spiegelbildlich zur Mittelebene der Platte, ein Halbmodell wäre also erlaubt. Mit den Normwerten 0,17 am Fußboden und 0,10 an der Decke gilt das nicht mehr
 
-</div>
+Mit Browser-FEM nachrechnen: [ohne Trennung](../../werkzeuge/wandschnitt.md#vorlage=balkonplatte){ target=_blank }, [mit Trennung](../../werkzeuge/wandschnitt.md#vorlage=balkonplatte-trennung){ target=_blank }
 
-<!-- Nach dem Merge von Wandschnitt 2D (TD-21): in der Lösung die Gegenprobe mit der Vorlage Balkonplatte verlinken (ψ_e 0,93 ohne, 0,23 mit Trennung) -->
+</div>

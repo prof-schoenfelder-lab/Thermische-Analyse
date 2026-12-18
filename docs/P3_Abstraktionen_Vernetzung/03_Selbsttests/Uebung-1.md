@@ -88,4 +88,6 @@ Am Vorlauf und am Rücklauf geht die Wärme ins Modell, ANSYS zeigt die Reaktion
 - Ein Halbmodell mit dem Vorlauf würde zwei Vorläufe nebeneinander rechnen: 2 · 17,8 = 35,6 W/m, 27 % zu viel
 - b) Allein verlieren beide Rohre zusammen 19,5 + 11,1 = 30,6 W/m, als Paar 28,0 W/m: **8,5 % weniger**. Jedes Rohr wärmt das Erdreich um das andere an. Der Vorlauf verliert 18,6 statt 19,5 W/m, der Rücklauf 9,5 statt 11,1 W/m
 
+[Mit Browser-FEM nachrechnen](../../werkzeuge/wandschnitt.md#vorlage=vor-ruecklauf){ target=_blank }
+
 </div>

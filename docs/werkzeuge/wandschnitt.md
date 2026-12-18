@@ -1,15 +1,15 @@
 ---
-title: Wandschnitt 2D
+title: Browser-FEM
 hide:
   - navigation
   - toc
 ---
 
-# Wandschnitt 2D
+# Browser-FEM
 
-Stationäre Wärmeleitung im Schnitt, live im Browser. Vorlage wählen, Kanten ziehen oder Werte ändern und mit ANSYS vergleichen.
+Stationäre Wärmeleitung im 2D-Schnitt, live gerechnet. Vorlage wählen, Kanten ziehen oder Werte ändern und mit ANSYS vergleichen.
 
 !!! info "Nur für Lehre und Lernen"
-    Wandschnitt 2D ist ein Lernwerkzeug zum Praktikum und darf nicht kommerziell genutzt werden. Die Ergebnisse ersetzen keine Planung und keinen Nachweis nach Norm, etwa für Wärmeschutz oder Wärmebrücken. Für Richtigkeit und Vollständigkeit wird keine Gewähr übernommen. Eine Haftung für Schäden aus der Nutzung ist ausgeschlossen, soweit gesetzlich zulässig.
+    Browser-FEM ist ein Lernwerkzeug zum Praktikum und darf nicht kommerziell genutzt werden. Die Ergebnisse ersetzen keine Planung und keinen Nachweis nach Norm, etwa für Wärmeschutz oder Wärmebrücken. Für Richtigkeit und Vollständigkeit wird keine Gewähr übernommen. Eine Haftung für Schäden aus der Nutzung ist ausgeschlossen, soweit gesetzlich zulässig.
 
-<div id="wandschnitt" class="ws"><noscript>Wandschnitt 2D braucht JavaScript.</noscript></div>
+<div id="wandschnitt" class="ws"><noscript>Browser-FEM braucht JavaScript.</noscript></div>

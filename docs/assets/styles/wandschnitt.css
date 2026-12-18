@@ -1,4 +1,4 @@
-/* Wandschnitt 2D (werkzeuge/wandschnitt): Farben aus den Kurs-Tokens, funktioniert hell und dunkel.
+/* Browser-FEM, früher Wandschnitt 2D (werkzeuge/wandschnitt): Farben aus den Kurs-Tokens, funktioniert hell und dunkel.
    html:root vor jeder Regel, damit die Typeset-Regeln aus modern.css nicht greifen (wie dort üblich). */
 html:root .md-content:has(#wandschnitt) { max-width: none; }
 html:root .md-main__inner.md-grid:has(#wandschnitt) { max-width: 96rem; margin-top: .4rem; }
@@ -26,7 +26,7 @@ html:root .ws-leiste { display: flex; flex-wrap: wrap; align-items: center; gap:
 html:root .ws-leiste label { display: inline-flex; align-items: center; gap: .4em; max-width: 100%; font-weight: 600; color: var(--kurs-head, #022541); }
 html:root .ws-leiste select { min-width: 0; max-width: 16rem; }
 html:root .ws .ws-link { font-weight: 600; white-space: nowrap; color: var(--kurs-accent-ink, #0070a6); }
-html:root .ws-meldung { position: absolute; top: .4rem; left: .4rem; padding: .05em .6em; font-weight: 600; color: var(--kurs-head, #022541); background: var(--kurs-surface, #fff); border: 1px solid var(--kurs-accent, #009ee3); border-radius: var(--kurs-btn-radius, .5rem); }
+html:root .ws-meldung { position: absolute; z-index: 1; top: .4rem; left: .4rem; padding: .05em .6em; font-weight: 600; color: var(--kurs-head, #022541); background: var(--kurs-surface, #fff); border: 1px solid var(--kurs-accent, #009ee3); border-radius: var(--kurs-btn-radius, .5rem); }
 html:root .ws-meldung:empty { padding: 0; border: 0; }
 html:root .ws-vorlagetext, html:root .ws-text { color: var(--kurs-text-2, #566166); }
 /* Aufgabenskizze der Kursseite unter dem Vorlagentext: schlichtes Aufklappen statt des Kastens für details aus der Kursseite
