@@ -129,6 +129,13 @@ const wand1d = (hi, he, unendlich) => ({
     e.psi.fehler || `${e.psi.psiAussen.toExponential(1)} / ${e.psi.psiInnen.toExponential(1)}`);
 }
 
+// Wände liegen wie in ihrer Aufgabenskizze: innen links, außen rechts (Befund 18.12.2026: drei lagen gespiegelt)
+{
+  const x0 = (id, rolle) => { const m = vorlage(id); return m.rechtecke.find(r => r.art === 'luft' && m.bereiche.find(b => b.id === r.bereich).rolle === rolle).x0; };
+  const falsch = ['aussenwand-a', 'aussenwand', 'altbau', 'betonwand-nacht', 'betonwand-sonne'].filter(id => !(x0(id, 'innen') < 0 && x0(id, 'aussen') > 0));
+  pruefe('Wände: innen links, außen rechts wie in der Skizze', !falsch.length, falsch.join(', '));
+}
+
 // Balkonplatte: Außenmaß über die Decke durchgehend, Innenmaß bis zur Decke
 {
   const ohne = rechne(vorlage('balkonplatte')), mit = rechne(vorlage('balkonplatte-trennung'));
@@ -148,11 +155,11 @@ const wand1d = (hi, he, unendlich) => ({
   const T = (e, x, y) => L.sonde(e, x, y).T;
   let e = rechne(vorlage('aussenwand-a'));
   soll('P1 Außenwand a), q in W/m²', strom(e, 'raum'), 7.1826, 0.0005, 4);
-  soll('P1 Außenwand a), Trennfuge', T(e, 140, 500), 18.73, 0.005);
+  soll('P1 Außenwand a), Trennfuge', T(e, 175, 500), 18.73, 0.005);
   e = rechne(vorlage('altbau'));
   soll('P1 Übung 1, q in W/m²', strom(e, 'raum'), 6.37, 0.05);
   soll('P1 Übung 1, U-Wert', e.psi.elemente[0].U, 0.212, 0.002, 4);
-  soll('P1 Übung 1, Oberfläche innen', T(e, 505, 500), 19.17, 0.05);
+  soll('P1 Übung 1, Oberfläche innen', T(e, 0, 500), 19.17, 0.05);
   e = rechne(vorlage('fussbodenheizung'));
   soll('P1 Übung 3, über dem Rohr', T(e, 0, 65), 29.87, 0.15);
   soll('P1 Übung 3, zwischen den Rohren', T(e, -75, 65), 28.78, 0.15);

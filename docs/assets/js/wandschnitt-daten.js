@@ -61,7 +61,7 @@
     sonden: [sonde('Ecke Decke oben', 315, 1200), sonde('Ecke Decke unten', 315, 1000)],
   });
 
-  // Wand aus Schichten [Stoff, Dicke] von außen (x = 0) nach innen, Streifen 1 m hoch, oben und unten adiabat
+  // Wand aus Schichten [Stoff, Dicke] von innen (x = 0) nach außen wie in den Skizzen der Kursseite, Streifen 1 m hoch, oben und unten adiabat
   const wand = (schichten, bereiche, sonden) => {
     let x = 0;
     const teile = schichten.map(([stoff, d]) => mat(stoff, x, (x += d), 0, 1000));
@@ -116,19 +116,19 @@
       id: 'aussenwand-a', gruppe: P1, titel: 'Außenwand a) Oberflächentemperaturen', seite: 'P1_Einfuehrung/02_Vorzeigebeispiel/Aussenwand/',
       skizze: skizze(P1_, 'p1_aussenwand_a', 'Fall a: Oberflächentemperaturen'),
       text: 'Kalksandstein 175 mm mit 140 mm EPS, Oberflächen fest auf 20 °C und −10 °C. Das Feld ist eindimensional.',
-      modell: () => wand([['eps035', 140], ['ks1800', 175]], [umg('aussen', 'Oberfläche außen', 'aussen', -10, 0), umg('raum', 'Oberfläche innen', 'innen', 20, 0)], [['Trennfuge', 140]]),
+      modell: () => wand([['ks1800', 175], ['eps035', 140]], [umg('raum', 'Oberfläche innen', 'innen', 20, 0), umg('aussen', 'Oberfläche außen', 'aussen', -10, 0)], [['Trennfuge', 175]]),
     },
     {
       id: 'aussenwand', gruppe: P1, titel: 'Außenwand b) Konvektion', seite: 'P1_Einfuehrung/02_Vorzeigebeispiel/Aussenwand/b-konvektion/',
       skizze: skizze(P1_, 'p1_aussenwand_b', 'Fall b: Konvektion'),
       text: 'Dieselbe Wand mit Konvektion: innen α 7,7 W/(m²·K) bei 20 °C, außen α 25 W/(m²·K) bei −10 °C.',
-      modell: () => wand([['eps035', 140], ['ks1800', 175]], [umg('aussen', 'Außenluft', 'aussen', -10, 25), umg('raum', 'Raum', 'innen', 20, 7.7)], [['Oberfläche innen', 315], ['Trennfuge', 140]]),
+      modell: () => wand([['ks1800', 175], ['eps035', 140]], [umg('raum', 'Raum', 'innen', 20, 7.7), umg('aussen', 'Außenluft', 'aussen', -10, 25)], [['Oberfläche innen', 0], ['Trennfuge', 175]]),
     },
     {
       id: 'altbau', gruppe: P1, titel: 'Übung 1: Altbau sanieren', seite: 'P1_Einfuehrung/03_Selbsttests/Uebung-1/',
       skizze: skizze(P1_, 'p1_uebung1', 'Vollziegelwand mit 140 mm Dämmung'),
       text: 'Vollziegel 365 mm, außen mit 140 mm EPS gedämmt. Der U-Wert steht rechts mit den Widerständen der Schichten.',
-      modell: () => wand([['eps035', 140], ['vz1600', 365]], [umg('aussen', 'Außenluft', 'aussen', -10, 25), umg('raum', 'Raum', 'innen', 20, 7.7)], [['Oberfläche innen', 505]]),
+      modell: () => wand([['vz1600', 365], ['eps035', 140]], [umg('raum', 'Raum', 'innen', 20, 7.7), umg('aussen', 'Außenluft', 'aussen', -10, 25)], [['Oberfläche innen', 0]]),
     },
     {
       id: 'aussenecke', gruppe: P1, titel: 'Übung 2: Außenecke', seite: 'P1_Einfuehrung/03_Selbsttests/Uebung-2/',
