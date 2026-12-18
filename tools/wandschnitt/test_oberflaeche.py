@@ -208,6 +208,42 @@ async def lauf():
         m = await modell()
         pruefe('Mit Alt nur eine Kante', (m['rechtecke'][0]['x1'] < 0) != (m['rechtecke'][2]['x0'] < 0), [m['rechtecke'][0]['x1'], m['rechtecke'][2]['x0']])
 
+        # Ohne den Haken „Kanten gekoppelt“ bewegt sich nur die Kante der Fläche, auf deren Seite der Zeiger steht (Wunsch Felix 18.12.2026)
+        gekoppelt = s.get_by_label('Kanten gekoppelt', exact=True)
+        fuge = lambda m: [m['rechtecke'][2]['x1'], m['rechtecke'][3]['x0']]        # Trennfuge: Kante der Wand, Kante der Dämmung
+        await laden('#vorlage=aussenwand')
+        pruefe('Kanten sind beim Start gekoppelt', await gekoppelt.is_checked())
+        await gekoppelt.uncheck()
+        await ziehen((169, 800), (120, 800))
+        f = fuge(await modell())
+        pruefe('Einzeln, links angefasst: nur die Wand wird dünner', abs(f[0] - 120) <= ZEIGER_MM and f[1] == 175, f)
+        await knopf('Rückgängig').click()
+        await ziehen((181, 800), (230, 800))
+        f = fuge(await modell())
+        pruefe('Einzeln, rechts angefasst: nur die Dämmung wird dünner', f[0] == 175 and abs(f[1] - 230) <= ZEIGER_MM, f)
+        await knopf('Rückgängig').click()
+        a, b, c = await punkt(181, 800), await punkt(260, 800), await punkt(187, 800)
+        await s.mouse.move(*a)
+        await s.mouse.down()
+        await s.mouse.move(*b, steps=3)
+        await s.mouse.move(*c, steps=3)
+        await s.mouse.up()
+        f = fuge(await modell())
+        pruefe('Einzeln: die Kante daneben hält nicht fest, kleiner Spalt möglich', f[0] == 175 and abs(f[1] - 187) <= ZEIGER_MM, f)
+        await ziehen((187, 800), (178, 800))
+        f = fuge(await modell())
+        pruefe('Einzeln: beim nächsten Ziehen rastet sie wieder ein', f == [175, 175], f)
+        await ziehen((181, 800), (230, 800), 'Alt')
+        f = fuge(await modell())
+        pruefe('Mit Alt kehrt es sich um: beide Kanten', f[0] == f[1] and abs(f[0] - 230) <= ZEIGER_MM, f)
+        await knopf('Rückgängig').click()
+        await gekoppelt.check()
+        for seite, i in ((169, 0), (181, 1)):                              # Alt bei gesetztem Haken: auch hier entscheidet die Seite
+            await ziehen((seite, 800), (seite + (i - .5) * 100, 800), 'Alt')
+            f = fuge(await modell())
+            pruefe(f'Mit Alt nur die Kante {"rechts" if i else "links"} vom Zeiger', f[i] != 175 and f[1 - i] == 175, f)
+            await knopf('Rückgängig').click()
+
         # Rückgängig mitten im Ziehen: der Rest der Bewegung ändert nichts mehr
         await laden('#vorlage=aussenwand')
         a, b, c = await punkt(315, 800), await punkt(360, 800), await punkt(420, 800)
@@ -222,7 +258,7 @@ async def lauf():
 
         # Einrasten: an anderen Kanten mit Hilfslinie, sonst im Raster; mit Strg (Mac: cmd) frei; das Raster merkt sich der Browser
         await laden('#vorlage=aussenwand')
-        await ziehen((175, 800), (100, 800), 'Alt')                          # nur die Kante der Wand, die Dämmung bleibt bei 175
+        await ziehen((169, 800), (100, 800), 'Alt')                          # nur die Kante der Wand, die Dämmung bleibt bei 175
         x1 = (await modell())['rechtecke'][2]['x1']
         pruefe('Vorbereitung: Wand endet bei 100 mm', abs(x1 - 100) <= ZEIGER_MM, x1)
         a, b, c, oben = await punkt(100, 800), await punkt(172, 800), await punkt(175, 800), await punkt(175, 1000)
@@ -275,6 +311,12 @@ async def lauf():
         k = [r for r in (await modell())['rechtecke'] if r.get('form') == 'kreis']
         pruefe('Kreise wandern gemeinsam', all(abs(r['x'] - 10) < .3 and abs(r['y'] - 5) < .3 for r in k), [(r['x'], r['y']) for r in k])
         await knopf('Rückgängig').click()
+        await gekoppelt.uncheck()
+        await ziehen((0, 0), (3, 2))
+        k = [r for r in (await modell())['rechtecke'] if r.get('form') == 'kreis']
+        pruefe('Einzeln: nur der oberste Kreis wandert', [r['x'] for r in k[:-1]] == [0, 0] and abs(k[-1]['x'] - 3) < .3 and abs(k[-1]['y'] - 2) < .3, [(r['x'], r['y']) for r in k])
+        await knopf('Rückgängig').click()
+        await gekoppelt.check()
         await ziehen((33.45 * .8, -33.45 * .6), (40 * .8, -40 * .6))
         k = [r for r in (await modell())['rechtecke'] if r.get('form') == 'kreis']
         pruefe('Rand ziehen ändert den Durchmesser', abs(k[0]['d'] - 80) < 1 and k[1]['d'] == 26.9, [r['d'] for r in k])
