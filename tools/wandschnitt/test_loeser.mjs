@@ -1,4 +1,4 @@
-// Tests für den Rechenkern von Wandschnitt 2D (docs/assets/js/wandschnitt-loeser.js), ohne Abhängigkeiten.
+// Tests für den Rechenkern von FEM live (früher Wandschnitt 2D, docs/assets/js/wandschnitt-loeser.js), ohne Abhängigkeiten.
 //
 // Aufruf:  node tools/wandschnitt/test_loeser.mjs
 //

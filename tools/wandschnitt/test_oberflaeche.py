@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["playwright"]
 # ///
-"""Tests für die Oberfläche von Wandschnitt 2D (docs/assets/js/wandschnitt.js), ohne mkdocs.
+"""Tests für die Oberfläche von FEM live (früher Wandschnitt 2D, docs/assets/js/wandschnitt.js), ohne mkdocs.
 
 Aufruf:  uv run tools/wandschnitt/test_oberflaeche.py [chrome|firefox|webkit]
 Ohne Angabe das installierte Chrome. Firefox und WebKit (Kern von Safari) einmalig laden mit

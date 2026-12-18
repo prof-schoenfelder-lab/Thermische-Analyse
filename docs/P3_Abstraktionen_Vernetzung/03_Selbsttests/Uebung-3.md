@@ -100,6 +100,6 @@ An der Temperatur 80 °C geht die Wärme ins Modell, ANSYS zeigt die Reaktion do
 - b) Mit Kappe **13,8 W**: Der Zusatz des Paars sinkt auf 2 · (13,77 − 12,92) = 1,7 W, **96 %** weniger. Mit Kappe verliert der Flansch kaum mehr als das gedämmte Rohr
 - Rotationssymmetrie und Symmetrie zusammen: Gerechnet wird nur ein Viertel des Längsschnitts. Die Reaktion gilt schon für den ganzen Umfang (360°), aber nur für einen Flansch: Für das Flanschpaar mal 2
 
-In Wandschnitt 2D nachrechnen: [a) ohne Kappe](../../werkzeuge/wandschnitt.md#vorlage=flansch){ target=_blank }, [b) mit Kappe](../../werkzeuge/wandschnitt.md#vorlage=flansch-kappe){ target=_blank }
+Mit FEM live nachrechnen: [a) ohne Kappe](../../werkzeuge/wandschnitt.md#vorlage=flansch){ target=_blank }, [b) mit Kappe](../../werkzeuge/wandschnitt.md#vorlage=flansch-kappe){ target=_blank }
 
 </div>
